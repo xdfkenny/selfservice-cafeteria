@@ -1,0 +1,60 @@
+@import './tailwind.css';
+
+:root {
+  --color-primary: #1a365d;
+  --color-secondary: #ed8936;
+  --color-accent: #48bb78;
+  --color-danger: #e53e3e;
+  --color-background: #f7fafc;
+  --color-surface: #ffffff;
+  --color-text: #2d3748;
+  --color-border: #e2e8f0;
+  --color-muted: #a0aec0;
+}
+
+html.dark {
+  --color-background: #1a202c;
+  --color-surface: #2d3748;
+  --color-text: #e2e8f0;
+  --color-border: #4a5568;
+  --color-muted: #718096;
+}
+
+html.high-contrast {
+  --color-background: #000000;
+  --color-surface: #000000;
+  --color-text: #ffffff;
+  --color-primary: #0000ff;
+  --color-secondary: #ffff00;
+  --color-accent: #00ff00;
+  --color-danger: #ff0000;
+  --color-border: #ffffff;
+  --color-muted: #ffffff;
+}
+
+html.large-text {
+  font-size: 20px;
+}
+
+body {
+  font-family: 'Inter', 'Open Sans', sans-serif;
+  background-color: var(--color-background);
+  color: var(--color-text);
+}
+
+.touch-target {
+  min-width: 48px;
+  min-height: 48px;
+}
+
+.kiosk-container {
+  max-width: 1920px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+@media (min-width: 1080px) {
+  .kiosk-container {
+    padding: 2rem;
+  }
+}

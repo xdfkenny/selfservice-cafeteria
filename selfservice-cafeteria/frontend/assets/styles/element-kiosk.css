@@ -1,0 +1,63 @@
+:root {
+  --el-color-primary: #1a365d;
+  --el-color-success: #48bb78;
+  --el-color-warning: #ed8936;
+  --el-color-danger: #e53e3e;
+  --el-color-info: #718096;
+
+  --el-border-radius-base: 12px;
+  --el-border-radius-small: 8px;
+  --el-font-size-base: 18px;
+  --el-font-size-large: 20px;
+
+  --el-component-size-large: 64px;
+  --el-component-size: 48px;
+}
+
+html.large-text {
+  --el-font-size-base: 24px;
+  --el-font-size-large: 28px;
+  --el-component-size-large: 72px;
+  --el-component-size: 56px;
+}
+
+.el-button--large {
+  padding: 20px 32px;
+  font-size: 20px;
+  min-height: 56px;
+}
+
+html.large-text .el-button--large {
+  padding: 24px 40px;
+  font-size: 26px;
+  min-height: 72px;
+}
+
+.el-input__wrapper {
+  padding: 8px 16px;
+}
+
+.el-card {
+  border-radius: 16px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.el-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+}
+
+.el-dialog__header {
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.el-drawer__header {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.el-tag {
+  font-size: 14px;
+  padding: 6px 12px;
+}
