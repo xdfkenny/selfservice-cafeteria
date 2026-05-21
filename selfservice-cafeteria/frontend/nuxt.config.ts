@@ -69,7 +69,7 @@ export default defineNuxtConfig({
         { name: 'theme-color', content: '#1a365d' }
       ],
       link: [
-        { rel: 'icon', type: 'image/png', href: '/favicon.png' }
+        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }
       ]
     }
   },
