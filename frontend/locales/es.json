@@ -1,0 +1,253 @@
+{
+  "nav": {
+    "home": "Inicio",
+    "menu": "Menú",
+    "cart": "Carrito",
+    "account": "Cuenta",
+    "help": "Ayuda"
+  },
+  "auth": {
+    "faceScan": {
+      "title": "Escanea tu Rostro",
+      "alignFace": "Alinea tu rostro aquí",
+      "scanning": "Buscándote...",
+      "holdStill": "No te muevas...",
+      "found": "¡Encontrado!",
+      "success": "¡Bienvenido, {name}!",
+      "noMatch": "No reconocido",
+      "tryAgain": "Intentar de nuevo",
+      "enterId": "Ingresar ID",
+      "callHelp": "Llamar ayuda",
+      "testMode": "Modo de prueba",
+      "cameraError": "Cámara no disponible"
+    },
+    "pin": {
+      "title": "Ingresa tu PIN",
+      "enterPin": "Ingresa tu PIN de {length} dígitos",
+      "attempts": "Intento {current} de {max}",
+      "locked": "Cuenta bloqueada. Por favor, consulta al personal de cafetería.",
+      "success": "¡PIN verificado!",
+      "error": "PIN incorrecto",
+      "forgotPin": "¿Olvidaste tu PIN?"
+    }
+  },
+  "menu": {
+    "title": "Menú",
+    "search": {
+      "placeholder": "Buscar en el menú...",
+      "voice": "Buscar por voz",
+      "noResults": "No se encontraron elementos",
+      "tryDifferent": "Prueba con otras palabras"
+    },
+    "categories": {
+      "all": "Todo",
+      "hotMeals": "Comidas Calientes",
+      "coldMeals": "Comidas Frías",
+      "snacks": "Meriendas",
+      "beverages": "Bebidas",
+      "desserts": "Postres",
+      "specials": "Especiales",
+      "favorites": "Favoritos"
+    },
+    "filters": {
+      "vegetarian": "Vegetariano",
+      "vegan": "Vegano",
+      "glutenFree": "Sin Gluten",
+      "halal": "Halal",
+      "lowSodium": "Bajo en Sodio",
+      "lowSugar": "Bajo en Azúcar"
+    },
+    "mealOfTheDay": "Comida del Día",
+    "lowStock": "¡Solo {count} restantes!",
+    "soldOut": "Agotado",
+    "popular": "Tendencia",
+    "addToCart": "Añadir al Carrito",
+    "added": "Añadido ✓",
+    "quickAdd": "Añadir Rápido",
+    "quantity": "Cantidad",
+    "portion": "Porción",
+    "customize": "Personalizar"
+  },
+  "product": {
+    "detail": "Detalles del Producto",
+    "portions": {
+      "small": "Pequeño",
+      "regular": "Regular",
+      "large": "Grande"
+    },
+    "nutrition": {
+      "title": "Información Nutricional",
+      "calories": "Calorías",
+      "protein": "Proteína",
+      "carbs": "Carbohidratos",
+      "fat": "Grasa",
+      "sodium": "Sodio",
+      "sugar": "Azúcar",
+      "dailyLimit": "Límite diario: {calories} cal"
+    },
+    "allergens": {
+      "title": "Alérgenos",
+      "contains": "Contiene: {allergens}",
+      "warning": "Advertencia: Este producto contiene alérgenos que has registrado"
+    },
+    "customizations": {
+      "title": "Personalizaciones",
+      "noOnions": "Sin Cebolla",
+      "extraCheese": "Queso Extra",
+      "noSauce": "Sin Salsa",
+      "extraProtein": "Proteína Extra"
+    },
+    "addToCart": "Añadir al Carrito - {price}",
+    "added": "¡Añadido al carrito!"
+  },
+  "cart": {
+    "title": "Tu Carrito",
+    "empty": "Tu carrito está vacío",
+    "browseMenu": "Ver Menú",
+    "itemCount": "{count} producto | {count} productos",
+    "subtotal": "Subtotal",
+    "discount": "Descuento",
+    "tax": "Impuesto",
+    "total": "Total",
+    "checkout": "Proceder al Pago",
+    "addMore": "Añadir Más",
+    "remove": "Eliminar",
+    "edit": "Editar",
+    "clear": "Vaciar Carrito",
+    "calorieWarning": "¡Este pedido excede tu límite diario de calorías!",
+    "nutritionSummary": "Resumen Nutricional",
+    "saveChanges": "Guardar Cambios"
+  },
+  "checkout": {
+    "title": "Confirma tu Pedido",
+    "verifyFace": "Verifica tu identidad",
+    "verifyPin": "Ingresa tu PIN",
+    "processing": "Procesando tu pedido...",
+    "success": "¡Pedido Confirmado!",
+    "orderNumber": "Pedido #{number}",
+    "receipt": "Recibo Digital",
+    "printReceipt": "Imprimir Recibo",
+    "done": "Listo",
+    "autoReturn": "Volviendo al inicio en {seconds}s...",
+    "remainingBalance": "Saldo Restante: {balance}"
+  },
+  "account": {
+    "title": "Mi Cuenta",
+    "balance": "Saldo Actual",
+    "lowBalance": "Saldo Bajo",
+    "criticalBalance": "Saldo Crítico",
+    "history": "Historial de Transacciones",
+    "favorites": "Comprados Frecuentemente",
+    "settings": "Configuración",
+    "updatePin": "Actualizar PIN",
+    "dietaryPrefs": "Preferencias Alimenticias",
+    "recharge": "Recargar Cuenta",
+    "quickActions": "Acciones Rápidas",
+    "noHistory": "Sin transacciones aún",
+    "noFavorites": "Sin favoritos aún"
+  },
+  "payment": {
+    "title": "Pago",
+    "method": "Método de Pago",
+    "balance": "Saldo de Cuenta",
+    "split": "Pago Dividido",
+    "cash": "Efectivo en Caja",
+    "lowBalance": "Saldo Bajo",
+    "remaining": "Restante: {amount}",
+    "insufficientFunds": "Saldo insuficiente",
+    "recharge": "Recargar Ahora",
+    "discountCode": "Código Promocional",
+    "applyCode": "Aplicar",
+    "invalidCode": "Código promocional inválido",
+    "subsidized": "Comida Subsidiada Aplicada",
+    "combo": "Descuento por Combo Aplicado"
+  },
+  "session": {
+    "title": "Sesión",
+    "expiring": "La sesión expirará pronto",
+    "secondsRemaining": "{seconds} segundos restantes",
+    "expired": "Sesión expirada",
+    "logout": "Cerrar Sesión",
+    "loggedOut": "Has cerrado sesión"
+  },
+  "accessibility": {
+    "title": "Accesibilidad",
+    "highContrast": "Alto Contraste",
+    "largeText": "Texto Grande",
+    "voiceFeedback": "Retroalimentación por Voz",
+    "audioFeedback": "Retroalimentación de Audio",
+    "mute": "Silenciar",
+    "unmute": "Activar Sonido"
+  },
+  "receipt": {
+    "title": "Recibo de Pedido",
+    "school": "Colegio Internacional de Caracas",
+    "cafeteria": "Cafetines Escolares Meriandes",
+    "orderNumber": "Pedido #{number}",
+    "date": "Fecha",
+    "items": "Productos",
+    "subtotal": "Subtotal",
+    "discount": "Descuento",
+    "total": "Total Pagado",
+    "paymentMethod": "Método de Pago",
+    "thankYou": "¡Gracias por tu compra!",
+    "footer": "Recibo digital - guárdalo para tus registros",
+    "scanQr": "Escanea el código QR para copia digital"
+  },
+  "staff": {
+    "title": "Panel de Personal",
+    "pin": "Ingresa PIN de Personal",
+    "dashboard": "Panel",
+    "restock": "Reabastecer Productos",
+    "refund": "Procesar Reembolso",
+    "analytics": "Analíticas",
+    "export": "Exportar CSV",
+    "emergencyLock": "Bloqueo de Emergencia",
+    "queue": "Cola Activa",
+    "lowStock": "Alertas de Stock Bajo",
+    "activeSessions": "Sesiones Activas",
+    "salesToday": "Ventas de Hoy",
+    "exit": "Salir del Modo Staff"
+  },
+  "help": {
+    "title": "¿Necesitas Ayuda?",
+    "callStaff": "Llamar al personal de cafetería",
+    "callStaffConfirm": "El personal ha sido notificado",
+    "emergencyContacts": "Contactos de Emergencia",
+    "privacy": "Aviso de Privacidad",
+    "privacyText": "Tus datos faciales están encriptados y almacenados de forma segura. Puedes solicitar su eliminación en cualquier momento.",
+    "reportIssue": "Reportar un Problema",
+    "returnToHome": "Volver al Inicio"
+  },
+  "rating": {
+    "title": "Califica tu Comida",
+    "subtitle": "¿Cómo fue tu experiencia?",
+    "selectStars": "Toca para calificar",
+    "thankYou": "¡Gracias por tu retroalimentación!"
+  },
+  "validation": {
+    "pinFormat": "El PIN debe tener 4-6 dígitos",
+    "pinRequired": "El PIN es requerido",
+    "discountInvalid": "Código promocional inválido",
+    "searchMin": "Ingresa al menos 2 caracteres",
+    "required": "Este campo es requerido"
+  },
+  "common": {
+    "back": "Atrás",
+    "next": "Siguiente",
+    "cancel": "Cancelar",
+    "confirm": "Confirmar",
+    "loading": "Cargando...",
+    "error": "Ocurrió un error",
+    "retry": "Reintentar",
+    "close": "Cerrar",
+    "save": "Guardar",
+    "delete": "Eliminar",
+    "edit": "Editar",
+    "done": "Listo",
+    "yes": "Sí",
+    "no": "No",
+    "submit": "Enviar",
+    "search": "Buscar"
+  }
+}

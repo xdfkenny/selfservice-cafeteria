@@ -1,0 +1,316 @@
+import type { Product, Category } from 'shared/types'
+
+export interface ProductFilters {
+  category?: string
+  dietary?: string[]
+  inStockOnly?: boolean
+}
+
+const mockProducts: Product[] = [
+  {
+    id: 'prod-1',
+    name: { en: 'Grilled Chicken', zh: '烤鸡' },
+    description: { en: 'Herb-marinated grilled chicken breast', zh: '香草腌制烤鸡胸肉' },
+    price: 5.50,
+    category: 'hot-meals',
+    image: '/images/grilled-chicken.jpg',
+    stock: 20,
+    portionSizes: [
+      { key: 'regular', label: { en: 'Regular', zh: '标准' }, priceModifier: 0 },
+      { key: 'large', label: { en: 'Large', zh: '大份' }, priceModifier: 2.00 },
+    ],
+    allergens: [],
+    dietary: ['gluten-free', 'low-sodium'],
+    nutrition: { calories: 350, protein: 42, carbs: 10, fat: 16, sodium: 480, sugar: 1 },
+    isMealOfTheDay: true,
+    isCombo: false,
+    preparationTimeMinutes: 10,
+    createdAt: '2025-01-01T00:00:00Z',
+    updatedAt: '2025-04-01T00:00:00Z',
+  },
+  {
+    id: 'prod-2',
+    name: { en: 'Caesar Salad', zh: '凯撒沙拉' },
+    description: { en: 'Fresh romaine lettuce with parmesan', zh: '新鲜罗马生菜配帕玛森芝士' },
+    price: 4.50,
+    category: 'cold-meals',
+    image: '/images/caesar-salad.jpg',
+    stock: 15,
+    portionSizes: [
+      { key: 'regular', label: { en: 'Regular', zh: '标准' }, priceModifier: 0 },
+    ],
+    allergens: ['dairy', 'gluten'],
+    dietary: ['vegetarian'],
+    nutrition: { calories: 280, protein: 12, carbs: 18, fat: 20, sodium: 520, sugar: 4 },
+    isMealOfTheDay: false,
+    isCombo: false,
+    preparationTimeMinutes: 5,
+    createdAt: '2025-01-01T00:00:00Z',
+    updatedAt: '2025-04-01T00:00:00Z',
+  },
+  {
+    id: 'prod-3',
+    name: { en: 'Chocolate Chip Cookie', zh: '巧克力曲奇' },
+    description: { en: 'Soft-baked cookie with dark chocolate chips', zh: '软烤黑巧克力曲奇' },
+    price: 1.50,
+    category: 'snacks',
+    image: '/images/cookie.jpg',
+    stock: 50,
+    portionSizes: [
+      { key: 'small', label: { en: '1 pc', zh: '1块' }, priceModifier: 0 },
+      { key: 'regular', label: { en: '3 pcs', zh: '3块' }, priceModifier: 2.50 },
+    ],
+    allergens: ['gluten', 'dairy', 'eggs'],
+    dietary: ['vegetarian'],
+    nutrition: { calories: 180, protein: 3, carbs: 26, fat: 8, sodium: 120, sugar: 14 },
+    isMealOfTheDay: false,
+    isCombo: false,
+    preparationTimeMinutes: 1,
+    createdAt: '2025-01-01T00:00:00Z',
+    updatedAt: '2025-04-01T00:00:00Z',
+  },
+  {
+    id: 'prod-4',
+    name: { en: 'Orange Juice', zh: '橙汁' },
+    description: { en: 'Freshly squeezed orange juice', zh: '鲜榨橙汁' },
+    price: 2.00,
+    category: 'beverages',
+    image: '/images/orange-juice.jpg',
+    stock: 30,
+    portionSizes: [
+      { key: 'small', label: { en: 'Small', zh: '小杯' }, priceModifier: 0 },
+      { key: 'regular', label: { en: 'Regular', zh: '中杯' }, priceModifier: 0.50 },
+      { key: 'large', label: { en: 'Large', zh: '大杯' }, priceModifier: 1.00 },
+    ],
+    allergens: [],
+    dietary: ['vegan', 'gluten-free', 'low-sodium', 'low-sugar'],
+    nutrition: { calories: 120, protein: 2, carbs: 28, fat: 0, sodium: 5, sugar: 22 },
+    isMealOfTheDay: false,
+    isCombo: false,
+    preparationTimeMinutes: 2,
+    createdAt: '2025-01-01T00:00:00Z',
+    updatedAt: '2025-04-01T00:00:00Z',
+  },
+  {
+    id: 'prod-5',
+    name: { en: 'Chocolate Brownie', zh: '巧克力布朗尼' },
+    description: { en: 'Rich fudge brownie with walnuts', zh: '浓郁核桃巧克力布朗尼' },
+    price: 2.50,
+    category: 'desserts',
+    image: '/images/brownie.jpg',
+    stock: 10,
+    portionSizes: [
+      { key: 'regular', label: { en: 'Regular', zh: '标准' }, priceModifier: 0 },
+    ],
+    allergens: ['gluten', 'dairy', 'eggs', 'nuts'],
+    dietary: ['vegetarian'],
+    nutrition: { calories: 320, protein: 4, carbs: 40, fat: 18, sodium: 150, sugar: 28 },
+    isMealOfTheDay: false,
+    isCombo: false,
+    preparationTimeMinutes: 1,
+    createdAt: '2025-01-01T00:00:00Z',
+    updatedAt: '2025-04-01T00:00:00Z',
+  },
+  {
+    id: 'prod-6',
+    name: { en: 'Beef Noodle Soup', zh: '牛肉面' },
+    description: { en: 'Hand-pulled noodles in beef broth', zh: '手工拉面牛肉汤' },
+    price: 6.00,
+    category: 'hot-meals',
+    image: '/images/beef-noodle.jpg',
+    stock: 0,
+    portionSizes: [
+      { key: 'regular', label: { en: 'Regular', zh: '标准' }, priceModifier: 0 },
+      { key: 'large', label: { en: 'Large', zh: '大份' }, priceModifier: 2.50 },
+    ],
+    allergens: ['gluten', 'soy'],
+    dietary: ['low-sugar'],
+    nutrition: { calories: 480, protein: 28, carbs: 62, fat: 14, sodium: 890, sugar: 3 },
+    isMealOfTheDay: false,
+    isCombo: true,
+    comboItems: ['prod-4'],
+    preparationTimeMinutes: 12,
+    createdAt: '2025-01-01T00:00:00Z',
+    updatedAt: '2025-04-01T00:00:00Z',
+  },
+  {
+    id: 'prod-7',
+    name: { en: 'Fruit Cup', zh: '水果杯' },
+    description: { en: 'Seasonal fresh fruit assortment', zh: '时令鲜果拼盘' },
+    price: 3.00,
+    category: 'cold-meals',
+    image: '/images/fruit-cup.jpg',
+    stock: 3,
+    portionSizes: [
+      { key: 'small', label: { en: 'Small', zh: '小杯' }, priceModifier: 0 },
+      { key: 'regular', label: { en: 'Regular', zh: '中杯' }, priceModifier: 1.00 },
+    ],
+    allergens: [],
+    dietary: ['vegan', 'gluten-free', 'low-sodium', 'low-fat', 'low-sugar'],
+    nutrition: { calories: 90, protein: 1, carbs: 22, fat: 0, sodium: 3, sugar: 16 },
+    isMealOfTheDay: false,
+    isCombo: false,
+    preparationTimeMinutes: 3,
+    createdAt: '2025-01-01T00:00:00Z',
+    updatedAt: '2025-04-01T00:00:00Z',
+  },
+  {
+    id: 'prod-8',
+    name: { en: 'Milk', zh: '牛奶' },
+    description: { en: 'Fresh whole milk', zh: '新鲜全脂牛奶' },
+    price: 1.50,
+    category: 'beverages',
+    image: '/images/milk.jpg',
+    stock: 25,
+    portionSizes: [
+      { key: 'small', label: { en: 'Small', zh: '小杯' }, priceModifier: 0 },
+      { key: 'regular', label: { en: 'Regular', zh: '中杯' }, priceModifier: 0.50 },
+    ],
+    allergens: ['dairy'],
+    dietary: ['gluten-free', 'low-sodium'],
+    nutrition: { calories: 150, protein: 8, carbs: 12, fat: 8, sodium: 120, sugar: 12 },
+    isMealOfTheDay: false,
+    isCombo: false,
+    preparationTimeMinutes: 1,
+    createdAt: '2025-01-01T00:00:00Z',
+    updatedAt: '2025-04-01T00:00:00Z',
+  },
+  {
+    id: 'prod-9',
+    name: { en: 'Veggie Wrap', zh: '蔬菜卷' },
+    description: { en: 'Whole wheat wrap with mixed vegetables', zh: '全麦蔬菜卷饼' },
+    price: 4.00,
+    category: 'cold-meals',
+    image: '/images/veggie-wrap.jpg',
+    stock: 8,
+    portionSizes: [
+      { key: 'regular', label: { en: 'Regular', zh: '标准' }, priceModifier: 0 },
+    ],
+    allergens: ['gluten'],
+    dietary: ['vegan', 'low-fat'],
+    nutrition: { calories: 220, protein: 8, carbs: 34, fat: 6, sodium: 340, sugar: 5 },
+    isMealOfTheDay: false,
+    isCombo: false,
+    preparationTimeMinutes: 5,
+    createdAt: '2025-01-01T00:00:00Z',
+    updatedAt: '2025-04-01T00:00:00Z',
+  },
+  {
+    id: 'prod-10',
+    name: { en: 'Special Combo A', zh: '特惠套餐A' },
+    description: { en: 'Grilled Chicken + Orange Juice + Cookie', zh: '烤鸡+橙汁+曲奇' },
+    price: 7.50,
+    category: 'specials',
+    image: '/images/combo-a.jpg',
+    stock: 5,
+    portionSizes: [
+      { key: 'regular', label: { en: 'Regular', zh: '标准' }, priceModifier: 0 },
+    ],
+    allergens: ['gluten', 'dairy'],
+    dietary: ['gluten-free', 'low-sodium'],
+    nutrition: { calories: 650, protein: 47, carbs: 64, fat: 24, sodium: 605, sugar: 37 },
+    isMealOfTheDay: false,
+    isCombo: true,
+    comboItems: ['prod-1', 'prod-4', 'prod-3'],
+    customizations: [
+      { id: 'no-juice', label: { en: 'No Orange Juice', zh: '不加橙汁' }, priceModifier: -2.00 },
+    ],
+    preparationTimeMinutes: 10,
+    createdAt: '2025-01-01T00:00:00Z',
+    updatedAt: '2025-04-01T00:00:00Z',
+  },
+]
+
+export const useProductService = () => {
+  const MODE = 'local' as 'local' | 'api'
+
+  const simulateDelay = (ms = 300) => new Promise(resolve => setTimeout(resolve, ms))
+
+  const getProducts = async (filters?: ProductFilters): Promise<Product[]> => {
+    if ((MODE as string) === 'api') {
+      throw new Error('API mode not implemented')
+    }
+
+    await simulateDelay()
+
+    let result = [...mockProducts]
+
+    if (filters?.category) {
+      result = result.filter(p => p.category === filters.category)
+    }
+
+    if (filters?.dietary && filters.dietary.length > 0) {
+      result = result.filter((p: Product) =>
+        filters.dietary!.every((d: string) => p.dietary.includes(d as any))
+      )
+    }
+
+    if (filters?.inStockOnly) {
+      result = result.filter((p: Product) => p.stock > 0)
+    }
+
+    return result
+  }
+
+  const getCategories = async (): Promise<string[]> => {
+    if ((MODE as string) === 'api') {
+      throw new Error('API mode not implemented')
+    }
+
+    await simulateDelay()
+
+    const cats = new Set(mockProducts.map(p => p.category))
+    return Array.from(cats)
+  }
+
+  const searchProducts = async (query: string): Promise<Product[]> => {
+    if ((MODE as string) === 'api') {
+      throw new Error('API mode not implemented')
+    }
+
+    await simulateDelay()
+
+    const q = query.toLowerCase()
+    return mockProducts.filter(p => {
+      const nameMatch = Object.values(p.name).some((v: string) => v.toLowerCase().includes(q))
+      const descMatch = Object.values(p.description).some((v: string) => v.toLowerCase().includes(q))
+      return nameMatch || descMatch
+    })
+  }
+
+  const getProduct = async (id: string): Promise<Product | null> => {
+    if ((MODE as string) === 'api') {
+      throw new Error('API mode not implemented')
+    }
+
+    await simulateDelay()
+
+    const product = mockProducts.find(p => p.id === id)
+    return product ? { ...product } : null
+  }
+
+  const getMealOfTheDay = async (): Promise<Product | null> => {
+    if ((MODE as string) === 'api') {
+      throw new Error('API mode not implemented')
+    }
+
+    await simulateDelay()
+
+    const motd = mockProducts.find(p => p.isMealOfTheDay)
+    return motd ? { ...motd } : null
+  }
+
+  const getLowStockProducts = async (): Promise<Product[]> => {
+    if ((MODE as string) === 'api') {
+      throw new Error('API mode not implemented')
+    }
+
+    await simulateDelay()
+
+    return mockProducts
+      .filter((p: Product) => p.stock > 0 && p.stock <= 5)
+      .map((p: Product) => ({ ...p }))
+  }
+
+  return { getProducts, getCategories, searchProducts, getProduct, getMealOfTheDay, getLowStockProducts }
+}

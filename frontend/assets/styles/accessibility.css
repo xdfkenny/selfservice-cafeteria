@@ -1,0 +1,86 @@
+.high-contrast {
+  --el-color-primary: #0000cc;
+  --el-color-primary-light-3: #3333ff;
+  --el-color-success: #006600;
+  --el-color-success-light-3: #009900;
+  --el-color-warning: #cc6600;
+  --el-color-warning-light-3: #ff9933;
+  --el-color-danger: #cc0000;
+  --el-color-danger-light-3: #ff3333;
+  --el-bg-color: #000000;
+  --el-bg-color-overlay: #1a1a1a;
+  --el-bg-color-page: #000000;
+  --el-text-color-primary: #ffffff;
+  --el-text-color-regular: #e0e0e0;
+  --el-text-color-secondary: #cccccc;
+  --el-border-color: #ffffff;
+  --el-border-color-light: #cccccc;
+  --el-border-color-lighter: #999999;
+  --el-fill-color: #333333;
+  --el-fill-color-light: #444444;
+  --el-fill-color-lighter: #555555;
+}
+
+.high-contrast .el-card {
+  border: 2px solid #ffffff;
+  box-shadow: none;
+}
+
+.high-contrast .el-button {
+  border: 2px solid currentColor;
+}
+
+.high-contrast .el-input__inner {
+  border: 2px solid #ffffff;
+  background: #000000;
+  color: #ffffff;
+}
+
+.high-contrast img,
+.high-contrast .product-image {
+  filter: contrast(1.5);
+}
+
+.large-text {
+  --el-font-size-base: 24px;
+  --el-font-size-large: 28px;
+  --el-font-size-extra-large: 34px;
+  font-size: 24px;
+}
+
+.large-text .el-button {
+  padding: 20px 36px;
+  font-size: 24px;
+  min-height: 72px;
+}
+
+.large-text .el-input {
+  --el-input-height: 72px;
+  font-size: 24px;
+}
+
+.large-text .el-input__inner {
+  height: 72px;
+  font-size: 24px;
+}
+
+.large-text .el-card {
+  padding: 24px;
+}
+
+.large-text .el-tag {
+  font-size: 20px;
+  padding: 10px 20px;
+}
+
+.large-text .kiosk-header {
+  padding: 16px 28px;
+}
+
+.large-text .el-dialog__body {
+  padding: 28px;
+}
+
+.large-text .el-statistic__content {
+  font-size: 56px;
+}

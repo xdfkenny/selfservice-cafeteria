@@ -1,0 +1,84 @@
+<script setup lang="ts">
+import type { Product } from 'shared/types/index'
+import { Goods } from '@element-plus/icons-vue'
+import { computed } from 'vue'
+import { useI18n } from '#imports'
+
+const props = defineProps<{
+  products: Product[]
+}>()
+
+const emit = defineEmits<{
+  addToCart: [product: Product]
+  quickAdd: [product: Product]
+  select: [product: Product]
+}>()
+
+const { t } = useI18n()
+
+const hasProducts = computed(() => props.products.length > 0)
+</script>
+
+<template>
+  <div class="product-grid-wrapper">
+    <div v-if="hasProducts" class="product-grid">
+      <ProductCard
+        v-for="product in products"
+        :key="product.id"
+        :product="product"
+        @add-to-cart="emit('addToCart', $event)"
+        @quick-add="emit('quickAdd', $event)"
+        @click="emit('select', $event)"
+      />
+    </div>
+
+    <div v-else class="product-grid-empty">
+      <el-icon :size="64" color="#cbd5e0"><Goods /></el-icon>
+      <p class="empty-title">{{ t('menu.search.noResults') }}</p>
+      <p class="empty-hint">{{ t('menu.search.tryDifferent') }}</p>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.product-grid-wrapper {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+}
+
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+@media (min-width: 1200px) {
+  .product-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.product-grid-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 20px;
+  text-align: center;
+  gap: 12px;
+}
+
+.empty-title {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #4a5568;
+  margin: 0;
+}
+
+.empty-hint {
+  font-size: 0.95rem;
+  color: #a0aec0;
+  margin: 0;
+}
+</style>

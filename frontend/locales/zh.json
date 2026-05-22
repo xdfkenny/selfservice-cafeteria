@@ -1,0 +1,253 @@
+{
+  "nav": {
+    "home": "首页",
+    "menu": "菜单",
+    "cart": "购物车",
+    "account": "账户",
+    "help": "帮助"
+  },
+  "auth": {
+    "faceScan": {
+      "title": "扫描面部",
+      "alignFace": "请将面部对准此处",
+      "scanning": "正在寻找你...",
+      "holdStill": "请保持不动...",
+      "found": "已找到！",
+      "success": "欢迎，{name}！",
+      "noMatch": "无法识别",
+      "tryAgain": "重试",
+      "enterId": "输入ID",
+      "callHelp": "呼叫帮助",
+      "testMode": "测试模式",
+      "cameraError": "摄像头不可用"
+    },
+    "pin": {
+      "title": "输入您的PIN码",
+      "enterPin": "输入您的{length}位PIN码",
+      "attempts": "第{current}次，共{max}次",
+      "locked": "账户已锁定。请联系食堂工作人员。",
+      "success": "PIN验证成功！",
+      "error": "PIN码错误",
+      "forgotPin": "忘记PIN码？"
+    }
+  },
+  "menu": {
+    "title": "菜单",
+    "search": {
+      "placeholder": "搜索菜单项目...",
+      "voice": "语音搜索",
+      "noResults": "未找到项目",
+      "tryDifferent": "尝试其他关键词"
+    },
+    "categories": {
+      "all": "全部",
+      "hotMeals": "热餐",
+      "coldMeals": "冷餐",
+      "snacks": "零食",
+      "beverages": "饮料",
+      "desserts": "甜点",
+      "specials": "特色",
+      "favorites": "收藏"
+    },
+    "filters": {
+      "vegetarian": "素食",
+      "vegan": "纯素",
+      "glutenFree": "无麸质",
+      "halal": "清真",
+      "lowSodium": "低钠",
+      "lowSugar": "低糖"
+    },
+    "mealOfTheDay": "今日推荐",
+    "lowStock": "仅剩{count}份！",
+    "soldOut": "已售罄",
+    "popular": "热门趋势",
+    "addToCart": "加入购物车",
+    "added": "已添加 ✓",
+    "quickAdd": "快速添加",
+    "quantity": "数量",
+    "portion": "份量",
+    "customize": "自定义"
+  },
+  "product": {
+    "detail": "产品详情",
+    "portions": {
+      "small": "小份",
+      "regular": "中份",
+      "large": "大份"
+    },
+    "nutrition": {
+      "title": "营养信息",
+      "calories": "卡路里",
+      "protein": "蛋白质",
+      "carbs": "碳水化合物",
+      "fat": "脂肪",
+      "sodium": "钠",
+      "sugar": "糖",
+      "dailyLimit": "每日限制：{calories}卡"
+    },
+    "allergens": {
+      "title": "过敏原",
+      "contains": "包含：{allergens}",
+      "warning": "警告：此产品包含您登记过的过敏原"
+    },
+    "customizations": {
+      "title": "定制选项",
+      "noOnions": "不要洋葱",
+      "extraCheese": "额外奶酪",
+      "noSauce": "不要酱料",
+      "extraProtein": "额外蛋白质"
+    },
+    "addToCart": "加入购物车 - {price}",
+    "added": "已加入购物车！"
+  },
+  "cart": {
+    "title": "您的购物车",
+    "empty": "购物车是空的",
+    "browseMenu": "浏览菜单",
+    "itemCount": "{count}件商品",
+    "subtotal": "小计",
+    "discount": "折扣",
+    "tax": "税费",
+    "total": "总计",
+    "checkout": "前往支付",
+    "addMore": "添加更多",
+    "remove": "删除",
+    "edit": "编辑",
+    "clear": "清空购物车",
+    "calorieWarning": "此订单已超出您的每日卡路里限制！",
+    "nutritionSummary": "营养摘要",
+    "saveChanges": "保存更改"
+  },
+  "checkout": {
+    "title": "确认订单",
+    "verifyFace": "验证身份",
+    "verifyPin": "输入PIN码",
+    "processing": "正在处理您的订单...",
+    "success": "订单已确认！",
+    "orderNumber": "订单 #{number}",
+    "receipt": "电子收据",
+    "printReceipt": "打印收据",
+    "done": "完成",
+    "autoReturn": "{seconds}秒后返回首页...",
+    "remainingBalance": "剩余余额：{balance}"
+  },
+  "account": {
+    "title": "我的账户",
+    "balance": "当前余额",
+    "lowBalance": "余额不足",
+    "criticalBalance": "余额临界",
+    "history": "交易记录",
+    "favorites": "经常购买",
+    "settings": "设置",
+    "updatePin": "更新PIN码",
+    "dietaryPrefs": "饮食偏好",
+    "recharge": "充值账户",
+    "quickActions": "快速操作",
+    "noHistory": "暂无交易记录",
+    "noFavorites": "暂无收藏"
+  },
+  "payment": {
+    "title": "支付",
+    "method": "支付方式",
+    "balance": "账户余额",
+    "split": "分拆支付",
+    "cash": "柜台现金",
+    "lowBalance": "余额不足提醒",
+    "remaining": "剩余：{amount}",
+    "insufficientFunds": "余额不足",
+    "recharge": "立即充值",
+    "discountCode": "优惠码",
+    "applyCode": "应用",
+    "invalidCode": "无效优惠码",
+    "subsidized": "已应用补贴餐",
+    "combo": "已应用套餐折扣"
+  },
+  "session": {
+    "title": "会话",
+    "expiring": "会话即将过期",
+    "secondsRemaining": "还剩{seconds}秒",
+    "expired": "会话已过期",
+    "logout": "退出登录",
+    "loggedOut": "您已退出登录"
+  },
+  "accessibility": {
+    "title": "无障碍",
+    "highContrast": "高对比度",
+    "largeText": "大号文字",
+    "voiceFeedback": "语音反馈",
+    "audioFeedback": "音频反馈",
+    "mute": "静音",
+    "unmute": "取消静音"
+  },
+  "receipt": {
+    "title": "订单收据",
+    "school": "加拉加斯国际学校",
+    "cafeteria": "梅里安德学校食堂",
+    "orderNumber": "订单 #{number}",
+    "date": "日期",
+    "items": "项目",
+    "subtotal": "小计",
+    "discount": "折扣",
+    "total": "已付总额",
+    "paymentMethod": "支付方式",
+    "thankYou": "感谢您的购买！",
+    "footer": "电子收据 - 请保存作为记录",
+    "scanQr": "扫描二维码获取电子副本"
+  },
+  "staff": {
+    "title": "员工面板",
+    "pin": "输入员工PIN码",
+    "dashboard": "仪表盘",
+    "restock": "补货",
+    "refund": "处理退款",
+    "analytics": "数据分析",
+    "export": "导出CSV",
+    "emergencyLock": "紧急锁定",
+    "queue": "当前队列",
+    "lowStock": "低库存提醒",
+    "activeSessions": "活跃会话",
+    "salesToday": "今日销售额",
+    "exit": "退出员工模式"
+  },
+  "help": {
+    "title": "需要帮助？",
+    "callStaff": "呼叫食堂工作人员",
+    "callStaffConfirm": "工作人员已收到通知",
+    "emergencyContacts": "紧急联系人",
+    "privacy": "隐私声明",
+    "privacyText": "您的面部数据已加密并安全存储。您可以随时请求删除。",
+    "reportIssue": "报告问题",
+    "returnToHome": "返回首页"
+  },
+  "rating": {
+    "title": "评价餐食",
+    "subtitle": "您的体验如何？",
+    "selectStars": "点击评分",
+    "thankYou": "感谢您的反馈！"
+  },
+  "validation": {
+    "pinFormat": "PIN码必须为4-6位数字",
+    "pinRequired": "请输入PIN码",
+    "discountInvalid": "无效优惠码",
+    "searchMin": "请输入至少2个字符",
+    "required": "此字段为必填"
+  },
+  "common": {
+    "back": "返回",
+    "next": "下一步",
+    "cancel": "取消",
+    "confirm": "确认",
+    "loading": "加载中...",
+    "error": "发生错误",
+    "retry": "重试",
+    "close": "关闭",
+    "save": "保存",
+    "delete": "删除",
+    "edit": "编辑",
+    "done": "完成",
+    "yes": "是",
+    "no": "否",
+    "submit": "提交",
+    "search": "搜索"
+  }
+}

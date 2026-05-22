@@ -1,0 +1,253 @@
+{
+  "nav": {
+    "home": "Accueil",
+    "menu": "Menu",
+    "cart": "Panier",
+    "account": "Compte",
+    "help": "Aide"
+  },
+  "auth": {
+    "faceScan": {
+      "title": "Scannez votre Visage",
+      "alignFace": "Alignez votre visage ici",
+      "scanning": "Nous vous cherchons...",
+      "holdStill": "Ne bougez pas...",
+      "found": "Trouvé !",
+      "success": "Bienvenue, {name} !",
+      "noMatch": "Non reconnu",
+      "tryAgain": "Réessayer",
+      "enterId": "Entrer l'ID",
+      "callHelp": "Appeler à l'aide",
+      "testMode": "Mode Test",
+      "cameraError": "Caméra indisponible"
+    },
+    "pin": {
+      "title": "Entrez votre Code PIN",
+      "enterPin": "Entrez votre code PIN à {length} chiffres",
+      "attempts": "Tentative {current} sur {max}",
+      "locked": "Compte verrouillé. Veuillez consulter le personnel de la cafétéria.",
+      "success": "Code PIN vérifié !",
+      "error": "Code PIN incorrect",
+      "forgotPin": "Code PIN oublié ?"
+    }
+  },
+  "menu": {
+    "title": "Menu",
+    "search": {
+      "placeholder": "Rechercher dans le menu...",
+      "voice": "Recherche vocale",
+      "noResults": "Aucun résultat trouvé",
+      "tryDifferent": "Essayez d'autres mots-clés"
+    },
+    "categories": {
+      "all": "Tout",
+      "hotMeals": "Plats Chauds",
+      "coldMeals": "Plats Froids",
+      "snacks": "Collations",
+      "beverages": "Boissons",
+      "desserts": "Desserts",
+      "specials": "Spéciaux",
+      "favorites": "Favoris"
+    },
+    "filters": {
+      "vegetarian": "Végétarien",
+      "vegan": "Végan",
+      "glutenFree": "Sans Gluten",
+      "halal": "Halal",
+      "lowSodium": "Faible en Sodium",
+      "lowSugar": "Faible en Sucre"
+    },
+    "mealOfTheDay": "Plat du Jour",
+    "lowStock": "Plus que {count} !",
+    "soldOut": "Épuisé",
+    "popular": "Tendance",
+    "addToCart": "Ajouter au Panier",
+    "added": "Ajouté ✓",
+    "quickAdd": "Ajout Rapide",
+    "quantity": "Quantité",
+    "portion": "Portion",
+    "customize": "Personnaliser"
+  },
+  "product": {
+    "detail": "Détails du Produit",
+    "portions": {
+      "small": "Petite",
+      "regular": "Normale",
+      "large": "Grande"
+    },
+    "nutrition": {
+      "title": "Informations Nutritionnelles",
+      "calories": "Calories",
+      "protein": "Protéines",
+      "carbs": "Glucides",
+      "fat": "Lipides",
+      "sodium": "Sodium",
+      "sugar": "Sucre",
+      "dailyLimit": "Limite quotidienne : {calories} cal"
+    },
+    "allergens": {
+      "title": "Allergènes",
+      "contains": "Contient : {allergens}",
+      "warning": "Attention : Ce produit contient des allergènes que vous avez déclarés"
+    },
+    "customizations": {
+      "title": "Personnalisations",
+      "noOnions": "Sans Oignons",
+      "extraCheese": "Fromage Supplémentaire",
+      "noSauce": "Sans Sauce",
+      "extraProtein": "Protéines Supplémentaires"
+    },
+    "addToCart": "Ajouter au Panier - {price}",
+    "added": "Ajouté au panier !"
+  },
+  "cart": {
+    "title": "Votre Panier",
+    "empty": "Votre panier est vide",
+    "browseMenu": "Parcourir le Menu",
+    "itemCount": "{count} article | {count} articles",
+    "subtotal": "Sous-total",
+    "discount": "Réduction",
+    "tax": "Taxe",
+    "total": "Total",
+    "checkout": "Procéder au Paiement",
+    "addMore": "Ajouter d'autres articles",
+    "remove": "Supprimer",
+    "edit": "Modifier",
+    "clear": "Vider le Panier",
+    "calorieWarning": "Cette commande dépasse votre limite quotidienne de calories !",
+    "nutritionSummary": "Résumé Nutritionnel",
+    "saveChanges": "Enregistrer les Modifications"
+  },
+  "checkout": {
+    "title": "Confirmez votre Commande",
+    "verifyFace": "Vérifiez votre identité",
+    "verifyPin": "Entrez votre code PIN",
+    "processing": "Traitement de votre commande...",
+    "success": "Commande Confirmée !",
+    "orderNumber": "Commande #{number}",
+    "receipt": "Reçu Numérique",
+    "printReceipt": "Imprimer le Reçu",
+    "done": "Terminé",
+    "autoReturn": "Retour à l'accueil dans {seconds}s...",
+    "remainingBalance": "Solde Restant : {balance}"
+  },
+  "account": {
+    "title": "Mon Compte",
+    "balance": "Solde Actuel",
+    "lowBalance": "Solde Faible",
+    "criticalBalance": "Solde Critique",
+    "history": "Historique des Transactions",
+    "favorites": "Achats Fréquents",
+    "settings": "Paramètres",
+    "updatePin": "Mettre à jour le PIN",
+    "dietaryPrefs": "Préférences Alimentaires",
+    "recharge": "Recharger le Compte",
+    "quickActions": "Actions Rapides",
+    "noHistory": "Aucune transaction pour le moment",
+    "noFavorites": "Aucun favori pour le moment"
+  },
+  "payment": {
+    "title": "Paiement",
+    "method": "Méthode de Paiement",
+    "balance": "Solde du Compte",
+    "split": "Paiement Fractionné",
+    "cash": "Espèces à la Caisse",
+    "lowBalance": "Alerte de Solde Faible",
+    "remaining": "Restant : {amount}",
+    "insufficientFunds": "Solde insuffisant",
+    "recharge": "Recharger Maintenant",
+    "discountCode": "Code Promo",
+    "applyCode": "Appliquer",
+    "invalidCode": "Code promo invalide",
+    "subsidized": "Repas Subventionné Appliqué",
+    "combo": "Réduction Combo Appliquée"
+  },
+  "session": {
+    "title": "Session",
+    "expiring": "La session expire bientôt",
+    "secondsRemaining": "{seconds} secondes restantes",
+    "expired": "Session expirée",
+    "logout": "Déconnexion",
+    "loggedOut": "Vous avez été déconnecté"
+  },
+  "accessibility": {
+    "title": "Accessibilité",
+    "highContrast": "Contraste Élevé",
+    "largeText": "Grand Texte",
+    "voiceFeedback": "Retour Vocal",
+    "audioFeedback": "Retour Audio",
+    "mute": "Silencieux",
+    "unmute": "Activer le Son"
+  },
+  "receipt": {
+    "title": "Reçu de Commande",
+    "school": "Colegio Internacional de Caracas",
+    "cafeteria": "Cafetines Escolares Meriandes",
+    "orderNumber": "Commande #{number}",
+    "date": "Date",
+    "items": "Articles",
+    "subtotal": "Sous-total",
+    "discount": "Réduction",
+    "total": "Total Payé",
+    "paymentMethod": "Méthode de Paiement",
+    "thankYou": "Merci pour votre achat !",
+    "footer": "Reçu numérique - conservez-le pour vos archives",
+    "scanQr": "Scannez le code QR pour une copie numérique"
+  },
+  "staff": {
+    "title": "Panneau Personnel",
+    "pin": "Entrez le PIN du Personnel",
+    "dashboard": "Tableau de Bord",
+    "restock": "Réapprovisionner",
+    "refund": "Traiter un Remboursement",
+    "analytics": "Analytiques",
+    "export": "Exporter CSV",
+    "emergencyLock": "Verrouillage d'Urgence",
+    "queue": "File d'Attente Active",
+    "lowStock": "Alertes de Stock Faible",
+    "activeSessions": "Sessions Actives",
+    "salesToday": "Ventes du Jour",
+    "exit": "Quitter le Mode Personnel"
+  },
+  "help": {
+    "title": "Besoin d'Aide ?",
+    "callStaff": "Appeler le personnel de la cafétéria",
+    "callStaffConfirm": "Le personnel a été informé",
+    "emergencyContacts": "Contacts d'Urgence",
+    "privacy": "Avis de Confidentialité",
+    "privacyText": "Vos données faciales sont cryptées et stockées en toute sécurité. Vous pouvez demander leur suppression à tout moment.",
+    "reportIssue": "Signaler un Problème",
+    "returnToHome": "Retour à l'Accueil"
+  },
+  "rating": {
+    "title": "Évaluez votre Repas",
+    "subtitle": "Comment s'est passée votre expérience ?",
+    "selectStars": "Tapez pour évaluer",
+    "thankYou": "Merci pour votre retour !"
+  },
+  "validation": {
+    "pinFormat": "Le code PIN doit comporter 4 à 6 chiffres",
+    "pinRequired": "Le code PIN est requis",
+    "discountInvalid": "Code promo invalide",
+    "searchMin": "Entrez au moins 2 caractères",
+    "required": "Ce champ est requis"
+  },
+  "common": {
+    "back": "Retour",
+    "next": "Suivant",
+    "cancel": "Annuler",
+    "confirm": "Confirmer",
+    "loading": "Chargement...",
+    "error": "Une erreur est survenue",
+    "retry": "Réessayer",
+    "close": "Fermer",
+    "save": "Enregistrer",
+    "delete": "Supprimer",
+    "edit": "Modifier",
+    "done": "Terminé",
+    "yes": "Oui",
+    "no": "Non",
+    "submit": "Soumettre",
+    "search": "Rechercher"
+  }
+}
