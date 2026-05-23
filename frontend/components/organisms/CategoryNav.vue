@@ -65,7 +65,8 @@ function getLabel(category: string): string {
 .category-chip {
   position: relative;
   flex-shrink: 0;
-  padding: 10px 20px;
+  min-height: 56px;
+  padding: 12px 22px;
   border-radius: 24px;
   border: 2px solid #e2e8f0;
   background: #fff;

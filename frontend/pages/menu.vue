@@ -30,12 +30,11 @@
       :products="productStore.filteredProducts"
       @add-to-cart="onAddToCart"
       @quick-add="onQuickAdd"
-      @select="onProductSelect"
     />
 
     <footer class="cart-bar no-print" v-if="!cartStore.isCartEmpty">
       <div class="cart-bar-info">
-        <div class="cart-bar-count">
+        <div class="cart-bar-count" data-cart-icon>
           <el-icon :size="24"><ShoppingCart /></el-icon>
           <span>{{ t('cart.itemCount', { count: cartStore.itemCount }) }}</span>
         </div>
@@ -59,6 +58,9 @@ import { ShoppingCart } from '@element-plus/icons-vue'
 import { useProductStore } from '~/stores/product.store'
 import { useCartStore } from '~/stores/cart.store'
 import { useKioskStore } from '~/stores/kiosk.store'
+import { useCartAnimation } from '~/composables/useCartAnimation'
+import { useKioskAudio } from '~/composables/useKioskAudio'
+import { useKioskToast } from '~/composables/useKioskToast'
 import type { Product } from 'shared/types/index'
 import { formatCurrency } from '~/utils/formatCurrency'
 import { useI18n } from '#imports'
@@ -66,7 +68,10 @@ import { useI18n } from '#imports'
 const productStore = useProductStore()
 const cartStore = useCartStore()
 const kioskStore = useKioskStore()
-const { t } = useI18n()
+const { t, locale } = useI18n()
+const toast = useKioskToast()
+const audio = useKioskAudio()
+const cartAnimation = useCartAnimation()
 
 const searchText = ref('')
 const activeCategory = ref('')
@@ -88,16 +93,23 @@ function onCategoryChange(cat: string) {
   }
 }
 
-function onAddToCart(product: Product) {
+function productName(product: Product) {
+  return product.name[locale.value] || product.name.en
+}
+
+async function addProduct(product: Product) {
   cartStore.addItem(product, 'regular')
+  toast.showSuccess(t('menu.addedToast', { name: productName(product) }), formatCurrency(product.price))
+  await audio.playAddToCart()
+  await cartAnimation.bounceCart()
+}
+
+function onAddToCart(product: Product) {
+  addProduct(product)
 }
 
 function onQuickAdd(product: Product) {
-  cartStore.addItem(product, 'regular')
-}
-
-function onProductSelect(product: Product) {
-  cartStore.addItem(product, 'regular')
+  addProduct(product)
 }
 
 async function loadProducts() {
@@ -113,6 +125,7 @@ async function loadProducts() {
 }
 
 onMounted(() => {
+  audio.initOnInteraction()
   loadProducts()
 })
 </script>

@@ -23,6 +23,7 @@
   "include": [
     "**/*.ts",
     "**/*.vue",
+    ".nuxt/types/nitro-imports.d.ts",
     "../shared/**/*.ts"
   ],
   "exclude": ["node_modules", "dist"]

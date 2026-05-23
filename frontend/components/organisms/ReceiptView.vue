@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import type { Order, User } from 'shared/types/index'
 import { formatCurrency } from '~/utils/formatCurrency'
-import { Tickets } from '@element-plus/icons-vue'
+import QrcodeVue from 'qrcode.vue'
+import JsBarcode from 'jsbarcode'
 import { useI18n, useNuxtApp } from '#imports'
 
 const props = defineProps<{
@@ -15,8 +16,33 @@ const { t, locale } = useI18n()
 const { $dayjs: dayjs } = useNuxtApp()
 
 const formattedDate = computed(() => dayjs(props.order.createdAt).format('YYYY-MM-DD HH:mm'))
+const barcodeSvgRef = ref<SVGSVGElement | null>(null)
 
-const itemsTotal = computed(() => props.order.items.reduce((sum: number, item: any) => sum + item.unitPrice * item.quantity, 0))
+const receiptUrl = computed(() => {
+  const origin = import.meta.client ? window.location.origin : ''
+  return `${origin}/confirmation?orderId=${props.order.id}`
+})
+
+function renderBarcode() {
+  if (!barcodeSvgRef.value) return
+  JsBarcode(barcodeSvgRef.value, props.order.orderNumber || props.order.id, {
+    format: 'CODE128',
+    displayValue: true,
+    height: 46,
+    margin: 0,
+    fontSize: 14,
+    lineColor: '#1a202c',
+  })
+}
+
+onMounted(() => {
+  renderBarcode()
+})
+
+watch(() => props.order.orderNumber, async () => {
+  await nextTick()
+  renderBarcode()
+})
 </script>
 
 <template>
@@ -24,7 +50,7 @@ const itemsTotal = computed(() => props.order.items.reduce((sum: number, item: a
     <div class="receipt-header">
       <div class="receipt-logo">
         <NuxtImg
-          src="/logo-school.png"
+          src="/logo-school.svg"
           alt="School Logo"
           width="80"
           height="80"
@@ -60,7 +86,7 @@ const itemsTotal = computed(() => props.order.items.reduce((sum: number, item: a
     <div class="receipt-items">
       <div class="receipt-items-header">
         <span>{{ t('receipt.items') }}</span>
-        <span>{{ t('receipt.total') }}</span>
+        <span>{{ t('receipt.lineTotal') }}</span>
       </div>
       <div
         v-for="(item, index) in order.items"
@@ -84,6 +110,10 @@ const itemsTotal = computed(() => props.order.items.reduce((sum: number, item: a
         <span>{{ t('receipt.subtotal') }}</span>
         <span>{{ formatCurrency(order.subtotal) }}</span>
       </div>
+      <div class="receipt-total-row">
+        <span>{{ t('receipt.tax') }}</span>
+        <span>{{ formatCurrency(order.tax) }}</span>
+      </div>
       <div
         v-for="discount in order.discounts"
         :key="discount.label"
@@ -101,19 +131,14 @@ const itemsTotal = computed(() => props.order.items.reduce((sum: number, item: a
     <el-divider />
 
     <div class="receipt-qr">
-      <div class="qr-placeholder">
-        <el-icon :size="48" color="#a0aec0"><Tickets /></el-icon>
+      <div class="qr-code">
+        <QrcodeVue :value="receiptUrl" :size="132" level="M" />
         <p>{{ t('receipt.scanQr') }}</p>
       </div>
     </div>
 
     <div class="receipt-barcode">
-      <div class="barcode-placeholder">
-        <div class="barcode-bars">
-          <div v-for="i in 40" :key="i" class="bar" :style="{ width: `${2 + Math.random() * 4}px` }" />
-        </div>
-        <span class="barcode-text">{{ order.orderNumber }}</span>
-      </div>
+      <svg ref="barcodeSvgRef" class="barcode-svg" aria-label="Order barcode" />
     </div>
 
     <div class="receipt-footer">
@@ -255,24 +280,24 @@ const itemsTotal = computed(() => props.order.items.reduce((sum: number, item: a
   margin: 16px 0;
 }
 
-.qr-placeholder {
-  width: 140px;
-  height: 140px;
-  border: 2px dashed #cbd5e0;
-  border-radius: 12px;
+.qr-code {
+  width: 156px;
+  min-height: 170px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 8px;
+  padding: 10px;
 }
 
-.qr-placeholder p {
+.qr-code p {
   font-size: 0.7rem;
-  color: #a0aec0;
+  color: #718096;
   text-align: center;
   margin: 0;
-  padding: 0 8px;
 }
 
 .receipt-barcode {
@@ -281,30 +306,10 @@ const itemsTotal = computed(() => props.order.items.reduce((sum: number, item: a
   margin: 12px 0;
 }
 
-.barcode-placeholder {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-}
-
-.barcode-bars {
-  display: flex;
-  align-items: flex-end;
-  gap: 2px;
-  height: 50px;
-}
-
-.bar {
-  height: 100%;
-  background: #2d3748;
-}
-
-.barcode-text {
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: #4a5568;
-  letter-spacing: 2px;
+.barcode-svg {
+  width: 260px;
+  max-width: 100%;
+  height: 70px;
 }
 
 .receipt-footer {

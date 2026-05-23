@@ -11,7 +11,6 @@ const props = defineProps<{
 const emit = defineEmits<{
   addToCart: [product: Product]
   quickAdd: [product: Product]
-  select: [product: Product]
 }>()
 
 const { t } = useI18n()
@@ -28,7 +27,6 @@ const hasProducts = computed(() => props.products.length > 0)
         :product="product"
         @add-to-cart="emit('addToCart', $event)"
         @quick-add="emit('quickAdd', $event)"
-        @click="emit('select', $event)"
       />
     </div>
 

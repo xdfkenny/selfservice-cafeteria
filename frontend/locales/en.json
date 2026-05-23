@@ -6,6 +6,16 @@
     "account": "Account",
     "help": "Help"
   },
+  "idle": {
+    "chooseLanguage": "Choose your language",
+    "tapToStart": "Tap to start ordering",
+    "announcements": {
+      "help": "Need help? Call cafeteria staff from any screen.",
+      "special": "Try today's school lunch special.",
+      "combo": "Combo discounts are available today.",
+      "healthy": "New healthy snacks are ready."
+    }
+  },
   "auth": {
     "faceScan": {
       "title": "Scan Your Face",
@@ -19,7 +29,16 @@
       "enterId": "Enter ID",
       "callHelp": "Call Help",
       "testMode": "Test Mode",
-      "cameraError": "Camera not available"
+      "cameraError": "Camera not available",
+      "cameraPermission": "Camera permission is needed to scan faces",
+      "cameraUnavailable": "Camera is not available in this browser",
+      "recognizing": "Recognizing face...",
+      "scanFace": "Scan Face",
+      "retryCamera": "Retry Camera",
+      "useEnrolledFace": "Use Enrolled Face",
+      "demoProfiles": "Registered Profiles",
+      "noCameraFrame": "No camera frame available",
+      "faceNotRecognized": "Face not recognized"
     },
     "pin": {
       "title": "Enter Your PIN",
@@ -63,6 +82,7 @@
     "popular": "Trending Now",
     "addToCart": "Add to Cart",
     "added": "Added ✓",
+    "addedToast": "{name} added to cart",
     "quickAdd": "Quick Add",
     "quantity": "Quantity",
     "portion": "Portion",
@@ -129,7 +149,13 @@
     "printReceipt": "Print Receipt",
     "done": "Done",
     "autoReturn": "Returning to home in {seconds}s...",
-    "remainingBalance": "Remaining Balance: {balance}"
+    "remainingBalance": "Remaining Balance: {balance}",
+    "steps": {
+      "review": "Review",
+      "verify": "Verify",
+      "processing": "Processing",
+      "done": "Done"
+    }
   },
   "account": {
     "title": "My Account",
@@ -139,6 +165,7 @@
     "history": "Transaction History",
     "favorites": "Frequently Purchased",
     "settings": "Settings",
+    "language": "Language",
     "updatePin": "Update PIN",
     "dietaryPrefs": "Dietary Preferences",
     "recharge": "Recharge Account",
@@ -186,7 +213,9 @@
     "orderNumber": "Order #{number}",
     "date": "Date",
     "items": "Items",
+    "lineTotal": "Line Total",
     "subtotal": "Subtotal",
+    "tax": "Tax",
     "discount": "Discount",
     "total": "Total Paid",
     "paymentMethod": "Payment Method",
@@ -209,6 +238,36 @@
     "salesToday": "Today's Sales",
     "exit": "Exit Staff Mode"
   },
+  "admin": {
+    "faces": {
+      "kicker": "Admin",
+      "title": "Face Enrollment",
+      "kiosk": "Kiosk",
+      "refresh": "Refresh",
+      "panelTitle": "Add or Update Face",
+      "studentId": "Student ID",
+      "name": "Name",
+      "grade": "Grade",
+      "pin": "PIN",
+      "balance": "Balance",
+      "startCamera": "Start Camera",
+      "capture": "Capture",
+      "uploadPhoto": "Upload Photo",
+      "generateMock": "Generate Mock Face",
+      "saveFace": "Save Face",
+      "mockDb": "Mock Face DB",
+      "empty": "No faces enrolled yet.",
+      "enrolled": "{count} enrolled",
+      "sourcePhoto": "Photo ready",
+      "sourceMock": "Mock descriptor ready",
+      "sourceMissing": "Capture, upload, or generate a mock face.",
+      "cameraDenied": "Camera permission was denied or unavailable.",
+      "mockReady": "Mock descriptor ready. Save it with the student info.",
+      "saved": "{name} enrolled with {engine}.",
+      "saveFailed": "Face enrollment failed.",
+      "refreshed": "Face list refreshed."
+    }
+  },
   "help": {
     "title": "Need Help?",
     "callStaff": "Call cafeteria staff",
@@ -224,6 +283,10 @@
     "subtitle": "How was your experience?",
     "selectStars": "Tap to rate",
     "thankYou": "Thank you for your feedback!"
+  },
+  "confirmation": {
+    "emptyTitle": "No active order",
+    "emptyBody": "Start from the menu to place an order and see your receipt here."
   },
   "validation": {
     "pinFormat": "PIN must be 4-6 digits",

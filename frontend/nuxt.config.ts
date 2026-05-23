@@ -17,6 +17,10 @@ export default defineNuxtConfig({
     'shared': fileURLToPath(new URL('../shared', import.meta.url))
   },
 
+  components: [
+    { path: '~/components', pathPrefix: false },
+  ],
+
   css: [
     'element-plus/dist/index.css',
     'element-plus/theme-chalk/dark/css-vars.css',
@@ -36,7 +40,8 @@ export default defineNuxtConfig({
       { code: 'fr', language: 'fr-FR', file: 'fr.json' },
     ],
     defaultLocale: 'en',
-    lazy: true,
+    lazy: false,
+    restructureDir: false,
     langDir: 'locales/',
     strategy: 'no_prefix',
     detectBrowserLanguage: false,
@@ -73,7 +78,7 @@ export default defineNuxtConfig({
         { name: 'theme-color', content: '#1a365d' },
       ],
       link: [
-        { rel: 'icon', type: 'image/png', href: '/favicon.png' },
+        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
       ],
     },
     pageTransition: {
@@ -84,6 +89,10 @@ export default defineNuxtConfig({
 
   nitro: {
     preset: 'node-server',
+  },
+
+  experimental: {
+    appManifest: false,
   },
 
   compatibilityDate: '2026-05-20' as any,

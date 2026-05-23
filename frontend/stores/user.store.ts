@@ -9,12 +9,31 @@ export const useUserStore = defineStore('user', () => {
   const favorites = ref<string[]>([])
 
   async function fetchProfile(userId: string) {
+    profile.value = await $fetch<User>('/api/user/profile', {
+      query: { userId },
+    })
+    favorites.value = favorites.value
   }
 
   async function fetchBalance(userId: string) {
+    const result = await $fetch<{ balance: number }>('/api/user/balance', {
+      query: { userId },
+    })
+    balance.value = result.balance
   }
 
   async function fetchHistory(userId: string, limit?: number) {
+    transactions.value = await $fetch<Transaction[]>('/api/user/history', {
+      query: { userId, limit },
+    }).catch(() => [])
+  }
+
+  function debitBalance(amount: number) {
+    const nextBalance = Math.max(0, Math.round((balance.value - amount) * 100) / 100)
+    balance.value = nextBalance
+    if (profile.value) {
+      profile.value.balance = nextBalance
+    }
   }
 
   function updateFavorites(productId: string) {
@@ -40,6 +59,17 @@ export const useUserStore = defineStore('user', () => {
   }
 
   async function updatePin(currentPin: string, newPin: string) {
+    if (!profile.value) {
+      throw new Error('No active profile')
+    }
+    const result = await $fetch<{ valid: boolean }>('/api/auth/verify-pin', {
+      method: 'POST',
+      body: { userId: profile.value.id, pin: currentPin },
+    })
+    if (!result.valid) {
+      throw new Error('Current PIN is incorrect')
+    }
+    return newPin.length >= 4
   }
 
   const balanceStatus = computed<'healthy' | 'warning' | 'critical'>(() => {
@@ -66,6 +96,7 @@ export const useUserStore = defineStore('user', () => {
     fetchProfile,
     fetchBalance,
     fetchHistory,
+    debitBalance,
     updateFavorites,
     addFavorite,
     removeFavorite,

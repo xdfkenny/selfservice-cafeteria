@@ -2,7 +2,7 @@
 import type { CartItem } from 'shared/types/index'
 import { formatCurrency } from '~/utils/formatCurrency'
 import { Minus, Plus, Delete } from '@element-plus/icons-vue'
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from '#imports'
 
 const props = withDefaults(defineProps<{
@@ -22,18 +22,28 @@ const { t, locale } = useI18n()
 const lineTotal = computed(() => props.item.unitPrice * props.item.quantity)
 
 const itemName = computed(() => props.item.name[locale.value] || props.item.name.en)
+const imageSrc = ref(props.item.image)
+
+watch(() => props.item.image, (nextImage) => {
+  imageSrc.value = nextImage
+})
+
+function useFallbackImage() {
+  imageSrc.value = '/images/placeholder-product.svg'
+}
 </script>
 
 <template>
   <div class="cart-item">
     <NuxtImg
-      :src="item.image"
+      :src="imageSrc"
       :alt="itemName"
       class="item-thumbnail"
       width="64"
       height="64"
       fit="cover"
       loading="lazy"
+      @error="useFallbackImage"
     />
 
     <div class="item-details">
@@ -139,6 +149,12 @@ const itemName = computed(() => props.item.name[locale.value] || props.item.name
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.quantity-stepper :deep(.el-button),
+.cart-item > :deep(.el-button) {
+  min-width: 48px;
+  min-height: 48px;
 }
 
 .quantity-value {

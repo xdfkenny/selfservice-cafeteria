@@ -90,7 +90,7 @@
               <el-switch :model-value="uiStore.isLargeText" @change="uiStore.toggleLargeText" size="large" />
             </div>
             <div class="setting-row">
-              <span class="setting-label">{{ t('common.search') }}</span>
+              <span class="setting-label">{{ t('account.language') }}</span>
               <el-select :model-value="uiStore.activeLanguage" @change="onLanguageChange" size="large">
                 <el-option
                   v-for="lang in SUPPORTED_LANGUAGES"
@@ -155,7 +155,7 @@ import { useKioskStore } from '~/stores/kiosk.store'
 import { SUPPORTED_LANGUAGES } from 'shared/constants/index'
 import type { Product } from 'shared/types/index'
 import { formatCurrency } from '~/utils/formatCurrency'
-import { useI18n, useRouter, definePageMeta } from '#imports'
+import { useCookie, useI18n, useNuxtApp, useRouter, definePageMeta } from '#imports'
 
 definePageMeta({
   middleware: 'auth',
@@ -168,7 +168,13 @@ const cartStore = useCartStore()
 const productStore = useProductStore()
 const uiStore = useUiStore()
 const kioskStore = useKioskStore()
-const { t, locale } = useI18n()
+const { $i18n } = useNuxtApp()
+const { t } = useI18n()
+const languageCookie = useCookie<string>('kiosk-lang')
+const i18n = $i18n as {
+  locale: { value: string }
+  setLocale?: (locale: string) => Promise<void> | void
+}
 
 const loading = ref(true)
 const animatedBalance = ref(0)
@@ -192,9 +198,14 @@ const canUpdatePin = computed(() => {
   return currentPin.value.length >= 4 && newPin.value.length >= 4 && newPin.value === confirmPin.value
 })
 
-function onLanguageChange(code: string) {
+async function onLanguageChange(code: string) {
+  if (i18n.setLocale) {
+    await i18n.setLocale(code)
+  } else {
+    i18n.locale.value = code
+  }
   uiStore.setLanguage(code)
-  locale.value = code
+  languageCookie.value = code
 }
 
 function addToCartAndGo(product: Product) {

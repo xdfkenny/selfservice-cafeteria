@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { Pointer } from '@element-plus/icons-vue'
+import { computed } from 'vue'
+import { SUPPORTED_LANGUAGES } from 'shared/constants/index'
+import { useUiStore } from '~/stores/ui.store'
 import { useI18n } from '#imports'
 
 const emit = defineEmits<{
@@ -8,20 +11,16 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+const uiStore = useUiStore()
 
-const languages = [
-  { code: 'en', flag: 'us', nativeName: 'English' },
-  { code: 'es', flag: 've', nativeName: 'Español' },
-  { code: 'zh', flag: 'cn', nativeName: '中文' },
-  { code: 'fr', flag: 'fr', nativeName: 'Français' },
-]
+const languages = SUPPORTED_LANGUAGES
 
-const announcements = [
-  t('help.callStaff'),
-  'Prueba nuestro nuevo plato del día',
-  'Descuentos especiales en combos',
-  'Nuevos snacks saludables disponibles',
-]
+const announcements = computed(() => [
+  t('idle.announcements.help'),
+  t('idle.announcements.special'),
+  t('idle.announcements.combo'),
+  t('idle.announcements.healthy'),
+])
 </script>
 
 <template>
@@ -31,7 +30,7 @@ const announcements = [
     <div class="idle-content">
       <div class="idle-brand">
         <NuxtImg
-          src="/logo-school.png"
+          src="/logo-school.svg"
           alt="School Logo"
           width="120"
           height="120"
@@ -43,17 +42,19 @@ const announcements = [
       </div>
 
       <div class="idle-languages">
+        <p class="idle-language-title">{{ t('idle.chooseLanguage') }}</p>
         <LanguageOption
           v-for="lang in languages"
           :key="lang.code"
           :language="lang"
-          @click="emit('selectLanguage', lang.code)"
+          :active="uiStore.activeLanguage === lang.code"
+          @select="emit('selectLanguage', lang.code)"
         />
       </div>
 
       <button class="idle-start-btn" @click="emit('start')">
         <el-icon :size="32"><Pointer /></el-icon>
-        <span>{{ t('common.next') }}</span>
+        <span>{{ t('idle.tapToStart') }}</span>
       </button>
     </div>
 
@@ -91,8 +92,9 @@ const announcements = [
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 40px;
-  padding: 40px;
+  gap: 32px;
+  width: min(920px, calc(100vw - 32px));
+  padding: 32px;
   animation: fade-in 1s ease-out;
 }
 
@@ -125,15 +127,27 @@ const announcements = [
 }
 
 .idle-languages {
-  display: flex;
-  gap: 20px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(120px, 1fr));
+  gap: 16px;
+  width: 100%;
+}
+
+.idle-language-title {
+  grid-column: 1 / -1;
+  margin: 0 0 2px;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 1.05rem;
+  font-weight: 800;
+  text-align: center;
 }
 
 .idle-start-btn {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 16px 40px;
+  min-height: 72px;
+  padding: 18px 44px;
   border: 2px solid rgba(255, 255, 255, 0.6);
   border-radius: 40px;
   background: rgba(255, 255, 255, 0.1);
@@ -184,5 +198,30 @@ const announcements = [
   color: rgba(255, 255, 255, 0.8);
   font-size: 0.95rem;
   font-weight: 500;
+}
+
+@media (max-width: 760px) {
+  .idle-screen {
+    justify-content: flex-start;
+    padding-top: 44px;
+  }
+
+  .idle-content {
+    gap: 22px;
+    padding: 20px;
+  }
+
+  .idle-languages {
+    grid-template-columns: repeat(2, minmax(130px, 1fr));
+  }
+
+  .idle-school-name {
+    font-size: 1.6rem;
+  }
+
+  .idle-start-btn {
+    width: 100%;
+    justify-content: center;
+  }
 }
 </style>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Product } from 'shared/types/index'
 import { formatCurrency } from '~/utils/formatCurrency'
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from '#imports'
 
 const props = withDefaults(defineProps<{
@@ -16,11 +16,11 @@ const props = withDefaults(defineProps<{
 const emit = defineEmits<{
   addToCart: [product: Product]
   quickAdd: [product: Product]
-  click: [product: Product]
 }>()
 
 const { t, locale } = useI18n()
 
+const imageSrc = ref(props.product.image)
 const lowStockCount = computed(() => props.product.stock)
 
 const stockLabel = computed(() => {
@@ -40,25 +40,30 @@ const dietaryColorMap: Record<string, string> = {
   'low-sodium': '#4299e1',
   'low-sugar': '#9f7aea',
 }
+
+watch(() => props.product.image, (nextImage) => {
+  imageSrc.value = nextImage
+})
+
+function useFallbackImage() {
+  imageSrc.value = '/images/placeholder-product.svg'
+}
 </script>
 
 <template>
   <div
     class="product-card"
-    role="button"
-    tabindex="0"
-    @click="emit('click', product)"
-    @keydown.enter="emit('click', product)"
   >
     <div class="product-image">
       <NuxtImg
-        :src="product.image"
+        :src="imageSrc"
         :alt="product.name[locale] || product.name.en"
         class="image"
         loading="lazy"
         width="300"
         height="200"
         fit="cover"
+        @error="useFallbackImage"
       />
       <div v-if="product.isMealOfTheDay" class="badge-motd">
         {{ t('menu.mealOfTheDay') }}
@@ -92,7 +97,7 @@ const dietaryColorMap: Record<string, string> = {
       <div class="product-actions">
         <el-button
           type="primary"
-          size="small"
+          size="large"
           :disabled="product.stock === 0"
           @click.stop="emit('addToCart', product)"
         >
@@ -100,7 +105,7 @@ const dietaryColorMap: Record<string, string> = {
         </el-button>
         <el-button
           v-if="showQuickAdd && product.stock > 0"
-          size="small"
+          size="large"
           @click.stop="emit('quickAdd', product)"
         >
           {{ t('menu.quickAdd') }}
@@ -114,26 +119,27 @@ const dietaryColorMap: Record<string, string> = {
 .product-card {
   display: flex;
   flex-direction: column;
+  min-height: 360px;
   border-radius: 12px;
   overflow: hidden;
   background: #fff;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  cursor: pointer;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
   user-select: none;
   -webkit-user-select: none;
 }
 
-.product-card:active {
-  transform: translateY(-4px);
+.product-card:hover {
+  transform: translateY(-2px);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
 }
 
 .product-image {
   position: relative;
-  height: 60%;
-  min-height: 140px;
+  height: 180px;
+  min-height: 180px;
   overflow: hidden;
+  background: #edf2f7;
 }
 
 .product-image .image {
@@ -173,11 +179,11 @@ const dietaryColorMap: Record<string, string> = {
 }
 
 .product-info {
-  height: 40%;
   padding: 12px;
   display: flex;
   flex-direction: column;
   gap: 4px;
+  flex: 1;
 }
 
 .product-name {
@@ -213,5 +219,12 @@ const dietaryColorMap: Record<string, string> = {
   display: flex;
   gap: 6px;
   margin-top: auto;
+}
+
+.product-actions :deep(.el-button) {
+  min-height: 56px;
+  flex: 1;
+  padding-inline: 12px;
+  font-size: 0.9rem;
 }
 </style>

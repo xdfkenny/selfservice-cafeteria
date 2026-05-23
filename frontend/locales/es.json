@@ -6,6 +6,16 @@
     "account": "Cuenta",
     "help": "Ayuda"
   },
+  "idle": {
+    "chooseLanguage": "Elige tu idioma",
+    "tapToStart": "Toca para comenzar tu pedido",
+    "announcements": {
+      "help": "Necesitas ayuda? Llama al personal desde cualquier pantalla.",
+      "special": "Prueba el especial escolar de hoy.",
+      "combo": "Hay descuentos en combos disponibles hoy.",
+      "healthy": "Nuevas meriendas saludables listas."
+    }
+  },
   "auth": {
     "faceScan": {
       "title": "Escanea tu Rostro",
@@ -19,7 +29,16 @@
       "enterId": "Ingresar ID",
       "callHelp": "Llamar ayuda",
       "testMode": "Modo de prueba",
-      "cameraError": "Cámara no disponible"
+      "cameraError": "Cámara no disponible",
+      "cameraPermission": "Se necesita permiso de camara para escanear rostros",
+      "cameraUnavailable": "La camara no esta disponible en este navegador",
+      "recognizing": "Reconociendo rostro...",
+      "scanFace": "Escanear rostro",
+      "retryCamera": "Reintentar camara",
+      "useEnrolledFace": "Usar rostro registrado",
+      "demoProfiles": "Perfiles registrados",
+      "noCameraFrame": "No hay imagen de camara disponible",
+      "faceNotRecognized": "Rostro no reconocido"
     },
     "pin": {
       "title": "Ingresa tu PIN",
@@ -63,6 +82,7 @@
     "popular": "Tendencia",
     "addToCart": "Añadir al Carrito",
     "added": "Añadido ✓",
+    "addedToast": "{name} añadido al carrito",
     "quickAdd": "Añadir Rápido",
     "quantity": "Cantidad",
     "portion": "Porción",
@@ -129,7 +149,13 @@
     "printReceipt": "Imprimir Recibo",
     "done": "Listo",
     "autoReturn": "Volviendo al inicio en {seconds}s...",
-    "remainingBalance": "Saldo Restante: {balance}"
+    "remainingBalance": "Saldo Restante: {balance}",
+    "steps": {
+      "review": "Revisar",
+      "verify": "Verificar",
+      "processing": "Procesando",
+      "done": "Listo"
+    }
   },
   "account": {
     "title": "Mi Cuenta",
@@ -139,6 +165,7 @@
     "history": "Historial de Transacciones",
     "favorites": "Comprados Frecuentemente",
     "settings": "Configuración",
+    "language": "Idioma",
     "updatePin": "Actualizar PIN",
     "dietaryPrefs": "Preferencias Alimenticias",
     "recharge": "Recargar Cuenta",
@@ -186,7 +213,9 @@
     "orderNumber": "Pedido #{number}",
     "date": "Fecha",
     "items": "Productos",
+    "lineTotal": "Total Línea",
     "subtotal": "Subtotal",
+    "tax": "Impuesto",
     "discount": "Descuento",
     "total": "Total Pagado",
     "paymentMethod": "Método de Pago",
@@ -209,6 +238,36 @@
     "salesToday": "Ventas de Hoy",
     "exit": "Salir del Modo Staff"
   },
+  "admin": {
+    "faces": {
+      "kicker": "Admin",
+      "title": "Registro Facial",
+      "kiosk": "Kiosco",
+      "refresh": "Actualizar",
+      "panelTitle": "Agregar o actualizar rostro",
+      "studentId": "ID del estudiante",
+      "name": "Nombre",
+      "grade": "Grado",
+      "pin": "PIN",
+      "balance": "Saldo",
+      "startCamera": "Iniciar camara",
+      "capture": "Capturar",
+      "uploadPhoto": "Subir foto",
+      "generateMock": "Generar rostro mock",
+      "saveFace": "Guardar rostro",
+      "mockDb": "Base mock de rostros",
+      "empty": "No hay rostros registrados.",
+      "enrolled": "{count} registrados",
+      "sourcePhoto": "Foto lista",
+      "sourceMock": "Descriptor mock listo",
+      "sourceMissing": "Captura, sube o genera un rostro mock.",
+      "cameraDenied": "El permiso de camara fue denegado o no esta disponible.",
+      "mockReady": "Descriptor mock listo. Guardalo con los datos del estudiante.",
+      "saved": "{name} registrado con {engine}.",
+      "saveFailed": "No se pudo registrar el rostro.",
+      "refreshed": "Lista de rostros actualizada."
+    }
+  },
   "help": {
     "title": "¿Necesitas Ayuda?",
     "callStaff": "Llamar al personal de cafetería",
@@ -224,6 +283,10 @@
     "subtitle": "¿Cómo fue tu experiencia?",
     "selectStars": "Toca para calificar",
     "thankYou": "¡Gracias por tu retroalimentación!"
+  },
+  "confirmation": {
+    "emptyTitle": "No hay pedido activo",
+    "emptyBody": "Empieza desde el menú para hacer un pedido y ver tu recibo aquí."
   },
   "validation": {
     "pinFormat": "El PIN debe tener 4-6 dígitos",

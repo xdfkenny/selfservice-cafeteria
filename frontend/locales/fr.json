@@ -6,6 +6,16 @@
     "account": "Compte",
     "help": "Aide"
   },
+  "idle": {
+    "chooseLanguage": "Choisissez votre langue",
+    "tapToStart": "Touchez pour commencer",
+    "announcements": {
+      "help": "Besoin d'aide? Appelez le personnel depuis n'importe quel ecran.",
+      "special": "Essayez le plat scolaire du jour.",
+      "combo": "Des reductions combo sont disponibles aujourd'hui.",
+      "healthy": "De nouveaux snacks sains sont prets."
+    }
+  },
   "auth": {
     "faceScan": {
       "title": "Scannez votre Visage",
@@ -19,7 +29,16 @@
       "enterId": "Entrer l'ID",
       "callHelp": "Appeler à l'aide",
       "testMode": "Mode Test",
-      "cameraError": "Caméra indisponible"
+      "cameraError": "Caméra indisponible",
+      "cameraPermission": "L'autorisation camera est requise pour scanner les visages",
+      "cameraUnavailable": "La camera n'est pas disponible dans ce navigateur",
+      "recognizing": "Reconnaissance du visage...",
+      "scanFace": "Scanner le visage",
+      "retryCamera": "Reessayer la camera",
+      "useEnrolledFace": "Utiliser le visage enregistre",
+      "demoProfiles": "Profils enregistres",
+      "noCameraFrame": "Aucune image camera disponible",
+      "faceNotRecognized": "Visage non reconnu"
     },
     "pin": {
       "title": "Entrez votre Code PIN",
@@ -63,6 +82,7 @@
     "popular": "Tendance",
     "addToCart": "Ajouter au Panier",
     "added": "Ajouté ✓",
+    "addedToast": "{name} ajoute au panier",
     "quickAdd": "Ajout Rapide",
     "quantity": "Quantité",
     "portion": "Portion",
@@ -129,7 +149,13 @@
     "printReceipt": "Imprimer le Reçu",
     "done": "Terminé",
     "autoReturn": "Retour à l'accueil dans {seconds}s...",
-    "remainingBalance": "Solde Restant : {balance}"
+    "remainingBalance": "Solde Restant : {balance}",
+    "steps": {
+      "review": "Verifier",
+      "verify": "Confirmer",
+      "processing": "Traitement",
+      "done": "Termine"
+    }
   },
   "account": {
     "title": "Mon Compte",
@@ -139,6 +165,7 @@
     "history": "Historique des Transactions",
     "favorites": "Achats Fréquents",
     "settings": "Paramètres",
+    "language": "Langue",
     "updatePin": "Mettre à jour le PIN",
     "dietaryPrefs": "Préférences Alimentaires",
     "recharge": "Recharger le Compte",
@@ -186,7 +213,9 @@
     "orderNumber": "Commande #{number}",
     "date": "Date",
     "items": "Articles",
+    "lineTotal": "Total Ligne",
     "subtotal": "Sous-total",
+    "tax": "Taxe",
     "discount": "Réduction",
     "total": "Total Payé",
     "paymentMethod": "Méthode de Paiement",
@@ -209,6 +238,36 @@
     "salesToday": "Ventes du Jour",
     "exit": "Quitter le Mode Personnel"
   },
+  "admin": {
+    "faces": {
+      "kicker": "Admin",
+      "title": "Enregistrement facial",
+      "kiosk": "Kiosque",
+      "refresh": "Actualiser",
+      "panelTitle": "Ajouter ou mettre a jour un visage",
+      "studentId": "ID eleve",
+      "name": "Nom",
+      "grade": "Classe",
+      "pin": "PIN",
+      "balance": "Solde",
+      "startCamera": "Demarrer camera",
+      "capture": "Capturer",
+      "uploadPhoto": "Importer photo",
+      "generateMock": "Generer visage mock",
+      "saveFace": "Enregistrer visage",
+      "mockDb": "Base mock des visages",
+      "empty": "Aucun visage enregistre.",
+      "enrolled": "{count} enregistres",
+      "sourcePhoto": "Photo prete",
+      "sourceMock": "Descripteur mock pret",
+      "sourceMissing": "Capturez, importez ou genere un visage mock.",
+      "cameraDenied": "L'autorisation camera a ete refusee ou indisponible.",
+      "mockReady": "Descripteur mock pret. Enregistrez-le avec les infos eleve.",
+      "saved": "{name} enregistre avec {engine}.",
+      "saveFailed": "Echec de l'enregistrement facial.",
+      "refreshed": "Liste des visages actualisee."
+    }
+  },
   "help": {
     "title": "Besoin d'Aide ?",
     "callStaff": "Appeler le personnel de la cafétéria",
@@ -224,6 +283,10 @@
     "subtitle": "Comment s'est passée votre expérience ?",
     "selectStars": "Tapez pour évaluer",
     "thankYou": "Merci pour votre retour !"
+  },
+  "confirmation": {
+    "emptyTitle": "Aucune commande active",
+    "emptyBody": "Commencez depuis le menu pour passer une commande et voir votre reçu ici."
   },
   "validation": {
     "pinFormat": "Le code PIN doit comporter 4 à 6 chiffres",

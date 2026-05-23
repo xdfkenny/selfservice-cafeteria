@@ -1,9 +1,12 @@
 import { useAuthStore } from '~/stores/auth.store'
 import { defineNuxtRouteMiddleware, navigateTo } from '#imports'
 
-export default defineNuxtRouteMiddleware((to: any, from: any) => {
+export default defineNuxtRouteMiddleware((to: any) => {
   const authStore = useAuthStore()
   if (!authStore.isAuthenticated) {
-    return navigateTo('/auth')
+    return navigateTo({
+      path: '/auth',
+      query: { redirect: to.fullPath },
+    })
   }
 })

@@ -8,16 +8,26 @@
 <script setup lang="ts">
 import { useUiStore } from '~/stores/ui.store'
 import { useKioskStore } from '~/stores/kiosk.store'
-import { useI18n, useRouter } from '#imports'
+import { useCookie, useNuxtApp, useRouter } from '#imports'
 
 const router = useRouter()
+const { $i18n } = useNuxtApp()
 const uiStore = useUiStore()
 const kioskStore = useKioskStore()
-const { locale } = useI18n()
+const languageCookie = useCookie<string>('kiosk-lang')
+const i18n = $i18n as {
+  locale: { value: string }
+  setLocale?: (locale: string) => Promise<void> | void
+}
 
-function handleLanguageSelect(code: string) {
+async function handleLanguageSelect(code: string) {
+  if (i18n.setLocale) {
+    await i18n.setLocale(code)
+  } else {
+    i18n.locale.value = code
+  }
   uiStore.setLanguage(code)
-  locale.value = code
+  languageCookie.value = code
 }
 
 function handleStart() {

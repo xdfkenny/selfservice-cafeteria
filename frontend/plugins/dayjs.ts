@@ -9,14 +9,26 @@ dayjs.extend(relativeTime)
 dayjs.extend(localizedFormat)
 
 import { watch } from 'vue'
-import { defineNuxtPlugin, useI18n } from '#imports'
+import { defineNuxtPlugin } from '#imports'
 
-export default defineNuxtPlugin(() => {
-  const { locale } = useI18n()
+type LocaleRef = { value: string }
 
-  watch(locale, (newLocale: string) => {
+const isLocaleRef = (locale: string | LocaleRef): locale is LocaleRef => {
+  return typeof locale === 'object' && locale !== null && 'value' in locale
+}
+
+export default defineNuxtPlugin((nuxtApp: any) => {
+  const locale = nuxtApp.$i18n.locale as string | LocaleRef
+
+  const setDayjsLocale = (newLocale: string) => {
     dayjs.locale(newLocale === 'en' ? 'en' : newLocale)
-  }, { immediate: true })
+  }
+
+  if (isLocaleRef(locale)) {
+    watch(() => locale.value, setDayjsLocale, { immediate: true })
+  } else {
+    setDayjsLocale(locale)
+  }
 
   return {
     provide: { dayjs }

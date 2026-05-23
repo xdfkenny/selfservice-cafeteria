@@ -1,4 +1,3 @@
-import { onMounted, onUnmounted } from 'vue'
 import { defineNuxtPlugin, navigateTo, useAuthStore, useKioskStore } from '#imports'
 
 export default defineNuxtPlugin({
@@ -54,26 +53,27 @@ export default defineNuxtPlugin({
       resetIdleTimer()
     }
 
-    onMounted(() => {
+    function cleanup() {
+      if (idleTimer !== null) {
+        clearTimeout(idleTimer)
+      }
+      document.removeEventListener('touchstart', handleTouch)
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
+    }
+
+    if (import.meta.client) {
       preventBackNavigation()
       enterKioskFullscreen()
       resetIdleTimer()
 
       document.addEventListener('touchstart', handleTouch, { passive: true })
       document.addEventListener('visibilitychange', handleVisibilityChange)
+      window.addEventListener('beforeunload', cleanup)
 
       document.addEventListener('fullscreenchange', () => {
         const kioskStore = useKioskStore()
         kioskStore.isFullscreen = !!document.fullscreenElement
       })
-    })
-
-    onUnmounted(() => {
-      if (idleTimer !== null) {
-        clearTimeout(idleTimer)
-      }
-      document.removeEventListener('touchstart', handleTouch)
-      document.removeEventListener('visibilitychange', handleVisibilityChange)
-    })
+    }
   }
 })

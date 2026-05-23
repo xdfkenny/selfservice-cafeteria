@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import type { Product, Category } from 'shared/types/index'
+import { useProductService } from '~/composables/services/useProductService'
 
 interface ProductFilters {
   dietary?: string[]
@@ -11,6 +12,7 @@ interface ProductFilters {
 }
 
 export const useProductStore = defineStore('product', () => {
+  const productService = useProductService()
   const products = ref<Product[]>([])
   const categories = ref<Category[]>([])
   const searchQuery = ref<string>('')
@@ -18,6 +20,9 @@ export const useProductStore = defineStore('product', () => {
   const mealOfTheDay = ref<Product | null>(null)
 
   async function fetchProducts() {
+    products.value = await productService.getProducts()
+    categories.value = (await productService.getCategories()) as Category[]
+    mealOfTheDay.value = await productService.getMealOfTheDay()
   }
 
   function search(query: string) {
@@ -38,6 +43,7 @@ export const useProductStore = defineStore('product', () => {
   }
 
   async function fetchMealOfTheDay() {
+    mealOfTheDay.value = await productService.getMealOfTheDay()
   }
 
   const filteredProducts = computed(() => {

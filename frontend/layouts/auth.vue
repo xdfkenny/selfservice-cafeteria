@@ -7,18 +7,30 @@
       <el-icon size="32"><QuestionFilled /></el-icon>
       <span>{{ t('help.title') }}</span>
     </button>
-    <HelpModal :visible="helpVisible" @close="helpVisible=false" />
+    <ClientOnly>
+      <HelpModal
+        :visible="helpVisible"
+        @close="helpVisible = false"
+        @return-home="returnHomeFromHelp"
+      />
+    </ClientOnly>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useKioskStore } from '~/stores/kiosk.store'
-import { useI18n } from '#imports'
+import { useI18n, useRouter } from '#imports'
 
+const router = useRouter()
 const kioskStore = useKioskStore()
 const { t } = useI18n()
 const helpVisible = ref(false)
+
+function returnHomeFromHelp() {
+  helpVisible.value = false
+  router.push('/')
+}
 </script>
 
 <style scoped>
@@ -40,6 +52,7 @@ const helpVisible = ref(false)
   position: fixed;
   bottom: 24px;
   right: 24px;
+  z-index: 1102;
   display: flex;
   align-items: center;
   gap: 8px;

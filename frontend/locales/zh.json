@@ -6,6 +6,16 @@
     "account": "账户",
     "help": "帮助"
   },
+  "idle": {
+    "chooseLanguage": "选择语言",
+    "tapToStart": "点击开始点餐",
+    "announcements": {
+      "help": "需要帮助? 可在任何页面呼叫餐厅工作人员。",
+      "special": "试试今天的学校午餐特餐。",
+      "combo": "今日有套餐折扣。",
+      "healthy": "新的健康零食已准备好。"
+    }
+  },
   "auth": {
     "faceScan": {
       "title": "扫描面部",
@@ -19,7 +29,16 @@
       "enterId": "输入ID",
       "callHelp": "呼叫帮助",
       "testMode": "测试模式",
-      "cameraError": "摄像头不可用"
+      "cameraError": "摄像头不可用",
+      "cameraPermission": "需要摄像头权限才能扫描人脸",
+      "cameraUnavailable": "此浏览器不支持摄像头",
+      "recognizing": "正在识别人脸...",
+      "scanFace": "扫描人脸",
+      "retryCamera": "重试摄像头",
+      "useEnrolledFace": "使用已注册人脸",
+      "demoProfiles": "已注册档案",
+      "noCameraFrame": "没有可用的摄像头画面",
+      "faceNotRecognized": "未识别人脸"
     },
     "pin": {
       "title": "输入您的PIN码",
@@ -63,6 +82,7 @@
     "popular": "热门趋势",
     "addToCart": "加入购物车",
     "added": "已添加 ✓",
+    "addedToast": "{name} 已加入购物车",
     "quickAdd": "快速添加",
     "quantity": "数量",
     "portion": "份量",
@@ -129,7 +149,13 @@
     "printReceipt": "打印收据",
     "done": "完成",
     "autoReturn": "{seconds}秒后返回首页...",
-    "remainingBalance": "剩余余额：{balance}"
+    "remainingBalance": "剩余余额：{balance}",
+    "steps": {
+      "review": "核对",
+      "verify": "验证",
+      "processing": "处理中",
+      "done": "完成"
+    }
   },
   "account": {
     "title": "我的账户",
@@ -139,6 +165,7 @@
     "history": "交易记录",
     "favorites": "经常购买",
     "settings": "设置",
+    "language": "语言",
     "updatePin": "更新PIN码",
     "dietaryPrefs": "饮食偏好",
     "recharge": "充值账户",
@@ -186,7 +213,9 @@
     "orderNumber": "订单 #{number}",
     "date": "日期",
     "items": "项目",
+    "lineTotal": "行总计",
     "subtotal": "小计",
+    "tax": "税费",
     "discount": "折扣",
     "total": "已付总额",
     "paymentMethod": "支付方式",
@@ -209,6 +238,36 @@
     "salesToday": "今日销售额",
     "exit": "退出员工模式"
   },
+  "admin": {
+    "faces": {
+      "kicker": "管理",
+      "title": "人脸注册",
+      "kiosk": "自助机",
+      "refresh": "刷新",
+      "panelTitle": "添加或更新人脸",
+      "studentId": "学生ID",
+      "name": "姓名",
+      "grade": "年级",
+      "pin": "PIN",
+      "balance": "余额",
+      "startCamera": "启动摄像头",
+      "capture": "拍照",
+      "uploadPhoto": "上传照片",
+      "generateMock": "生成模拟人脸",
+      "saveFace": "保存人脸",
+      "mockDb": "模拟人脸库",
+      "empty": "还没有注册人脸。",
+      "enrolled": "已注册 {count} 个",
+      "sourcePhoto": "照片已就绪",
+      "sourceMock": "模拟描述符已就绪",
+      "sourceMissing": "请拍照、上传或生成模拟人脸。",
+      "cameraDenied": "摄像头权限被拒绝或不可用。",
+      "mockReady": "模拟描述符已就绪。请与学生信息一起保存。",
+      "saved": "{name} 已用 {engine} 注册。",
+      "saveFailed": "人脸注册失败。",
+      "refreshed": "人脸列表已刷新。"
+    }
+  },
   "help": {
     "title": "需要帮助？",
     "callStaff": "呼叫食堂工作人员",
@@ -224,6 +283,10 @@
     "subtitle": "您的体验如何？",
     "selectStars": "点击评分",
     "thankYou": "感谢您的反馈！"
+  },
+  "confirmation": {
+    "emptyTitle": "没有活动订单",
+    "emptyBody": "从菜单开始下单，然后在这里查看收据。"
   },
   "validation": {
     "pinFormat": "PIN码必须为4-6位数字",

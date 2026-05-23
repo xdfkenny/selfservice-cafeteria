@@ -52,7 +52,12 @@
     </div>
 
     <div v-else class="confirmation-empty">
-      <p>{{ t('common.loading') }}</p>
+      <el-icon :size="72" color="#a0aec0"><CircleCheck /></el-icon>
+      <h1>{{ t('confirmation.emptyTitle') }}</h1>
+      <p>{{ t('confirmation.emptyBody') }}</p>
+      <el-button type="primary" size="large" round @click="router.push('/menu')">
+        {{ t('cart.addMore') }}
+      </el-button>
     </div>
   </div>
 </template>
@@ -234,10 +239,22 @@ onMounted(async () => {
 }
 .confirmation-empty {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 12px;
   min-height: 60vh;
-  font-size: 1.2rem;
+  text-align: center;
   color: #718096;
+}
+.confirmation-empty h1 {
+  margin: 0;
+  color: #2d3748;
+  font-size: 1.5rem;
+}
+.confirmation-empty p {
+  margin: 0 0 8px;
+  max-width: 320px;
+  font-size: 1rem;
 }
 </style>

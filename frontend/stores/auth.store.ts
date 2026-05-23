@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import type { Session, User, UserCredentials } from 'shared/types/index'
+import type { Session, User } from 'shared/types/index'
 import { KIOSK_CONFIG } from 'shared/constants/index'
 
 export const useAuthStore = defineStore('auth', () => {
@@ -9,8 +9,30 @@ export const useAuthStore = defineStore('auth', () => {
   const pinAttempts = ref<number>(0)
   const isLocked = ref<boolean>(false)
 
-  function login(faceDescriptor: Float32Array | number[], pin: string) {
-    const credentials: UserCredentials = { faceDescriptor, pin }
+  async function login(userId: string, pin: string) {
+    const result = await $fetch<{ valid: boolean }>('/api/auth/verify-pin', {
+      method: 'POST',
+      body: { userId, pin },
+    })
+
+    if (!result.valid) {
+      throw new Error('Invalid PIN')
+    }
+
+    const user = await $fetch<User>('/api/user/profile', {
+      query: { userId },
+    })
+    const now = new Date()
+    session.value = {
+      token: `local_${userId}_${now.getTime()}`,
+      userId,
+      createdAt: now.toISOString(),
+      expiresAt: new Date(now.getTime() + 15 * 60 * 1000).toISOString(),
+    }
+    currentUser.value = user
+    pinAttempts.value = 0
+    isLocked.value = false
+    return session.value
   }
 
   function logout() {

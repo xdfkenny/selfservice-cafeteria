@@ -8,6 +8,12 @@
       <h1 class="checkout-title">{{ t('checkout.title') }}</h1>
       <div class="checkout-header-spacer" />
     </header>
+    <el-steps class="checkout-steps no-print" :active="checkoutStepIndex" finish-status="success" align-center>
+      <el-step :title="t('checkout.steps.review')" />
+      <el-step :title="t('checkout.steps.verify')" />
+      <el-step :title="t('checkout.steps.processing')" />
+      <el-step :title="t('checkout.steps.done')" />
+    </el-steps>
 
     <div class="checkout-loading" v-if="loading">
       <el-skeleton :rows="4" animated />
@@ -32,6 +38,7 @@
           <h2 class="pin-heading">{{ t('checkout.verifyPin') }}</h2>
           <PinKeypad
             ref="pinKeypadRef"
+            :min-digits="4"
             :max-digits="6"
             :current-attempts="authStore.pinAttempts"
             :max-attempts="3"
@@ -61,6 +68,7 @@
         <div v-if="orderStep === 'error'" class="checkout-error animate-fade-in">
           <el-icon :size="64" color="#e53e3e"><WarningFilled /></el-icon>
           <h2>{{ t('common.error') }}</h2>
+          <p v-if="checkoutError" class="checkout-error-message">{{ checkoutError }}</p>
           <el-button size="large" @click="orderStep = 'pin'">{{ t('common.retry') }}</el-button>
         </div>
       </div>
@@ -69,7 +77,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { computed, nextTick, ref, onMounted } from 'vue'
 import { ArrowLeft, Loading, CircleCheck, WarningFilled } from '@element-plus/icons-vue'
 import { useAuthStore } from '~/stores/auth.store'
 import { useCartStore } from '~/stores/cart.store'
@@ -97,6 +105,14 @@ const faceState = ref<'scanning' | 'success' | 'no-match' | 'error'>('scanning')
 const orderStep = ref<'pin' | 'processing' | 'success' | 'error' | null>(null)
 const pinKeypadRef = ref<any>(null)
 const currentOrder = ref<Order | null>(null)
+const checkoutError = ref('')
+
+const checkoutStepIndex = computed(() => {
+  if (orderStep.value === 'success') return 4
+  if (orderStep.value === 'processing') return 3
+  if (orderStep.value === 'pin' || !authStore.isAuthenticated) return 2
+  return 1
+})
 
 onMounted(() => {
   if (authStore.isAuthenticated) {
@@ -143,7 +159,26 @@ async function onFaceScanned(userId: string) {
 
 async function onPaymentPinComplete(pin: string) {
   orderStep.value = 'processing'
+  checkoutError.value = ''
   try {
+    const verification = await $fetch<{ valid: boolean }>('/api/auth/verify-pin', {
+      method: 'POST',
+      body: {
+        userId: authStore.currentUser!.id,
+        pin,
+      },
+    })
+
+    if (!verification.valid) {
+      throw new Error('Invalid PIN')
+    }
+
+    if (userStore.balance < currentOrder.value!.total) {
+      checkoutError.value = t('payment.insufficientFunds')
+      orderStep.value = 'error'
+      return
+    }
+
     const cart: import('shared/types/index').Cart = {
       items: cartStore.items,
       subtotal: cartStore.subtotal,
@@ -155,18 +190,28 @@ async function onPaymentPinComplete(pin: string) {
       totalCarbs: cartStore.totalCarbs,
       totalFat: cartStore.totalFat,
     }
-    await orderStore.createOrder(authStore.currentUser!.id, cart)
+    const order = await orderStore.createOrder(authStore.currentUser!.id, cart)
+    userStore.debitBalance(order.total)
     cartStore.clearCart()
+    authStore.resetPinAttempts()
     kioskStore.heartbeat()
     orderStep.value = 'success'
   } catch {
-    orderStep.value = 'error'
+    authStore.incrementPinAttempts()
+    if (authStore.isLocked) {
+      orderStep.value = 'error'
+    } else {
+      orderStep.value = 'pin'
+      await nextTick()
+      pinKeypadRef.value?.triggerError()
+    }
   }
 }
 
 function resetCheckout() {
   orderStep.value = null
   currentOrder.value = null
+  checkoutError.value = ''
 }
 </script>
 
@@ -206,6 +251,12 @@ function resetCheckout() {
 }
 .checkout-header-spacer {
   width: 100px;
+}
+.checkout-steps {
+  flex-shrink: 0;
+  padding: 14px 24px;
+  background: #fff;
+  border-bottom: 1px solid #edf2f7;
 }
 .checkout-loading {
   padding: 40px;
@@ -303,5 +354,11 @@ function resetCheckout() {
   font-size: 1.3rem;
   color: #e53e3e;
   margin: 0;
+}
+.checkout-error-message {
+  margin: 0;
+  color: #4a5568;
+  font-size: 1rem;
+  text-align: center;
 }
 </style>

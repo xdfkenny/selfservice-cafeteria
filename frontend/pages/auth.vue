@@ -18,10 +18,11 @@
           <span class="balance-label">{{ t('account.balance') }}</span>
           <span class="balance-value">{{ formatCurrency(userStore.balance) }}</span>
         </div>
-        <p class="welcome-hint">{{ t('auth.pin.enterPin', { length: 6 }) }}</p>
+        <p class="welcome-hint">{{ t('auth.pin.enterPin', { length: '4-6' }) }}</p>
       </div>
       <PinKeypad
         ref="pinKeypadRef"
+        :min-digits="4"
         :max-digits="6"
         :current-attempts="authStore.pinAttempts"
         :max-attempts="3"
@@ -48,7 +49,13 @@
       <CountdownTimer :seconds="kioskStore.sessionRemaining" @expired="handleSessionExpired" />
     </div>
 
-    <HelpModal :visible="helpVisible" @close="helpVisible = false" />
+    <ClientOnly>
+      <HelpModal
+        :visible="helpVisible"
+        @close="helpVisible = false"
+        @return-home="returnHomeFromHelp"
+      />
+    </ClientOnly>
   </div>
 </template>
 
@@ -59,13 +66,14 @@ import { useAuthStore } from '~/stores/auth.store'
 import { useUserStore } from '~/stores/user.store'
 import { useKioskStore } from '~/stores/kiosk.store'
 import { formatCurrency } from '~/utils/formatCurrency'
-import { useI18n, useRouter, definePageMeta } from '#imports'
+import { useI18n, useRoute, useRouter, definePageMeta } from '#imports'
 
 definePageMeta({
   layout: 'auth',
 })
 
 const router = useRouter()
+const route = useRoute()
 const authStore = useAuthStore()
 const userStore = useUserStore()
 const kioskStore = useKioskStore()
@@ -102,12 +110,11 @@ async function onFaceScanned(userId: string) {
 async function onPinComplete(pin: string) {
   if (!scannedUserId.value) return
   try {
-    const faceDescriptor = userStore.profile?.faceDescriptor ?? []
-    authStore.login(faceDescriptor, pin)
+    await authStore.login(scannedUserId.value, pin)
     if (authStore.isAuthenticated) {
       kioskStore.heartbeat()
       kioskStore.setSessionRemaining(60)
-      router.push('/menu')
+      router.push(getPostLoginTarget())
     } else {
       authStore.incrementPinAttempts()
       if (authStore.isLocked) {
@@ -135,10 +142,23 @@ function handleSessionExpired() {
   router.push('/')
 }
 
+function returnHomeFromHelp() {
+  helpVisible.value = false
+  router.push('/')
+}
+
 function resetAuth() {
   authStore.resetPinAttempts()
   step.value = 'face'
   faceState.value = 'scanning'
+}
+
+function getPostLoginTarget() {
+  const redirect = Array.isArray(route.query.redirect) ? route.query.redirect[0] : route.query.redirect
+  if (typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//') && redirect !== '/auth') {
+    return redirect
+  }
+  return '/menu'
 }
 </script>
 

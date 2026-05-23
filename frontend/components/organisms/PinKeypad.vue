@@ -1,14 +1,16 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { Delete, Lock } from '@element-plus/icons-vue'
+import { Check, Delete, Lock } from '@element-plus/icons-vue'
 import { useI18n } from '#imports'
 
 const props = withDefaults(defineProps<{
+  minDigits?: number
   maxDigits?: number
   showAttempts?: boolean
   currentAttempts?: number
   maxAttempts?: number
 }>(), {
+  minDigits: 4,
   maxDigits: 6,
   showAttempts: true,
   currentAttempts: 0,
@@ -29,6 +31,7 @@ const isShaking = ref(false)
 const isLockedOut = computed(() => props.currentAttempts >= props.maxAttempts)
 
 const digitCount = computed(() => digits.value.length)
+const canSubmit = computed(() => digits.value.length >= props.minDigits)
 
 function addDigit(d: string) {
   if (isLockedOut.value) return
@@ -39,6 +42,11 @@ function addDigit(d: string) {
       emit('complete', digits.value.join(''))
     }, 150)
   }
+}
+
+function submitPin() {
+  if (isLockedOut.value || !canSubmit.value) return
+  emit('complete', digits.value.join(''))
 }
 
 function removeDigit() {
@@ -66,7 +74,7 @@ const keypadKeys = [
   ['1', '2', '3'],
   ['4', '5', '6'],
   ['7', '8', '9'],
-  ['', '0', 'backspace'],
+  ['submit', '0', 'backspace'],
 ]
 
 defineExpose({ triggerError, clearAll })
@@ -98,18 +106,24 @@ defineExpose({ triggerError, clearAll })
       <div v-if="showAttempts" class="pin-attempts">
         {{ t('auth.pin.attempts', { current: currentAttempts + 1, max: maxAttempts }) }}
       </div>
+      <p class="pin-helper">{{ t('auth.pin.enterPin', { length: `${minDigits}-${maxDigits}` }) }}</p>
 
       <div class="pin-grid">
         <template v-for="(row, rowIdx) in keypadKeys" :key="rowIdx">
           <button
             v-for="key in row"
-            :key="key || 'empty'"
-            :class="['pin-key', { 'pin-key--backspace': key === 'backspace', 'pin-key--empty': !key }]"
-            :disabled="!key || isLockedOut"
-            @click="key === 'backspace' ? removeDigit() : addDigit(key)"
+            :key="key"
+            :class="['pin-key', { 'pin-key--backspace': key === 'backspace', 'pin-key--submit': key === 'submit' }]"
+            :disabled="isLockedOut || (key === 'submit' && !canSubmit)"
+            :aria-label="key === 'submit' ? t('common.confirm') : key === 'backspace' ? t('common.back') : key"
+            @click="key === 'backspace' ? removeDigit() : key === 'submit' ? submitPin() : addDigit(key)"
           >
             <template v-if="key === 'backspace'">
               <el-icon :size="28"><Delete /></el-icon>
+            </template>
+            <template v-else-if="key === 'submit'">
+              <el-icon :size="30"><Check /></el-icon>
+              <span class="pin-key-text">{{ t('common.confirm') }}</span>
             </template>
             <template v-else-if="key">
               {{ key }}
@@ -201,7 +215,7 @@ defineExpose({ triggerError, clearAll })
 }
 
 .pin-key {
-  width: 80px;
+  width: 84px;
   height: 80px;
   border-radius: 50%;
   border: 2px solid #e2e8f0;
@@ -219,6 +233,14 @@ defineExpose({ triggerError, clearAll })
   touch-action: manipulation;
 }
 
+.pin-helper {
+  margin: -14px 0 0;
+  color: #718096;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: center;
+}
+
 .pin-key:hover:not(:disabled) {
   background: #f7fafc;
 }
@@ -233,12 +255,32 @@ defineExpose({ triggerError, clearAll })
   cursor: not-allowed;
 }
 
-.pin-key--empty {
-  visibility: hidden;
-}
-
 .pin-key--backspace {
   font-size: 1rem;
   color: #718096;
+}
+
+.pin-key--submit {
+  flex-direction: column;
+  gap: 2px;
+  color: #fff;
+  background: #1a365d;
+  border-color: #1a365d;
+}
+
+.pin-key-text {
+  font-size: 0.68rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.pin-key--submit:hover:not(:disabled) {
+  background: #2a4a7f;
+}
+
+.pin-key--submit:disabled {
+  background: #edf2f7;
+  color: #a0aec0;
+  border-color: #e2e8f0;
 }
 </style>
