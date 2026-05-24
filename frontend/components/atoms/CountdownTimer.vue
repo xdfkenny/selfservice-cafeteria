@@ -85,9 +85,9 @@ const statusClass = computed(() => {
 })
 
 const progressColor = computed(() => {
-  if (remaining.value <= props.criticalThreshold) return '#e53e3e'
-  if (remaining.value <= props.warningThreshold) return '#ed8936'
-  return '#48bb78'
+  if (remaining.value <= props.criticalThreshold) return 'var(--kiosk-danger)'
+  if (remaining.value <= props.warningThreshold) return 'var(--kiosk-warning)'
+  return 'var(--kiosk-success)'
 })
 </script>
 
@@ -107,7 +107,7 @@ const progressColor = computed(() => {
 }
 
 .countdown-timer :deep(.el-progress-circle) {
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+  filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.1));
 }
 
 .countdown-timer__time {
@@ -128,25 +128,25 @@ const progressColor = computed(() => {
 .countdown-timer__label {
   font-size: 11px;
   font-weight: 500;
-  color: var(--el-text-color-secondary, #718096);
+  color: var(--kiosk-text-muted);
   white-space: nowrap;
 }
 
 .countdown-timer--normal .countdown-timer__digits {
-  color: #48bb78;
+  color: var(--kiosk-success);
 }
 
 .countdown-timer--warning .countdown-timer__digits {
-  color: #ed8936;
+  color: var(--kiosk-warning);
 }
 
 .countdown-timer--critical .countdown-timer__digits {
-  color: #e53e3e;
+  color: var(--kiosk-danger);
   animation: countdown-pulse 1s ease-in-out infinite;
 }
 
 .countdown-timer--critical :deep(.el-progress-circle) {
-  filter: drop-shadow(0 2px 8px rgba(229, 62, 62, 0.3));
+  filter: drop-shadow(0 2px 8px rgba(217, 54, 62, 0.3));
 }
 
 @keyframes countdown-pulse {

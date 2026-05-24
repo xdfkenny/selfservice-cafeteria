@@ -34,7 +34,7 @@
 
     <div v-else-if="step === 'locked'" class="auth-step animate-fade-in">
       <div class="locked-card">
-        <el-icon :size="64" color="#e53e3e"><Lock /></el-icon>
+        <el-icon :size="64" color="var(--kiosk-danger)"><Lock /></el-icon>
         <h2>{{ t('auth.pin.locked') }}</h2>
         <el-button type="primary" size="large" @click="helpVisible = true">
           {{ t('help.callStaff') }}
@@ -167,82 +167,116 @@ function getPostLoginTarget() {
   width: 100%;
   position: relative;
 }
+
 .auth-step {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 24px;
 }
+
 .welcome-card {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 12px;
-  padding: 32px;
-  background: white;
-  border-radius: 20px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+  padding: 28px;
+  background: var(--kiosk-surface-strong);
+  border: 1px solid rgba(216, 226, 238, 0.9);
+  border-radius: var(--kiosk-radius-lg);
+  box-shadow: var(--kiosk-shadow);
   width: 100%;
   max-width: 400px;
 }
+
 .welcome-avatar {
-  border: 4px solid #1a365d;
+  border: 4px solid rgba(22, 119, 255, 0.18);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.1);
 }
+
 .welcome-name {
   font-size: 1.5rem;
-  font-weight: 700;
-  color: #2d3748;
+  font-weight: 900;
+  color: var(--kiosk-text);
   margin: 0;
+  line-height: 1.15;
 }
+
 .welcome-grade {
   font-size: 1rem;
-  color: #718096;
+  color: var(--kiosk-text-muted);
+  font-weight: 700;
   margin: 0;
 }
+
 .welcome-balance {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  padding: 12px 24px;
-  border-radius: 12px;
-  background: #f7fafc;
+  width: 100%;
+  padding: 14px 20px;
+  border: 1px solid var(--kiosk-border);
+  border-radius: var(--kiosk-radius-md);
+  background: var(--kiosk-surface-soft);
 }
-.welcome-balance.balance--healthy { background: #f0fff4; }
-.welcome-balance.balance--warning { background: #fffff0; }
-.welcome-balance.balance--critical { background: #fff5f5; }
+
+.welcome-balance.balance--healthy {
+  background: rgba(7, 193, 96, 0.08);
+  border-color: rgba(7, 193, 96, 0.2);
+}
+
+.welcome-balance.balance--warning {
+  background: rgba(250, 140, 22, 0.08);
+  border-color: rgba(250, 140, 22, 0.24);
+}
+
+.welcome-balance.balance--critical {
+  background: rgba(217, 54, 62, 0.08);
+  border-color: rgba(217, 54, 62, 0.2);
+}
+
 .balance-label {
   font-size: 0.85rem;
-  color: #718096;
-  font-weight: 500;
+  color: var(--kiosk-text-muted);
+  font-weight: 800;
 }
+
 .balance-value {
   font-size: 2rem;
-  font-weight: 800;
-  color: #1a365d;
+  font-weight: 900;
+  color: var(--kiosk-primary-strong);
+  line-height: 1;
 }
+
 .welcome-hint {
   font-size: 0.95rem;
-  color: #a0aec0;
+  color: var(--kiosk-text-muted);
+  font-weight: 600;
   margin: 0;
+  text-align: center;
 }
+
 .locked-card {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 20px;
   padding: 48px;
-  background: white;
-  border-radius: 20px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+  background: var(--kiosk-surface-strong);
+  border: 1px solid rgba(217, 54, 62, 0.2);
+  border-radius: var(--kiosk-radius-lg);
+  box-shadow: var(--kiosk-shadow);
   text-align: center;
 }
+
 .locked-card h2 {
   font-size: 1.3rem;
-  color: #e53e3e;
+  color: var(--kiosk-danger);
   margin: 0;
-  font-weight: 600;
+  font-weight: 900;
 }
+
 .session-warning {
   position: fixed;
   top: 16px;

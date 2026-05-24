@@ -184,10 +184,10 @@ function handleTestScan(userId: string) {
           />
           <div v-if="state === 'scanning' && !isRecognizing" class="scan-line animate-scan-line" />
           <div v-if="state === 'success'" class="scan-result-icon">
-            <el-icon :size="48" color="#48bb78"><Check /></el-icon>
+            <el-icon :size="48" color="var(--kiosk-success)"><Check /></el-icon>
           </div>
           <div v-if="state === 'no-match' || state === 'error'" class="scan-result-icon">
-            <el-icon :size="48" color="#e53e3e"><Close /></el-icon>
+            <el-icon :size="48" color="var(--kiosk-danger)"><Close /></el-icon>
           </div>
         </div>
       </div>
@@ -306,12 +306,12 @@ function handleTestScan(userId: string) {
 }
 
 .face-guide.state-success .face-guide-oval {
-  border-color: #48bb78;
+  border-color: var(--kiosk-success);
 }
 
 .face-guide.state-no-match .face-guide-oval,
 .face-guide.state-error .face-guide-oval {
-  border-color: #e53e3e;
+  border-color: var(--kiosk-danger);
 }
 
 .face-guide-oval {
@@ -339,8 +339,8 @@ function handleTestScan(userId: string) {
   left: 10%;
   width: 80%;
   height: 2px;
-  background: linear-gradient(90deg, transparent, #48bb78, transparent);
-  box-shadow: 0 0 12px #48bb78;
+  background: linear-gradient(90deg, transparent, var(--kiosk-success), transparent);
+  box-shadow: 0 0 12px var(--kiosk-success);
 }
 
 .scan-result-icon {
@@ -395,7 +395,7 @@ function handleTestScan(userId: string) {
   right: 32px;
   bottom: 32px;
   background: rgba(255, 255, 255, 0.95);
-  border-radius: 8px;
+  border-radius: var(--kiosk-radius-md);
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -410,7 +410,8 @@ function handleTestScan(userId: string) {
 .demo-panel h3 {
   margin: 0;
   font-size: 1rem;
-  color: #2d3748;
+  color: var(--kiosk-text);
+  font-weight: 900;
 }
 
 .demo-profile-list {
@@ -429,16 +430,16 @@ function handleTestScan(userId: string) {
   width: 100%;
   min-height: 58px;
   padding: 10px 12px;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  background: #fff;
-  color: #1a202c;
+  border: 1px solid var(--kiosk-border);
+  border-radius: var(--kiosk-radius-sm);
+  background: var(--kiosk-surface-strong);
+  color: var(--kiosk-text);
   cursor: pointer;
   text-align: left;
 }
 
 .demo-profile-button:active {
-  background: #edf2f7;
+  background: var(--kiosk-page-bg);
 }
 
 .demo-profile-name {
@@ -448,7 +449,7 @@ function handleTestScan(userId: string) {
 
 .demo-profile-meta {
   font-size: 0.78rem;
-  color: #718096;
+  color: var(--kiosk-text-muted);
   overflow-wrap: anywhere;
 }
 
@@ -472,21 +473,49 @@ function handleTestScan(userId: string) {
   .face-scan-overlay {
     justify-content: flex-start;
     overflow-y: auto;
-    padding: 84px 16px calc(34vh + 48px);
+    gap: 16px;
+    padding: 84px 16px 112px;
   }
 
   .scan-content {
-    padding: 24px 8px;
+    gap: 14px;
+    padding: 8px 8px 0;
+  }
+
+  .face-guide {
+    width: 220px;
+    height: 220px;
+  }
+
+  .face-guide-oval {
+    width: 172px;
+    height: 220px;
+  }
+
+  .scan-title {
+    font-size: 1.45rem;
+  }
+
+  .scan-hint {
+    font-size: 0.92rem;
+  }
+
+  .scan-status {
+    min-height: 24px;
+    font-size: 1rem;
+  }
+
+  .scan-actions {
+    gap: 10px;
+    margin-top: 4px;
   }
 
   .demo-panel {
-    position: fixed;
-    left: 16px;
-    right: 16px;
-    bottom: 16px;
-    width: auto;
-    max-height: 34vh;
+    position: static;
+    width: min(100%, 560px);
+    max-height: 260px;
     margin: 0 auto;
+    flex-shrink: 0;
   }
 }
 </style>

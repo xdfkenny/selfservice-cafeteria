@@ -4,7 +4,7 @@
 
     <div class="confirmation-content" v-if="orderStore.currentOrder">
       <div class="confirmation-hero animate-bounce-in">
-        <el-icon :size="96" color="#48bb78"><CircleCheck /></el-icon>
+        <el-icon :size="96" color="var(--kiosk-success)"><CircleCheck /></el-icon>
         <h1 class="confirmation-heading">{{ t('checkout.success') }}</h1>
         <p class="confirmation-order-number">
           {{ t('checkout.orderNumber', { number: orderStore.orderNumber }) }}
@@ -52,7 +52,7 @@
     </div>
 
     <div v-else class="confirmation-empty">
-      <el-icon :size="72" color="#a0aec0"><CircleCheck /></el-icon>
+      <el-icon :size="72" color="var(--kiosk-text-muted)"><CircleCheck /></el-icon>
       <h1>{{ t('confirmation.emptyTitle') }}</h1>
       <p>{{ t('confirmation.emptyBody') }}</p>
       <el-button type="primary" size="large" round @click="router.push('/menu')">
@@ -117,7 +117,7 @@ onMounted(async () => {
       particleCount: 120,
       spread: 80,
       origin: { y: 0.6 },
-      colors: ['#1a365d', '#48bb78', '#ed8936', '#e53e3e', '#f6e05e'],
+      colors: ['#1677ff', '#07c160', '#fa8c16', '#d9363e', '#8bbcff'],
     })
     setTimeout(() => {
       instance({
@@ -146,7 +146,7 @@ onMounted(async () => {
   flex-direction: column;
   align-items: center;
   padding: 24px 16px;
-  background: #f7fafc;
+  background: var(--kiosk-page-bg);
 }
 .confetti-trigger {
   position: fixed;
@@ -155,7 +155,7 @@ onMounted(async () => {
   z-index: 0;
 }
 .confirmation-content {
-  max-width: 500px;
+  max-width: 560px;
   width: 100%;
   display: flex;
   flex-direction: column;
@@ -168,57 +168,69 @@ onMounted(async () => {
   flex-direction: column;
   align-items: center;
   gap: 12px;
-  padding: 40px 20px 20px;
+  padding: 36px 20px 18px;
   text-align: center;
 }
+
 .confirmation-heading {
   font-size: 2rem;
-  font-weight: 800;
-  color: #48bb78;
+  font-weight: 900;
+  color: var(--kiosk-success);
   margin: 0;
+  line-height: 1.1;
 }
+
 .confirmation-order-number {
   font-size: 1.4rem;
-  font-weight: 700;
-  color: #1a365d;
+  font-weight: 900;
+  color: var(--kiosk-primary-strong);
   margin: 0;
-  letter-spacing: 2px;
+  letter-spacing: 0;
 }
+
 .confirmation-receipt {
   width: 100%;
-  background: #fff;
-  border-radius: 16px;
-  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.08);
+  background: var(--kiosk-surface-strong);
+  border: 1px solid rgba(216, 226, 238, 0.9);
+  border-radius: var(--kiosk-radius-lg);
+  box-shadow: var(--kiosk-shadow);
   overflow: hidden;
 }
+
 .confirmation-rating {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 8px;
   padding: 24px;
-  background: #fff;
-  border-radius: 16px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  background: var(--kiosk-surface-strong);
+  border: 1px solid rgba(216, 226, 238, 0.9);
+  border-radius: var(--kiosk-radius-lg);
+  box-shadow: var(--kiosk-shadow-soft);
   width: 100%;
 }
+
 .rating-heading {
   font-size: 1.1rem;
-  font-weight: 700;
-  color: #2d3748;
+  font-weight: 900;
+  color: var(--kiosk-text);
   margin: 0;
 }
+
 .rating-subtitle {
   font-size: 0.9rem;
-  color: #718096;
-  margin: 0;
-}
-.rating-thanks {
-  font-size: 0.95rem;
-  color: #48bb78;
+  color: var(--kiosk-text-muted);
   font-weight: 600;
   margin: 0;
 }
+
+.rating-thanks {
+  font-size: 0.95rem;
+  color: var(--kiosk-success);
+  font-weight: 800;
+  margin: 0;
+}
+
 .confirmation-actions {
   display: flex;
   gap: 16px;
@@ -231,12 +243,15 @@ onMounted(async () => {
   align-items: center;
   gap: 8px;
   padding: 20px;
-  color: #718096;
+  color: var(--kiosk-text-muted);
 }
+
 .confirmation-auto-return p {
   font-size: 0.9rem;
+  font-weight: 700;
   margin: 0;
 }
+
 .confirmation-empty {
   display: flex;
   flex-direction: column;
@@ -245,16 +260,26 @@ onMounted(async () => {
   gap: 12px;
   min-height: 60vh;
   text-align: center;
-  color: #718096;
+  color: var(--kiosk-text-muted);
+  background: var(--kiosk-surface-strong);
+  border: 1px solid rgba(216, 226, 238, 0.9);
+  border-radius: var(--kiosk-radius-lg);
+  box-shadow: var(--kiosk-shadow-soft);
+  padding: 32px;
+  width: min(100%, 440px);
 }
+
 .confirmation-empty h1 {
   margin: 0;
-  color: #2d3748;
+  color: var(--kiosk-text);
   font-size: 1.5rem;
+  font-weight: 900;
 }
+
 .confirmation-empty p {
   margin: 0 0 8px;
   max-width: 320px;
   font-size: 1rem;
+  font-weight: 600;
 }
 </style>

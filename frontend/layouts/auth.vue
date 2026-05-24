@@ -40,12 +40,13 @@ function returnHomeFromHelp() {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #1a365d 0%, #2a4a7f 50%, #1a365d 100%);
+  background:
+    linear-gradient(180deg, rgba(247, 249, 252, 0.96) 0%, rgba(238, 243, 248, 1) 100%);
   position: relative;
 }
 .auth-container {
   width: 100%;
-  max-width: 600px;
+  max-width: 680px;
   padding: 24px;
 }
 .help-floating {
@@ -57,13 +58,26 @@ function returnHomeFromHelp() {
   align-items: center;
   gap: 8px;
   padding: 16px 24px;
-  background: white;
-  color: #1a365d;
-  border: none;
-  border-radius: 40px;
+  background: var(--kiosk-surface-strong);
+  color: var(--kiosk-primary-strong);
+  border: 1px solid rgba(216, 226, 238, 0.9);
+  border-radius: 999px;
   font-size: 18px;
+  font-weight: 800;
   cursor: pointer;
-  box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+  box-shadow: var(--kiosk-shadow);
 }
 .help-floating:active { transform: scale(0.96); }
+
+@media (max-width: 900px) {
+  .help-floating {
+    top: 16px;
+    right: 16px;
+    bottom: auto;
+    min-height: 52px;
+    padding: 12px 16px;
+    border-radius: 16px;
+    font-size: 16px;
+  }
+}
 </style>

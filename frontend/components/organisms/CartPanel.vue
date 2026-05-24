@@ -52,7 +52,7 @@ const dailyFatMax = 65
     class="cart-drawer"
   >
     <div v-if="isEmpty" class="cart-empty">
-      <el-icon :size="64" color="#cbd5e0"><ShoppingCart /></el-icon>
+      <el-icon :size="64" color="var(--kiosk-text-muted)"><ShoppingCart /></el-icon>
       <p class="empty-text">{{ t('cart.empty') }}</p>
       <el-button type="primary" size="large" @click="emit('addMore')">
         {{ t('cart.browseMenu') }}
@@ -80,25 +80,25 @@ const dailyFatMax = 65
           :value="totalCalories"
           :max="dailyCalorieMax"
           unit="cal"
-          color="#ed8936"
+          color="var(--kiosk-warning)"
         />
         <NutritionalRow
           :label="t('product.nutrition.protein')"
           :value="totalProtein"
           :max="dailyProteinMax"
-          color="#48bb78"
+          color="var(--kiosk-success)"
         />
         <NutritionalRow
           :label="t('product.nutrition.carbs')"
           :value="totalCarbs"
           :max="dailyCarbsMax"
-          color="#4299e1"
+          color="var(--kiosk-primary)"
         />
         <NutritionalRow
           :label="t('product.nutrition.fat')"
           :value="totalFat"
           :max="dailyFatMax"
-          color="#ed8936"
+          color="var(--kiosk-warning)"
         />
       </div>
 
@@ -141,6 +141,26 @@ const dailyFatMax = 65
 </template>
 
 <style scoped>
+:deep(.cart-drawer) {
+  background: var(--kiosk-page-bg);
+}
+
+:deep(.cart-drawer .el-drawer__header) {
+  align-items: center;
+  min-height: 76px;
+  padding: 22px 24px;
+  margin-bottom: 0;
+  border-bottom: 1px solid var(--kiosk-border);
+  background: var(--kiosk-surface-strong);
+  color: var(--kiosk-text);
+  font-size: 1.15rem;
+  font-weight: 900;
+}
+
+:deep(.cart-drawer .el-drawer__body) {
+  padding: 18px;
+}
+
 .cart-empty {
   display: flex;
   flex-direction: column;
@@ -149,60 +169,80 @@ const dailyFatMax = 65
   gap: 16px;
   padding: 80px 20px;
   text-align: center;
+  background: var(--kiosk-surface-strong);
+  border: 1px solid rgba(216, 226, 238, 0.9);
+  border-radius: var(--kiosk-radius-lg);
+  box-shadow: var(--kiosk-shadow-soft);
 }
 
 .empty-text {
   font-size: 1.1rem;
-  color: #718096;
-  font-weight: 500;
+  color: var(--kiosk-text-muted);
+  font-weight: 800;
   margin: 0;
 }
 
 .cart-items {
   display: flex;
   flex-direction: column;
+  gap: 10px;
 }
 
 .section-title {
   font-size: 1rem;
-  font-weight: 600;
-  color: #2d3748;
+  font-weight: 900;
+  color: var(--kiosk-text);
   margin: 0 0 12px 0;
 }
 
 .nutrition-summary {
-  padding: 0 4px;
+  padding: 16px;
+  background: var(--kiosk-surface-strong);
+  border: 1px solid rgba(216, 226, 238, 0.9);
+  border-radius: var(--kiosk-radius-md);
+  box-shadow: var(--kiosk-shadow-soft);
 }
 
 .order-summary {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
+  padding: 16px;
+  background: var(--kiosk-surface-strong);
+  border: 1px solid rgba(216, 226, 238, 0.9);
+  border-radius: var(--kiosk-radius-md);
+  box-shadow: var(--kiosk-shadow-soft);
 }
 
 .summary-row {
   display: flex;
   justify-content: space-between;
+  gap: 16px;
   font-size: 0.95rem;
-  color: #4a5568;
+  font-weight: 700;
+  color: var(--kiosk-text-muted);
 }
 
 .summary-discount {
-  color: #48bb78;
+  color: var(--kiosk-success);
 }
 
 .summary-total {
-  font-size: 1.3rem;
-  font-weight: 700;
-  color: #1a365d;
+  font-size: 1.35rem;
+  font-weight: 900;
+  color: var(--kiosk-primary-strong);
 }
 
 .cart-actions {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  margin-top: 20px;
-  padding: 16px 0;
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin-top: 18px;
+  padding: 16px 0 0;
+  background: linear-gradient(180deg, rgba(238, 243, 248, 0) 0%, var(--kiosk-page-bg) 24%);
 }
 
 .action-btn {
@@ -210,8 +250,14 @@ const dailyFatMax = 65
 }
 
 .action-btn--primary {
-  min-height: 56px;
+  min-height: 64px;
   font-size: 1.15rem;
-  font-weight: 700;
+  font-weight: 900;
+}
+
+@media (max-width: 520px) {
+  :deep(.cart-drawer .el-drawer__body) {
+    padding: 12px;
+  }
 }
 </style>

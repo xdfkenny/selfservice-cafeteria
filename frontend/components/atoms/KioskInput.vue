@@ -87,31 +87,36 @@ defineExpose({
 }
 
 .kiosk-input :deep(.el-input--large .el-input__wrapper) {
-  min-height: 64px;
-  padding: 0 20px;
-  border-radius: 14px;
-  box-shadow: 0 0 0 1px var(--el-border-color) inset;
-  transition: box-shadow 0.2s ease;
+  min-height: 60px;
+  padding: 0 18px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 0 0 1px rgba(216, 226, 238, 0.95) inset,
+    0 10px 28px rgba(15, 23, 42, 0.04);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
 }
 
 .kiosk-input :deep(.el-input--large .el-input__wrapper.is-focus) {
-  box-shadow: 0 0 0 2px var(--el-color-primary) inset;
+  box-shadow:
+    0 0 0 2px rgba(22, 119, 255, 0.9) inset,
+    0 12px 28px rgba(15, 23, 42, 0.06);
 }
 
 .kiosk-input :deep(.el-input--large .el-input__inner) {
-  height: 64px;
-  font-size: 20px;
-  color: var(--el-text-color-primary);
+  height: 60px;
+  font-size: 19px;
+  color: var(--kiosk-text);
 }
 
 .kiosk-input :deep(.el-input--large .el-input__inner::placeholder) {
   color: var(--el-text-color-placeholder);
-  font-size: 18px;
+  font-size: 17px;
 }
 
 .kiosk-input :deep(.el-input__clear) {
   font-size: 22px;
-  color: var(--el-text-color-secondary);
+  color: var(--kiosk-text-muted);
   min-width: 32px;
   min-height: 32px;
   display: flex;
@@ -120,12 +125,12 @@ defineExpose({
 }
 
 .kiosk-input :deep(.el-input__clear:hover) {
-  color: var(--el-color-primary);
+  color: var(--kiosk-primary);
 }
 
 .kiosk-input__icon {
   font-size: 24px;
-  color: var(--el-text-color-secondary);
+  color: var(--kiosk-text-muted);
 }
 
 .kiosk-input__prefix-icon {

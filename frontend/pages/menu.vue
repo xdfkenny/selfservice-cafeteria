@@ -1,20 +1,32 @@
 <template>
   <div class="menu-page" @click="kioskStore.heartbeat()">
-    <div class="menu-search no-print">
-      <KioskInput
-        v-model="searchText"
-        :placeholder="t('menu.search.placeholder')"
-        prefix-icon="Search"
-        clearable
-        @update:model-value="onSearchChange"
-      />
-    </div>
+    <section class="menu-control-panel no-print">
+      <div class="menu-control-heading">
+        <div>
+          <h1 class="kiosk-title">{{ t('menu.title') }}</h1>
+          <p class="kiosk-subtitle">{{ t('menu.search.placeholder') }}</p>
+        </div>
+        <span class="kiosk-chip kiosk-chip--success">
+          {{ t('cart.itemCount', { count: productStore.filteredProducts.length }) }}
+        </span>
+      </div>
 
-    <CategoryNav
-      :categories="categoryList"
-      :active="activeCategory"
-      @change="onCategoryChange"
-    />
+      <div class="menu-search">
+        <KioskInput
+          v-model="searchText"
+          :placeholder="t('menu.search.placeholder')"
+          prefix-icon="Search"
+          clearable
+          @update:model-value="onSearchChange"
+        />
+      </div>
+
+      <CategoryNav
+        :categories="categoryList"
+        :active="activeCategory"
+        @change="onCategoryChange"
+      />
+    </section>
 
     <div class="menu-loading" v-if="productStore.products.length === 0 && !error">
       <SkeletonCard v-for="i in 6" :key="i" />
@@ -44,7 +56,7 @@
         </div>
       </div>
       <NuxtLink to="/checkout" class="cart-bar-action">
-        <el-button type="primary" size="large" round>
+        <el-button type="primary" size="large" round :icon="ShoppingCart">
           {{ t('cart.checkout') }}
         </el-button>
       </NuxtLink>
@@ -74,7 +86,7 @@ const audio = useKioskAudio()
 const cartAnimation = useCartAnimation()
 
 const searchText = ref('')
-const activeCategory = ref('')
+const activeCategory = ref('all')
 const error = ref(false)
 
 const categoryList = computed(() => ['all', ...productStore.categories])
@@ -136,22 +148,45 @@ onMounted(() => {
   flex-direction: column;
   height: 100%;
   position: relative;
+  gap: 14px;
 }
+
+.menu-control-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex-shrink: 0;
+  padding: 16px;
+  background: var(--kiosk-surface);
+  border: 1px solid rgba(216, 226, 238, 0.9);
+  border-radius: var(--kiosk-radius-lg);
+  box-shadow: var(--kiosk-shadow-soft);
+}
+
+.menu-control-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
 .menu-search {
-  padding: 12px 16px 0;
   flex-shrink: 0;
 }
+
 .menu-loading {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 16px;
-  padding: 16px;
+  padding-bottom: 118px;
 }
+
 @media (min-width: 1200px) {
   .menu-loading {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
   }
 }
+
 .menu-error {
   display: flex;
   flex-direction: column;
@@ -160,49 +195,79 @@ onMounted(() => {
   gap: 16px;
   padding: 80px 20px;
   text-align: center;
+  background: var(--kiosk-surface);
+  border: 1px solid var(--kiosk-border);
+  border-radius: var(--kiosk-radius-md);
+  box-shadow: var(--kiosk-shadow-soft);
 }
 .menu-error p {
   font-size: 1.2rem;
-  color: #4a5568;
+  color: var(--kiosk-text-muted);
   margin: 0;
 }
 .cart-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 15;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 24px;
-  background: #fff;
-  border-top: 1px solid #e2e8f0;
+  padding: 14px 18px;
+  margin-top: auto;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(216, 226, 238, 0.9);
+  border-radius: 20px;
   flex-shrink: 0;
   gap: 16px;
+  box-shadow: 0 18px 48px rgba(15, 23, 42, 0.16);
+  backdrop-filter: blur(18px);
 }
 .cart-bar-info {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 18px;
+  min-width: 0;
 }
 .cart-bar-count {
   display: flex;
   align-items: center;
   gap: 8px;
   font-size: 1rem;
-  font-weight: 600;
-  color: #4a5568;
+  font-weight: 800;
+  color: var(--kiosk-text);
+  white-space: nowrap;
 }
 .cart-bar-total {
   display: flex;
   flex-direction: column;
+  min-width: 120px;
 }
 .cart-bar-label {
   font-size: 0.75rem;
-  color: #a0aec0;
+  color: var(--kiosk-text-muted);
+  font-weight: 700;
 }
 .cart-bar-amount {
-  font-size: 1.3rem;
-  font-weight: 800;
-  color: #1a365d;
+  font-size: 1.45rem;
+  font-weight: 900;
+  color: var(--kiosk-primary-strong);
+  line-height: 1.1;
 }
 .cart-bar-action {
   text-decoration: none;
+  flex-shrink: 0;
+}
+
+@media (max-width: 680px) {
+  .menu-control-heading,
+  .cart-bar,
+  .cart-bar-info {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .cart-bar-action :deep(.el-button) {
+    width: 100%;
+  }
 }
 </style>

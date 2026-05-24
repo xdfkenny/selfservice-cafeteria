@@ -33,7 +33,7 @@ const emergencyContacts = [
     @close="emit('close')"
   >
     <div class="help-content">
-      <el-icon :size="48" color="#1a365d" class="help-icon"><QuestionFilled /></el-icon>
+      <el-icon :size="48" color="var(--kiosk-primary-strong)" class="help-icon"><QuestionFilled /></el-icon>
       <h1 class="help-heading">{{ t('help.title') }}</h1>
 
       <el-button
@@ -100,7 +100,7 @@ const emergencyContacts = [
 .help-heading {
   font-size: 2rem;
   font-weight: 800;
-  color: #1a365d;
+  color: var(--kiosk-text);
   margin: 0;
   text-align: center;
 }
@@ -121,26 +121,27 @@ const emergencyContacts = [
 
 .contacts-title {
   font-size: 1rem;
-  font-weight: 700;
-  color: #2d3748;
+  font-weight: 900;
+  color: var(--kiosk-text);
   margin: 0 0 12px;
 }
 
 .contact-row {
   display: flex;
   justify-content: space-between;
+  gap: 16px;
   padding: 10px 0;
-  border-bottom: 1px solid #edf2f7;
+  border-bottom: 1px solid var(--kiosk-border);
 }
 
 .contact-name {
-  font-weight: 600;
-  color: #4a5568;
+  font-weight: 700;
+  color: var(--kiosk-text-muted);
 }
 
 .contact-number {
-  font-weight: 700;
-  color: #1a365d;
+  font-weight: 900;
+  color: var(--kiosk-primary-strong);
 }
 
 .help-privacy {
@@ -149,14 +150,14 @@ const emergencyContacts = [
 
 .help-privacy h3 {
   font-size: 0.95rem;
-  font-weight: 700;
-  color: #2d3748;
+  font-weight: 900;
+  color: var(--kiosk-text);
   margin: 0 0 8px;
 }
 
 .help-privacy p {
   font-size: 0.85rem;
-  color: #718096;
+  color: var(--kiosk-text-muted);
   margin: 0;
   line-height: 1.5;
 }

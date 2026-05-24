@@ -31,7 +31,7 @@ function renderBarcode() {
     height: 46,
     margin: 0,
     fontSize: 14,
-    lineColor: '#1a202c',
+    lineColor: '#102033',
   })
 }
 
@@ -153,9 +153,9 @@ watch(() => props.order.orderNumber, async () => {
   max-width: 400px;
   margin: 0 auto;
   padding: 24px 20px;
-  background: #fff;
+  background: var(--kiosk-surface-strong);
   font-size: 0.85rem;
-  color: #2d3748;
+  color: var(--kiosk-text);
 }
 
 .receipt-header {
@@ -171,33 +171,33 @@ watch(() => props.order.orderNumber, async () => {
 
 .receipt-school {
   font-size: 1.1rem;
-  font-weight: 700;
+  font-weight: 900;
   margin: 0;
-  color: #1a365d;
+  color: var(--kiosk-text);
 }
 
 .receipt-cafeteria {
   font-size: 0.9rem;
-  font-weight: 600;
+  font-weight: 800;
   margin: 4px 0;
-  color: #4a5568;
+  color: var(--kiosk-text-muted);
 }
 
 .receipt-title {
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: 900;
   margin: 8px 0 0;
-  color: #2d3748;
+  color: var(--kiosk-text);
   text-transform: uppercase;
-  letter-spacing: 1px;
+  letter-spacing: 0;
 }
 
 .receipt-order-number {
   text-align: center;
   font-size: 1.5rem;
-  font-weight: 800;
-  color: #1a365d;
-  letter-spacing: 2px;
+  font-weight: 900;
+  color: var(--kiosk-primary-strong);
+  letter-spacing: 0;
   margin: 12px 0;
 }
 
@@ -212,17 +212,18 @@ watch(() => props.order.orderNumber, async () => {
   display: flex;
   justify-content: space-between;
   font-size: 0.8rem;
-  color: #4a5568;
+  color: var(--kiosk-text-muted);
+  gap: 12px;
 }
 
 .receipt-items-header {
   display: flex;
   justify-content: space-between;
-  font-weight: 700;
+  font-weight: 900;
   font-size: 0.8rem;
-  color: #718096;
+  color: var(--kiosk-text-muted);
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0;
   margin-bottom: 8px;
 }
 
@@ -239,17 +240,17 @@ watch(() => props.order.orderNumber, async () => {
 }
 
 .receipt-item-name {
-  font-weight: 600;
+  font-weight: 800;
   font-size: 0.85rem;
 }
 
 .receipt-item-meta {
   font-size: 0.75rem;
-  color: #a0aec0;
+  color: var(--kiosk-text-muted);
 }
 
 .receipt-item-total {
-  font-weight: 600;
+  font-weight: 900;
 }
 
 .receipt-totals {
@@ -265,13 +266,13 @@ watch(() => props.order.orderNumber, async () => {
 }
 
 .receipt-total-row--discount {
-  color: #48bb78;
+  color: var(--kiosk-success);
 }
 
 .receipt-total-amount {
   font-size: 1.2rem;
-  font-weight: 800;
-  color: #1a365d;
+  font-weight: 900;
+  color: var(--kiosk-primary-strong);
 }
 
 .receipt-qr {
@@ -283,7 +284,7 @@ watch(() => props.order.orderNumber, async () => {
 .qr-code {
   width: 156px;
   min-height: 170px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--kiosk-border);
   border-radius: 8px;
   display: flex;
   flex-direction: column;
@@ -295,7 +296,7 @@ watch(() => props.order.orderNumber, async () => {
 
 .qr-code p {
   font-size: 0.7rem;
-  color: #718096;
+  color: var(--kiosk-text-muted);
   text-align: center;
   margin: 0;
 }
@@ -319,14 +320,14 @@ watch(() => props.order.orderNumber, async () => {
 
 .receipt-thankyou {
   font-size: 1rem;
-  font-weight: 700;
-  color: #48bb78;
+  font-weight: 900;
+  color: var(--kiosk-success);
   margin: 0 0 4px;
 }
 
 .receipt-footer-note {
   font-size: 0.7rem;
-  color: #a0aec0;
+  color: var(--kiosk-text-muted);
   margin: 0;
 }
 

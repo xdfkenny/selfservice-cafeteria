@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process'
+import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 
 export interface PythonFaceResult {
@@ -16,11 +17,23 @@ export interface PythonFaceResult {
   error?: string
 }
 
+function resolvePythonExecutable() {
+  const venvPython = process.platform === 'win32'
+    ? join(process.cwd(), 'server', 'python', '.venv', 'Scripts', 'python.exe')
+    : join(process.cwd(), 'server', 'python', '.venv', 'bin', 'python')
+
+  if (existsSync(venvPython)) {
+    return venvPython
+  }
+
+  return process.platform === 'win32' ? 'python' : 'python3'
+}
+
 export function runPythonFaceTool(payload: Record<string, unknown>): Promise<PythonFaceResult> {
   const scriptPath = join(process.cwd(), 'server', 'python', 'face_service.py')
 
   return new Promise((resolve, reject) => {
-    const child = spawn('python', [scriptPath], {
+    const child = spawn(resolvePythonExecutable(), [scriptPath], {
       stdio: ['pipe', 'pipe', 'pipe'],
       windowsHide: true,
     })

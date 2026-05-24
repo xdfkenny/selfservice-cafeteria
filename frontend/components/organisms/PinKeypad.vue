@@ -83,7 +83,7 @@ defineExpose({ triggerError, clearAll })
 <template>
   <div class="pin-keypad">
     <div v-if="isLockedOut" class="pin-locked">
-      <el-icon :size="32" color="#e53e3e"><Lock /></el-icon>
+      <el-icon :size="32" color="var(--kiosk-danger)"><Lock /></el-icon>
       <p>{{ t('auth.pin.locked') }}</p>
       <el-button type="primary" size="large" @click="emit('back')">
         {{ t('common.back') }}
@@ -140,8 +140,9 @@ defineExpose({ triggerError, clearAll })
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 24px;
-  padding: 20px;
+  gap: 20px;
+  width: 100%;
+  padding: 8px 0 0;
 }
 
 .pin-locked {
@@ -155,16 +156,16 @@ defineExpose({ triggerError, clearAll })
 
 .pin-locked p {
   font-size: 1.1rem;
-  color: #e53e3e;
-  font-weight: 600;
+  color: var(--kiosk-danger);
+  font-weight: 800;
   margin: 0;
 }
 
 .pin-display {
   display: flex;
-  gap: 16px;
+  gap: 14px;
   justify-content: center;
-  padding: 8px 0;
+  padding: 8px 0 2px;
 }
 
 .pin-display.shake {
@@ -178,10 +179,10 @@ defineExpose({ triggerError, clearAll })
 }
 
 .pin-digit {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
-  border: 2px solid #cbd5e0;
+  border: 2px solid var(--kiosk-border);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -189,65 +190,69 @@ defineExpose({ triggerError, clearAll })
 }
 
 .pin-digit.filled {
-  border-color: #1a365d;
-  background: #1a365d;
+  border-color: var(--kiosk-primary);
+  background: var(--kiosk-primary);
 }
 
 .pin-dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--kiosk-surface-strong);
   animation: fill-dot 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
 }
 
 .pin-attempts {
   font-size: 0.85rem;
-  color: #718096;
-  font-weight: 500;
+  color: var(--kiosk-text-muted);
+  font-weight: 700;
 }
 
 .pin-grid {
   display: grid;
-  grid-template-columns: repeat(3, 80px);
+  grid-template-columns: repeat(3, minmax(76px, 92px));
   gap: 12px;
   justify-content: center;
+  width: min(100%, 324px);
 }
 
 .pin-key {
-  width: 84px;
-  height: 80px;
-  border-radius: 50%;
-  border: 2px solid #e2e8f0;
-  background: #fff;
+  width: 100%;
+  aspect-ratio: 1;
+  min-height: 76px;
+  border-radius: 18px;
+  border: 1px solid var(--kiosk-border);
+  background: linear-gradient(180deg, var(--kiosk-surface-strong) 0%, var(--kiosk-surface-soft) 100%);
   font-size: 1.75rem;
-  font-weight: 600;
-  color: #2d3748;
+  font-weight: 900;
+  color: var(--kiosk-text);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.15s, transform 0.1s;
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.06);
+  transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
   user-select: none;
   -webkit-user-select: none;
   touch-action: manipulation;
 }
 
 .pin-helper {
-  margin: -14px 0 0;
-  color: #718096;
+  margin: -10px 0 0;
+  color: var(--kiosk-text-muted);
   font-size: 0.9rem;
-  font-weight: 600;
+  font-weight: 700;
   text-align: center;
 }
 
 .pin-key:hover:not(:disabled) {
-  background: #f7fafc;
+  background: var(--kiosk-surface-strong);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.1);
 }
 
 .pin-key:active:not(:disabled) {
-  background: #edf2f7;
-  transform: scale(0.92);
+  background: var(--kiosk-page-bg);
+  transform: scale(0.96);
 }
 
 .pin-key:disabled {
@@ -257,15 +262,16 @@ defineExpose({ triggerError, clearAll })
 
 .pin-key--backspace {
   font-size: 1rem;
-  color: #718096;
+  color: var(--kiosk-text-muted);
 }
 
 .pin-key--submit {
   flex-direction: column;
   gap: 2px;
-  color: #fff;
-  background: #1a365d;
-  border-color: #1a365d;
+  color: var(--kiosk-surface-strong);
+  background: linear-gradient(180deg, var(--kiosk-primary) 0%, var(--kiosk-primary-strong) 100%);
+  border-color: var(--kiosk-primary);
+  box-shadow: 0 12px 26px rgba(22, 119, 255, 0.28);
 }
 
 .pin-key-text {
@@ -275,12 +281,13 @@ defineExpose({ triggerError, clearAll })
 }
 
 .pin-key--submit:hover:not(:disabled) {
-  background: #2a4a7f;
+  background: linear-gradient(180deg, var(--el-color-primary-light-3) 0%, var(--kiosk-primary-strong) 100%);
 }
 
 .pin-key--submit:disabled {
-  background: #edf2f7;
-  color: #a0aec0;
-  border-color: #e2e8f0;
+  background: var(--el-border-color-lighter);
+  color: var(--el-text-color-placeholder);
+  border-color: var(--kiosk-border);
+  box-shadow: none;
 }
 </style>

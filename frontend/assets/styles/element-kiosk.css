@@ -1,39 +1,54 @@
 :root {
-  --el-color-primary: #1a365d;
-  --el-color-primary-light-3: #2a4a7f;
-  --el-color-primary-light-5: #3d5f9a;
-  --el-color-primary-light-7: #5a7ab5;
-  --el-color-primary-light-8: #7a96cf;
-  --el-color-primary-light-9: #a0b8e8;
-  --el-color-primary-dark-2: #0f2444;
-  --el-color-success: #48bb78;
-  --el-color-success-light-3: #68d391;
-  --el-color-success-light-5: #9ae6b4;
-  --el-color-success-light-7: #c6f6d5;
-  --el-color-success-light-8: #e6ffed;
-  --el-color-success-light-9: #f0fff4;
-  --el-color-success-dark-2: #38a169;
-  --el-color-warning: #ed8936;
-  --el-color-warning-light-3: #f6ad55;
-  --el-color-warning-light-5: #fbd38d;
-  --el-color-warning-light-7: #fef3c7;
-  --el-color-warning-light-8: #fffbeb;
-  --el-color-warning-light-9: #fffeef;
-  --el-color-warning-dark-2: #dd6b20;
-  --el-color-danger: #e53e3e;
-  --el-color-danger-light-3: #fc8181;
-  --el-color-danger-light-5: #feb2b2;
-  --el-color-danger-light-7: #fed7d7;
-  --el-color-danger-light-8: #ffe5e5;
-  --el-color-danger-light-9: #fff5f5;
-  --el-color-danger-dark-2: #c53030;
-  --el-border-radius-base: 12px;
-  --el-border-radius-small: 8px;
-  --el-border-radius-round: 20px;
+  --el-color-primary: #1677ff;
+  --el-color-primary-light-3: #2f86ff;
+  --el-color-primary-light-5: #5ca0ff;
+  --el-color-primary-light-7: #8bbcff;
+  --el-color-primary-light-8: #b8d5ff;
+  --el-color-primary-light-9: #e8f1ff;
+  --el-color-primary-dark-2: #0958d9;
+  --el-color-success: #07c160;
+  --el-color-success-light-3: #2fd27e;
+  --el-color-success-light-5: #66e09f;
+  --el-color-success-light-7: #9cecc0;
+  --el-color-success-light-8: #c9f7de;
+  --el-color-success-light-9: #eefcf5;
+  --el-color-success-dark-2: #04924a;
+  --el-color-warning: #fa8c16;
+  --el-color-warning-light-3: #ffab4d;
+  --el-color-warning-light-5: #ffc57a;
+  --el-color-warning-light-7: #ffe0b3;
+  --el-color-warning-light-8: #fff0d9;
+  --el-color-warning-light-9: #fff8ed;
+  --el-color-warning-dark-2: #d46b08;
+  --el-color-danger: #d9363e;
+  --el-color-danger-light-3: #e86167;
+  --el-color-danger-light-5: #f08d90;
+  --el-color-danger-light-7: #f6b8bb;
+  --el-color-danger-light-8: #fbdee0;
+  --el-color-danger-light-9: #fff2f3;
+  --el-color-danger-dark-2: #b42328;
+  --el-bg-color: #ffffff;
+  --el-bg-color-page: #eef3f8;
+  --el-bg-color-overlay: rgba(15, 23, 42, 0.7);
+  --el-text-color-primary: #102033;
+  --el-text-color-regular: #334155;
+  --el-text-color-secondary: #5b6b7f;
+  --el-text-color-placeholder: #94a3b8;
+  --el-border-color: #d8e2ee;
+  --el-border-color-light: #e6edf5;
+  --el-border-color-lighter: #edf3f8;
+  --el-fill-color: #f3f7fb;
+  --el-fill-color-light: #f8fbff;
+  --el-fill-color-lighter: #eef3f8;
+  --el-disabled-bg-color: #f1f5f9;
+  --el-disabled-text-color: #c4cfdb;
+  --el-border-radius-base: 14px;
+  --el-border-radius-small: 10px;
+  --el-border-radius-round: 999px;
   --el-font-size-base: 18px;
   --el-font-size-large: 22px;
   --el-font-size-extra-large: 28px;
-  --el-component-size-large: 64px;
+  --el-component-size-large: 60px;
   --el-component-size: 48px;
 }
 
@@ -44,24 +59,24 @@
 }
 
 .el-button.el-button--large {
-  min-height: 64px;
-  min-width: 64px;
-  font-size: 20px;
-  padding: 18px 32px;
+  min-height: 60px;
+  min-width: 60px;
+  font-size: 19px;
+  padding: 16px 28px;
 }
 
 .el-button--round.el-button--large {
-  border-radius: 40px;
+  border-radius: 999px;
 }
 
 .el-input.el-input--large {
-  --el-input-height: 64px;
-  font-size: 20px;
+  --el-input-height: 60px;
+  font-size: 19px;
 }
 
 .el-input.el-input--large .el-input__inner {
-  height: 64px;
-  font-size: 20px;
+  height: 60px;
+  font-size: 19px;
 }
 
 .el-dialog {
@@ -77,14 +92,14 @@
 }
 
 .el-card {
-  --el-card-border-radius: 12px;
-  --el-card-padding: 16px;
+  --el-card-border-radius: 16px;
+  --el-card-padding: 18px;
 }
 
 .el-tag {
-  --el-tag-font-size: 16px;
-  --el-tag-padding: 8px 16px;
-  --el-tag-border-radius: 8px;
+  --el-tag-font-size: 15px;
+  --el-tag-padding: 8px 14px;
+  --el-tag-border-radius: 999px;
 }
 
 .el-statistic {
@@ -116,14 +131,14 @@
   --el-message-min-width: 400px;
   --el-message-padding: 20px 24px;
   font-size: 18px;
-  border-radius: 16px;
+  border-radius: 18px;
 }
 
 .el-notification {
   --el-notification-width: 400px;
   --el-notification-padding: 20px 24px;
   font-size: 18px;
-  border-radius: 16px;
+  border-radius: 18px;
 }
 
 .el-segmented {
@@ -167,5 +182,5 @@
 }
 
 .el-overlay {
-  background-color: rgba(0, 0, 0, 0.6);
+  background-color: rgba(15, 23, 42, 0.58);
 }

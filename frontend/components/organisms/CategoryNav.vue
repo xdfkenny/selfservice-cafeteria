@@ -50,9 +50,9 @@ function getLabel(category: string): string {
 <style scoped>
 .category-nav {
   display: flex;
-  gap: 8px;
+  gap: 10px;
   overflow-x: auto;
-  padding: 12px 16px;
+  padding: 12px 4px 14px;
   scrollbar-width: none;
   -ms-overflow-style: none;
   white-space: nowrap;
@@ -65,39 +65,42 @@ function getLabel(category: string): string {
 .category-chip {
   position: relative;
   flex-shrink: 0;
-  min-height: 56px;
+  min-height: 52px;
   padding: 12px 22px;
-  border-radius: 24px;
-  border: 2px solid #e2e8f0;
-  background: #fff;
+  border-radius: 14px;
+  border: 1px solid var(--kiosk-border);
+  background: rgba(255, 255, 255, 0.82);
   font-size: 0.9rem;
-  font-weight: 600;
-  color: #4a5568;
+  font-weight: 700;
+  color: var(--kiosk-text-muted);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
   user-select: none;
   -webkit-user-select: none;
   touch-action: manipulation;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
 }
 
 .category-chip:hover {
-  background: #f7fafc;
-  border-color: #cbd5e0;
+  background: #fff;
+  border-color: rgba(22, 119, 255, 0.26);
+  color: var(--kiosk-primary-strong);
 }
 
 .category-chip.active {
-  background: #1a365d;
-  border-color: #1a365d;
+  background: var(--kiosk-primary);
+  border-color: var(--kiosk-primary);
   color: #fff;
+  box-shadow: 0 10px 24px rgba(22, 119, 255, 0.22);
 }
 
 .chip-underline {
   position: absolute;
-  bottom: -2px;
-  left: 20%;
-  right: 20%;
+  bottom: 7px;
+  left: 24%;
+  right: 24%;
   height: 3px;
-  background: #fff;
-  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 999px;
 }
 </style>

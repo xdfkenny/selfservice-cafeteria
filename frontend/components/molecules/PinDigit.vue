@@ -34,7 +34,7 @@ withDefaults(defineProps<{
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  border: 2px solid #cbd5e0;
+  border: 2px solid var(--kiosk-border);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -42,30 +42,30 @@ withDefaults(defineProps<{
 }
 
 .pin-digit.filled {
-  border-color: #1a365d;
-  background: #1a365d;
+  border-color: var(--kiosk-primary);
+  background: var(--kiosk-primary);
 }
 
 .pin-digit.error {
-  border-color: #e53e3e;
+  border-color: var(--kiosk-danger);
   animation: shake 0.5s ease-in-out;
   background: transparent;
 }
 
 .pin-digit.error.filled {
-  background: #e53e3e;
+  background: var(--kiosk-danger);
 }
 
 .pin-digit.success {
-  border-color: #48bb78;
-  background: #48bb78;
+  border-color: var(--kiosk-success);
+  background: var(--kiosk-success);
 }
 
 .pin-dot {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--kiosk-surface-strong);
   animation: fill-dot 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
 }
 </style>

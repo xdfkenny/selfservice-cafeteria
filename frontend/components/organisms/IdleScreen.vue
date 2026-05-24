@@ -78,13 +78,14 @@ const announcements = computed(() => [
   justify-content: center;
   overflow: hidden;
   z-index: 1000;
+  background: var(--kiosk-page-bg);
 }
 
 .idle-background {
   position: absolute;
   inset: 0;
-  background: linear-gradient(-45deg, #1a365d, #2b6cb0, #48bb78, #ed8936);
-  background-size: 400% 400%;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(238, 243, 248, 0.96) 58%, rgba(232, 241, 255, 0.9) 100%);
   z-index: -1;
 }
 
@@ -92,9 +93,14 @@ const announcements = computed(() => [
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 32px;
-  width: min(920px, calc(100vw - 32px));
+  gap: 28px;
+  width: min(980px, calc(100vw - 32px));
   padding: 32px;
+  border: 1px solid rgba(216, 226, 238, 0.9);
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: var(--kiosk-shadow);
+  backdrop-filter: blur(18px);
   animation: fade-in 1s ease-out;
 }
 
@@ -108,21 +114,22 @@ const announcements = computed(() => [
 
 .idle-logo {
   margin-bottom: 8px;
-  animation: bounce-in 1s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  filter: drop-shadow(0 10px 18px rgba(15, 23, 42, 0.1));
+  animation: bounce-in 0.7s ease-out;
 }
 
 .idle-school-name {
   font-size: 2rem;
-  font-weight: 800;
-  color: #fff;
+  font-weight: 900;
+  color: var(--kiosk-text);
   margin: 0;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  text-align: center;
 }
 
 .idle-cafeteria-name {
   font-size: 1.1rem;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.8);
+  font-weight: 800;
+  color: var(--kiosk-primary-strong);
   margin: 0;
 }
 
@@ -136,7 +143,7 @@ const announcements = computed(() => [
 .idle-language-title {
   grid-column: 1 / -1;
   margin: 0 0 2px;
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--kiosk-text-muted);
   font-size: 1.05rem;
   font-weight: 800;
   text-align: center;
@@ -148,24 +155,24 @@ const announcements = computed(() => [
   gap: 8px;
   min-height: 72px;
   padding: 18px 44px;
-  border: 2px solid rgba(255, 255, 255, 0.6);
-  border-radius: 40px;
-  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(22, 119, 255, 0.18);
+  border-radius: 999px;
+  background: var(--kiosk-primary);
   color: #fff;
   font-size: 1.25rem;
-  font-weight: 600;
+  font-weight: 900;
   cursor: pointer;
-  transition: background 0.2s, transform 0.2s;
-  backdrop-filter: blur(4px);
+  transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 18px 38px rgba(22, 119, 255, 0.26);
 }
 
 .idle-start-btn:hover {
-  background: rgba(255, 255, 255, 0.2);
-  transform: scale(1.05);
+  background: var(--kiosk-primary-strong);
+  transform: translateY(-1px);
 }
 
 .idle-start-btn:active {
-  transform: scale(0.95);
+  transform: scale(0.98);
 }
 
 .idle-marquee {
@@ -173,7 +180,7 @@ const announcements = computed(() => [
   bottom: 0;
   left: 0;
   right: 0;
-  background: rgba(0, 0, 0, 0.3);
+  background: rgba(16, 32, 51, 0.92);
   padding: 12px 0;
   overflow: hidden;
   white-space: nowrap;
@@ -195,9 +202,9 @@ const announcements = computed(() => [
 }
 
 .marquee-item {
-  color: rgba(255, 255, 255, 0.8);
+  color: rgba(255, 255, 255, 0.86);
   font-size: 0.95rem;
-  font-weight: 500;
+  font-weight: 700;
 }
 
 @media (max-width: 760px) {

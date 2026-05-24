@@ -1,15 +1,24 @@
 <template>
   <div class="kiosk-layout">
     <header class="kiosk-header no-print">
-      <div class="header-left">
+      <div class="header-brand">
         <NuxtLink to="/" class="header-logo" aria-label="Home">
           <img src="/logo-school.svg" alt="School Logo" height="40" />
+          <div class="brand-copy">
+            <span class="brand-school">{{ t('receipt.school') }}</span>
+            <span class="brand-cafeteria">{{ t('receipt.cafeteria') }}</span>
+          </div>
         </NuxtLink>
       </div>
       <div class="header-center">
-        <h1 class="header-title">{{ t('receipt.cafeteria') }}</h1>
+        <div class="header-status">
+          <span class="kiosk-chip kiosk-chip--primary">{{ t('checkout.title') }}</span>
+          <span class="header-summary">
+            {{ cartSummary }}
+          </span>
+        </div>
       </div>
-      <div class="header-right">
+      <div class="header-actions">
         <button
           class="header-btn"
           :aria-label="uiStore.isAudioEnabled ? t('accessibility.mute') : t('accessibility.unmute')"
@@ -84,6 +93,7 @@ import { useAuthStore } from '~/stores/auth.store'
 import { useCartStore } from '~/stores/cart.store'
 import { useKioskStore } from '~/stores/kiosk.store'
 import { useUiStore } from '~/stores/ui.store'
+import { formatCurrency } from '~/utils/formatCurrency'
 import { useCookie, useI18n, useNuxtApp, useRouter } from '#imports'
 
 const router = useRouter()
@@ -106,6 +116,11 @@ const activeLanguage = computed(() => {
   return SUPPORTED_LANGUAGES.find(lang => lang.code === uiStore.activeLanguage) ?? SUPPORTED_LANGUAGES[0]
 })
 
+const cartSummary = computed(() => {
+  if (cartStore.isCartEmpty) return t('cart.empty')
+  return `${t('cart.itemCount', { count: cartStore.itemCount })} · ${formatCurrency(cartStore.total)}`
+})
+
 async function changeLanguage(code: string) {
   if (i18n.setLocale) {
     await i18n.setLocale(code)
@@ -123,71 +138,113 @@ function returnHomeFromHelp() {
 </script>
 
 <style scoped>
-.header-left {
+.header-brand {
   display: flex;
   align-items: center;
-  gap: 12px;
 }
 .header-logo {
   display: flex;
   align-items: center;
+  gap: 14px;
+  text-decoration: none;
+  color: inherit;
+}
+
+.header-logo img {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.brand-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.brand-school {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--kiosk-text);
+  line-height: 1.1;
+}
+.brand-cafeteria {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--kiosk-text-muted);
+  line-height: 1.1;
 }
 .header-center {
   display: flex;
   align-items: center;
+  justify-content: center;
+  flex: 1;
+  min-width: 0;
 }
-.header-title {
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: #1a365d;
-  margin: 0;
-}
-.header-right {
-  display: flex;
+.header-status {
+  display: inline-flex;
   align-items: center;
   gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.header-summary {
+  color: var(--kiosk-text-muted);
+  font-size: 0.95rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 .header-btn {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 56px;
-  height: 56px;
-  border: none;
-  border-radius: 12px;
-  background: transparent;
-  color: #4a5568;
+  width: 52px;
+  height: 52px;
+  border: 1px solid var(--kiosk-border);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--kiosk-text-muted);
   font-size: 1.4rem;
   cursor: pointer;
-  transition: background 0.2s;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease, border-color 0.2s ease;
+  box-shadow: var(--kiosk-shadow-soft);
 }
 .header-btn:hover {
-  background: #f7fafc;
+  background: #fff;
+  border-color: rgba(22, 119, 255, 0.28);
+  color: var(--kiosk-primary);
 }
 .header-btn:active {
-  transform: scale(0.92);
+  transform: scale(0.96);
 }
 .header-language {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 56px;
-  padding: 6px 10px;
-  border: none;
-  border-radius: 12px;
-  background: transparent;
-  color: #4a5568;
+  min-height: 52px;
+  padding: 8px 12px;
+  border: 1px solid var(--kiosk-border);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--kiosk-text);
   font-size: 0.9rem;
   font-weight: 700;
   cursor: pointer;
+  box-shadow: var(--kiosk-shadow-soft);
 }
 .header-language:hover,
 .header-language:focus-visible {
-  background: #f7fafc;
+  background: #fff;
+  border-color: rgba(22, 119, 255, 0.28);
 }
 .header-language:focus-visible {
-  outline: 3px solid #90cdf4;
+  outline: 3px solid rgba(22, 119, 255, 0.3);
   outline-offset: 2px;
 }
 .language-dropdown-item {
@@ -200,5 +257,26 @@ function returnHomeFromHelp() {
   position: absolute;
   top: 4px;
   right: 4px;
+}
+
+@media (max-width: 960px) {
+  .kiosk-header {
+    flex-wrap: wrap;
+    min-height: auto;
+  }
+
+  .header-center {
+    order: 3;
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .header-actions {
+    margin-left: auto;
+  }
+
+  .brand-copy {
+    display: none;
+  }
 }
 </style>

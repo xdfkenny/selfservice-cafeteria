@@ -32,10 +32,16 @@
 
     <template v-else>
       <div class="checkout-content">
-        <OrderSummary v-if="currentOrder" :order="currentOrder" />
+        <OrderSummary
+          v-if="currentOrder && (orderStep === 'pin' || orderStep === 'error')"
+          :order="currentOrder"
+        />
 
         <div v-if="orderStep === 'pin'" class="checkout-pin animate-slide-in-up">
-          <h2 class="pin-heading">{{ t('checkout.verifyPin') }}</h2>
+          <div class="pin-panel-heading">
+            <span class="kiosk-chip kiosk-chip--primary">{{ t('checkout.steps.verify') }}</span>
+            <h2 class="pin-heading">{{ t('checkout.verifyPin') }}</h2>
+          </div>
           <PinKeypad
             ref="pinKeypadRef"
             :min-digits="4"
@@ -49,12 +55,12 @@
         </div>
 
         <div v-if="orderStep === 'processing'" class="checkout-processing animate-fade-in">
-          <el-icon class="processing-spinner" :size="64" color="#1a365d"><Loading /></el-icon>
+          <el-icon class="processing-spinner" :size="64" color="#1677ff"><Loading /></el-icon>
           <h2>{{ t('checkout.processing') }}</h2>
         </div>
 
         <div v-if="orderStep === 'success'" class="checkout-success animate-bounce-in">
-          <el-icon :size="80" color="#48bb78"><CircleCheck /></el-icon>
+          <el-icon :size="80" color="#07c160"><CircleCheck /></el-icon>
           <h2>{{ t('checkout.success') }}</h2>
           <p class="success-order-number">{{ t('checkout.orderNumber', { number: orderStore.orderNumber || 'N/A' }) }}</p>
           <p class="success-balance" v-if="userStore.profile">
@@ -66,7 +72,7 @@
         </div>
 
         <div v-if="orderStep === 'error'" class="checkout-error animate-fade-in">
-          <el-icon :size="64" color="#e53e3e"><WarningFilled /></el-icon>
+          <el-icon :size="64" color="#d9363e"><WarningFilled /></el-icon>
           <h2>{{ t('common.error') }}</h2>
           <p v-if="checkoutError" class="checkout-error-message">{{ checkoutError }}</p>
           <el-button size="large" @click="orderStep = 'pin'">{{ t('common.retry') }}</el-button>
@@ -109,9 +115,9 @@ const checkoutError = ref('')
 
 const checkoutStepIndex = computed(() => {
   if (orderStep.value === 'success') return 4
-  if (orderStep.value === 'processing') return 3
-  if (orderStep.value === 'pin' || !authStore.isAuthenticated) return 2
-  return 1
+  if (orderStep.value === 'processing') return 2
+  if (orderStep.value === 'pin' || !authStore.isAuthenticated) return 1
+  return 0
 })
 
 onMounted(() => {
@@ -220,33 +226,38 @@ function resetCheckout() {
   display: flex;
   flex-direction: column;
   height: 100%;
+  gap: 14px;
 }
 .checkout-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 24px;
-  background: #fff;
-  border-bottom: 1px solid #e2e8f0;
+  padding: 16px 18px;
+  background: var(--kiosk-surface);
+  border: 1px solid rgba(216, 226, 238, 0.9);
+  border-radius: var(--kiosk-radius-lg);
+  box-shadow: var(--kiosk-shadow-soft);
   flex-shrink: 0;
 }
 .checkout-back {
   display: flex;
   align-items: center;
   gap: 8px;
-  border: none;
-  background: transparent;
-  color: #4a5568;
+  min-height: 48px;
+  border: 1px solid var(--kiosk-border);
+  background: #fff;
+  color: var(--kiosk-text-muted);
   font-size: 1rem;
+  font-weight: 800;
   cursor: pointer;
-  padding: 8px 12px;
-  border-radius: 8px;
+  padding: 8px 14px;
+  border-radius: 14px;
 }
-.checkout-back:hover { background: #f7fafc; }
+.checkout-back:hover { background: var(--kiosk-surface-soft); }
 .checkout-title {
   font-size: 1.25rem;
-  font-weight: 700;
-  color: #2d3748;
+  font-weight: 900;
+  color: var(--kiosk-text);
   margin: 0;
 }
 .checkout-header-spacer {
@@ -254,9 +265,11 @@ function resetCheckout() {
 }
 .checkout-steps {
   flex-shrink: 0;
-  padding: 14px 24px;
-  background: #fff;
-  border-bottom: 1px solid #edf2f7;
+  padding: 14px 18px;
+  background: var(--kiosk-surface);
+  border: 1px solid rgba(216, 226, 238, 0.9);
+  border-radius: var(--kiosk-radius-lg);
+  box-shadow: var(--kiosk-shadow-soft);
 }
 .checkout-loading {
   padding: 40px;
@@ -269,32 +282,41 @@ function resetCheckout() {
 }
 .checkout-guest p {
   font-size: 1.2rem;
-  color: #4a5568;
+  color: var(--kiosk-text-muted);
   margin: 0 0 24px;
 }
 .checkout-content {
   flex: 1;
   overflow-y: auto;
-  padding: 24px 16px;
-  max-width: 600px;
+  padding: 0 0 24px;
+  max-width: 760px;
   margin: 0 auto;
   width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 .checkout-pin {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 16px;
-  margin-top: 24px;
-  padding: 24px;
-  background: #fff;
-  border-radius: 16px;
-  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  padding: 22px;
+  background: var(--kiosk-surface-strong);
+  border: 1px solid rgba(216, 226, 238, 0.9);
+  border-radius: var(--kiosk-radius-lg);
+  box-shadow: var(--kiosk-shadow-soft);
+}
+.pin-panel-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
 }
 .pin-heading {
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: #2d3748;
+  font-size: 1.24rem;
+  font-weight: 900;
+  color: var(--kiosk-text);
   margin: 0;
 }
 .checkout-processing {
@@ -304,10 +326,14 @@ function resetCheckout() {
   gap: 16px;
   padding: 80px 20px;
   text-align: center;
+  background: var(--kiosk-surface-strong);
+  border: 1px solid rgba(216, 226, 238, 0.9);
+  border-radius: var(--kiosk-radius-lg);
+  box-shadow: var(--kiosk-shadow-soft);
 }
 .checkout-processing h2 {
   font-size: 1.3rem;
-  color: #4a5568;
+  color: var(--kiosk-text-muted);
   margin: 0;
 }
 .processing-spinner {
@@ -324,22 +350,26 @@ function resetCheckout() {
   gap: 12px;
   padding: 60px 20px;
   text-align: center;
+  background: var(--kiosk-surface-strong);
+  border: 1px solid rgba(7, 193, 96, 0.22);
+  border-radius: var(--kiosk-radius-lg);
+  box-shadow: var(--kiosk-shadow-soft);
 }
 .checkout-success h2 {
   font-size: 1.8rem;
   font-weight: 800;
-  color: #48bb78;
+  color: var(--kiosk-success);
   margin: 0;
 }
 .success-order-number {
   font-size: 1.5rem;
-  font-weight: 700;
-  color: #1a365d;
+  font-weight: 900;
+  color: var(--kiosk-primary-strong);
   margin: 0;
 }
 .success-balance {
   font-size: 1.1rem;
-  color: #718096;
+  color: var(--kiosk-text-muted);
   margin: 0;
 }
 .checkout-error {
@@ -349,16 +379,31 @@ function resetCheckout() {
   gap: 16px;
   padding: 60px 20px;
   text-align: center;
+  background: var(--kiosk-surface-strong);
+  border: 1px solid rgba(217, 54, 62, 0.22);
+  border-radius: var(--kiosk-radius-lg);
+  box-shadow: var(--kiosk-shadow-soft);
 }
 .checkout-error h2 {
   font-size: 1.3rem;
-  color: #e53e3e;
+  color: var(--kiosk-danger);
   margin: 0;
 }
 .checkout-error-message {
   margin: 0;
-  color: #4a5568;
+  color: var(--kiosk-text-muted);
   font-size: 1rem;
   text-align: center;
+}
+
+@media (max-width: 680px) {
+  .checkout-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .checkout-header-spacer {
+    display: none;
+  }
 }
 </style>

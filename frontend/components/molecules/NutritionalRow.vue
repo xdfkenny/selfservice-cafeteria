@@ -8,7 +8,7 @@ const props = withDefaults(defineProps<{
 }>(), {
   unit: 'g',
   max: 100,
-  color: '#48bb78',
+  color: 'var(--kiosk-success)',
 })
 
 import { computed } from 'vue'
@@ -17,8 +17,8 @@ const percentage = computed(() => Math.min((props.value / props.max) * 100, 100)
 
 const progressColor = computed(() => {
   const ratio = props.value / props.max
-  if (ratio > 0.9) return '#e53e3e'
-  if (ratio > 0.7) return '#ed8936'
+  if (ratio > 0.9) return 'var(--kiosk-danger)'
+  if (ratio > 0.7) return 'var(--kiosk-warning)'
   return props.color
 })
 </script>
@@ -47,15 +47,15 @@ const progressColor = computed(() => {
 
 .nutrition-label {
   font-size: 0.85rem;
-  font-weight: 500;
-  color: #4a5568;
+  font-weight: 800;
+  color: var(--kiosk-text-muted);
   min-width: 60px;
 }
 
 .nutrition-value {
   font-size: 0.85rem;
-  font-weight: 700;
-  color: #2d3748;
+  font-weight: 900;
+  color: var(--kiosk-text);
   min-width: 50px;
   text-align: right;
 }

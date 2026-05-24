@@ -2,6 +2,7 @@
 import type { Product } from 'shared/types/index'
 import { formatCurrency } from '~/utils/formatCurrency'
 import { computed, ref, watch } from 'vue'
+import { Plus, ShoppingCart } from '@element-plus/icons-vue'
 import { useI18n } from '#imports'
 
 const props = withDefaults(defineProps<{
@@ -21,7 +22,9 @@ const emit = defineEmits<{
 const { t, locale } = useI18n()
 
 const imageSrc = ref(props.product.image)
-const lowStockCount = computed(() => props.product.stock)
+
+const productName = computed(() => props.product.name[locale.value] || props.product.name.en)
+const productDescription = computed(() => props.product.description[locale.value] || props.product.description.en)
 
 const stockLabel = computed(() => {
   if (props.product.stock === 0) return t('menu.soldOut')
@@ -32,13 +35,14 @@ const stockLabel = computed(() => {
 const stockWarning = computed(() => props.product.stock > 0 && props.product.stock <= 5)
 
 const dietaryColorMap: Record<string, string> = {
-  vegetarian: '#48bb78',
-  vegan: '#38a169',
-  'gluten-free': '#ed8936',
-  halal: '#1a365d',
-  kosher: '#805ad5',
-  'low-sodium': '#4299e1',
-  'low-sugar': '#9f7aea',
+  vegetarian: '#07c160',
+  vegan: '#04924a',
+  'gluten-free': '#fa8c16',
+  halal: '#1677ff',
+  kosher: '#7c3aed',
+  'low-sodium': '#13c2c2',
+  'low-sugar': '#722ed1',
+  'low-fat': '#52c41a',
 }
 
 watch(() => props.product.image, (nextImage) => {
@@ -52,12 +56,12 @@ function useFallbackImage() {
 
 <template>
   <div
-    class="product-card"
+    :class="['product-card', { 'product-card--sold-out': product.stock === 0 }]"
   >
     <div class="product-image">
       <NuxtImg
         :src="imageSrc"
-        :alt="product.name[locale] || product.name.en"
+        :alt="productName"
         class="image"
         loading="lazy"
         width="300"
@@ -65,22 +69,31 @@ function useFallbackImage() {
         fit="cover"
         @error="useFallbackImage"
       />
-      <div v-if="product.isMealOfTheDay" class="badge-motd">
-        {{ t('menu.mealOfTheDay') }}
+      <div class="badge-row">
+        <div v-if="product.isMealOfTheDay" class="badge-motd">
+          {{ t('menu.mealOfTheDay') }}
+        </div>
+        <div v-if="showStock && product.stock === 0" class="badge-sold-out">
+          {{ t('menu.soldOut') }}
+        </div>
+        <div v-if="showStock && stockWarning" class="badge-low-stock">
+          {{ stockLabel }}
+        </div>
       </div>
-      <div v-if="showStock && product.stock === 0" class="badge-sold-out">
-        {{ t('menu.soldOut') }}
-      </div>
-      <div v-if="showStock && stockWarning" class="badge-low-stock">
-        {{ stockLabel }}
-      </div>
+      <button
+        v-if="showQuickAdd && product.stock > 0"
+        class="quick-add"
+        :aria-label="t('menu.quickAdd')"
+        @click.stop="emit('quickAdd', product)"
+      >
+        <el-icon :size="24"><Plus /></el-icon>
+      </button>
     </div>
 
     <div class="product-info">
-      <h3 class="product-name">{{ product.name[locale] || product.name.en }}</h3>
-
-      <div class="product-price">
-        {{ formatCurrency(product.price) }}
+      <div class="product-copy">
+        <h3 class="product-name">{{ productName }}</h3>
+        <p class="product-description">{{ productDescription }}</p>
       </div>
 
       <div v-if="product.dietary.length" class="dietary-badges">
@@ -94,21 +107,19 @@ function useFallbackImage() {
         </span>
       </div>
 
-      <div class="product-actions">
+      <div class="product-footer">
+        <div class="product-price">
+          {{ formatCurrency(product.price) }}
+        </div>
         <el-button
+          class="product-add-btn"
           type="primary"
           size="large"
+          :icon="ShoppingCart"
           :disabled="product.stock === 0"
           @click.stop="emit('addToCart', product)"
         >
           {{ t('menu.addToCart') }}
-        </el-button>
-        <el-button
-          v-if="showQuickAdd && product.stock > 0"
-          size="large"
-          @click.stop="emit('quickAdd', product)"
-        >
-          {{ t('menu.quickAdd') }}
         </el-button>
       </div>
     </div>
@@ -119,27 +130,33 @@ function useFallbackImage() {
 .product-card {
   display: flex;
   flex-direction: column;
-  min-height: 360px;
-  border-radius: 12px;
+  min-height: 388px;
+  border-radius: 18px;
   overflow: hidden;
-  background: #fff;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  background: var(--kiosk-surface-strong);
+  border: 1px solid rgba(216, 226, 238, 0.9);
+  box-shadow: var(--kiosk-shadow-soft);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
   user-select: none;
   -webkit-user-select: none;
 }
 
 .product-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  border-color: rgba(22, 119, 255, 0.2);
+  box-shadow: 0 18px 42px rgba(15, 23, 42, 0.1);
+}
+
+.product-card--sold-out {
+  opacity: 0.72;
 }
 
 .product-image {
   position: relative;
-  height: 180px;
-  min-height: 180px;
+  height: 174px;
+  min-height: 174px;
   overflow: hidden;
-  background: #edf2f7;
+  background: var(--kiosk-surface-soft);
 }
 
 .product-image .image {
@@ -149,55 +166,105 @@ function useFallbackImage() {
   display: block;
 }
 
+.badge-row {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 58px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
 .badge-motd,
 .badge-sold-out,
 .badge-low-stock {
-  position: absolute;
-  top: 8px;
-  padding: 2px 10px;
-  border-radius: 20px;
+  padding: 5px 10px;
+  border-radius: 999px;
   font-size: 0.7rem;
   font-weight: 700;
   color: #fff;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.16);
 }
 
 .badge-motd {
-  left: 8px;
-  background: linear-gradient(135deg, #ed8936, #f6ad55);
+  background: linear-gradient(135deg, #fa8c16, #ffbd65);
 }
 
 .badge-sold-out {
-  right: 8px;
-  background: #e53e3e;
+  background: var(--kiosk-danger);
 }
 
 .badge-low-stock {
-  right: 8px;
-  background: #ed8936;
+  background: var(--kiosk-warning);
+}
+
+.quick-add {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--kiosk-primary);
+  cursor: pointer;
+  box-shadow: 0 10px 22px rgba(15, 23, 42, 0.16);
+  transition: transform 0.15s ease, background 0.2s ease;
+}
+
+.quick-add:hover,
+.quick-add:focus-visible {
+  background: #fff;
+}
+
+.quick-add:active {
+  transform: scale(0.94);
 }
 
 .product-info {
-  padding: 12px;
+  padding: 14px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 10px;
   flex: 1;
 }
 
+.product-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
 .product-name {
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: #2d3748;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--kiosk-text);
   margin: 0;
+  line-height: 1.25;
+}
+
+.product-description {
+  display: -webkit-box;
+  min-height: 2.4em;
+  margin: 0;
+  overflow: hidden;
+  color: var(--kiosk-text-muted);
+  font-size: 0.78rem;
   line-height: 1.2;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
 }
 
 .product-price {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: #1a365d;
+  font-size: 1.18rem;
+  font-weight: 900;
+  color: var(--kiosk-primary-strong);
+  white-space: nowrap;
 }
 
 .dietary-badges {
@@ -209,22 +276,46 @@ function useFallbackImage() {
 .dietary-badge {
   font-size: 0.6rem;
   color: #fff;
-  padding: 1px 8px;
-  border-radius: 10px;
-  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-weight: 700;
   text-transform: capitalize;
 }
 
-.product-actions {
+.product-footer {
   display: flex;
-  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
   margin-top: auto;
+  padding-top: 2px;
 }
 
-.product-actions :deep(.el-button) {
-  min-height: 56px;
-  flex: 1;
-  padding-inline: 12px;
+.product-footer :deep(.el-button) {
+  min-height: 52px;
+  min-width: 116px;
+  padding-inline: 16px;
   font-size: 0.9rem;
+  font-weight: 800;
+}
+
+@media (max-width: 520px) {
+  .product-card {
+    min-height: 360px;
+  }
+
+  .product-image {
+    height: 150px;
+    min-height: 150px;
+  }
+
+  .product-footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .product-footer :deep(.el-button) {
+    width: 100%;
+  }
 }
 </style>
