@@ -290,4 +290,14 @@ defineExpose({ triggerError, clearAll })
   border-color: var(--kiosk-border);
   box-shadow: none;
 }
+
+:global(html.viewport-phone) .pin-grid {
+  width: min(100%, 360px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+:global(html.viewport-phone) .pin-key {
+  min-height: 78px;
+  font-size: 1.6rem;
+}
 </style>

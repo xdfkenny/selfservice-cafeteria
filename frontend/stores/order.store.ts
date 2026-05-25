@@ -32,6 +32,12 @@ export const useOrderStore = defineStore('order', () => {
     }
   }
 
+  async function fetchOrder(orderId: string) {
+    const order = await orderService.getOrder(orderId)
+    currentOrder.value = order
+    return order
+  }
+
   async function trackOrder(orderNumber: string) {
     const status = await orderService.getOrderStatus(orderNumber)
     orderStatus.value[orderNumber] = status as OrderStatus
@@ -65,6 +71,7 @@ export const useOrderStore = defineStore('order', () => {
     orderHistory,
     orderStatus,
     createOrder,
+    fetchOrder,
     fetchHistory,
     rateOrder,
     trackOrder,

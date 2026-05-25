@@ -1,9 +1,9 @@
 <template>
   <div class="faces-admin">
-    <header class="admin-header">
+    <header class="admin-header kiosk-surface">
       <div>
         <p class="admin-kicker">{{ t('admin.faces.kicker') }}</p>
-        <h1>{{ t('admin.faces.title') }}</h1>
+        <h1 class="kiosk-title admin-page-title">{{ t('admin.faces.title') }}</h1>
       </div>
       <div class="admin-actions">
         <el-button size="large" round @click="router.push('/')">{{ t('admin.faces.kiosk') }}</el-button>
@@ -13,10 +13,10 @@
       </div>
     </header>
 
-    <main class="admin-grid">
-      <section class="enrollment-panel">
+    <main class="admin-grid kiosk-split-layout kiosk-split-layout--side-last">
+      <section class="enrollment-panel kiosk-surface kiosk-split-main">
         <div class="panel-heading">
-          <h2>{{ t('admin.faces.panelTitle') }}</h2>
+          <h2 class="kiosk-title admin-section-title">{{ t('admin.faces.panelTitle') }}</h2>
           <el-tag :type="sourceTagType" size="large" effect="dark">{{ sourceStatus }}</el-tag>
         </div>
 
@@ -90,9 +90,9 @@
         />
       </section>
 
-      <section class="faces-list">
+      <section class="faces-list kiosk-surface kiosk-split-side kiosk-sticky-panel">
         <div class="list-header">
-          <h2>{{ t('admin.faces.mockDb') }}</h2>
+          <h2 class="kiosk-title admin-section-title">{{ t('admin.faces.mockDb') }}</h2>
           <span>{{ t('admin.faces.enrolled', { count: faces.length }) }}</span>
         </div>
 
@@ -281,27 +281,29 @@ function showMessage(text: string, type: typeof messageType.value) {
 <style scoped>
 .faces-admin {
   min-height: 100%;
-  background: #f7fafc;
-  color: #1a202c;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  color: var(--kiosk-text);
   padding-bottom: 32px;
 }
 
 .admin-header {
-  position: sticky;
-  top: 0;
-  z-index: 20;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  padding: 24px 32px;
-  background: #fff;
-  border-bottom: 1px solid #e2e8f0;
+  padding: 20px 24px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  border-radius: var(--kiosk-radius-lg);
+  backdrop-filter: blur(18px);
 }
 
 .admin-kicker {
   margin: 0 0 4px;
-  color: #4a5568;
+  color: var(--kiosk-text-muted);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0;
@@ -313,29 +315,31 @@ function showMessage(text: string, type: typeof messageType.value) {
   margin: 0;
 }
 
-.admin-header h1 {
-  font-size: 1.8rem;
-  font-weight: 800;
+.admin-page-title {
+  font-size: 1.85rem;
 }
 
 .admin-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
+  justify-content: flex-end;
 }
 
 .admin-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(360px, 0.7fr);
-  gap: 24px;
-  padding: 24px 32px 40px;
+  --kiosk-side-width: 400px;
+  flex: 1;
+  align-items: start;
+  padding-bottom: 8px;
 }
 
 .enrollment-panel,
 .faces-list {
-  background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
   padding: 24px;
+}
+
+.admin-section-title {
+  font-size: 1.2rem;
 }
 
 .panel-heading {
@@ -343,6 +347,7 @@ function showMessage(text: string, type: typeof messageType.value) {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+  flex-wrap: wrap;
 }
 
 .form-grid {
@@ -357,11 +362,12 @@ function showMessage(text: string, type: typeof messageType.value) {
   flex-direction: column;
   gap: 8px;
   font-weight: 700;
-  color: #2d3748;
+  color: var(--kiosk-text);
 }
 
 .field :deep(.el-input-number) {
-  width: 220px;
+  width: 100%;
+  max-width: 240px;
 }
 
 .field :deep(.el-input-number__decrease),
@@ -371,17 +377,19 @@ function showMessage(text: string, type: typeof messageType.value) {
 
 .capture-grid {
   display: grid;
-  grid-template-columns: minmax(320px, 440px) 220px;
+  grid-template-columns: minmax(320px, 1fr) minmax(220px, 260px);
   gap: 20px;
   margin: 24px 0;
+  align-items: start;
 }
 
 .camera-pane {
   position: relative;
   aspect-ratio: 4 / 3;
   overflow: hidden;
-  border-radius: 8px;
+  border-radius: var(--kiosk-radius-md);
   background: #111827;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
 
 .camera-preview,
@@ -410,7 +418,7 @@ function showMessage(text: string, type: typeof messageType.value) {
 
 .capture-actions {
   position: sticky;
-  top: 112px;
+  top: 0;
   align-self: start;
   display: flex;
   flex-direction: column;
@@ -419,6 +427,7 @@ function showMessage(text: string, type: typeof messageType.value) {
 
 .capture-actions :deep(.el-button) {
   width: 100%;
+  min-height: 52px;
 }
 
 .list-header {
@@ -427,31 +436,35 @@ function showMessage(text: string, type: typeof messageType.value) {
   justify-content: space-between;
   gap: 16px;
   margin-bottom: 16px;
+  flex-wrap: wrap;
 }
 
 .list-header span {
-  color: #718096;
+  color: var(--kiosk-text-muted);
   font-weight: 700;
 }
 
 .empty-state {
   padding: 32px;
   text-align: center;
-  color: #718096;
-  background: #f7fafc;
-  border-radius: 8px;
+  color: var(--kiosk-text-muted);
+  background: var(--kiosk-surface-soft);
+  border-radius: var(--kiosk-radius-md);
 }
 
 .faces-list {
-  position: sticky;
-  top: 112px;
   align-self: start;
-  max-height: calc(100dvh - 140px);
+  max-height: calc(100dvh - var(--kiosk-safe-top) - var(--kiosk-safe-bottom) - 152px);
+  min-height: 0;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 .face-scroll {
-  max-height: calc(100dvh - 230px);
+  flex: 1;
+  min-height: 0;
+  max-height: calc(100dvh - var(--kiosk-safe-top) - var(--kiosk-safe-bottom) - 248px);
   overflow-y: auto;
   padding-right: 4px;
 }
@@ -472,7 +485,7 @@ function showMessage(text: string, type: typeof messageType.value) {
 .face-thumb {
   width: 64px;
   height: 64px;
-  border-radius: 8px;
+  border-radius: 10px;
   object-fit: cover;
   background: #edf2f7;
 }
@@ -481,38 +494,124 @@ function showMessage(text: string, type: typeof messageType.value) {
   display: flex;
   flex-direction: column;
   gap: 3px;
+  min-width: 0;
+}
+
+.face-meta strong {
+  color: var(--kiosk-text);
+}
+
+.face-meta span {
+  overflow-wrap: anywhere;
 }
 
 .face-meta span,
 .face-meta small {
-  color: #718096;
+  color: var(--kiosk-text-muted);
 }
 
-@media (max-width: 980px) {
-  .admin-grid,
-  .capture-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .admin-header {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .capture-actions,
-  .faces-list {
-    position: static;
-    max-height: none;
-  }
-
-  .face-scroll {
-    max-height: 420px;
-  }
+:global(html.layout-stack) .admin-header {
+  align-items: flex-start;
+  flex-direction: column;
 }
 
-@media (max-width: 680px) {
-  .form-grid {
-    grid-template-columns: 1fr;
-  }
+:global(html.layout-stack) .admin-actions {
+  width: 100%;
+  justify-content: stretch;
+}
+
+:global(html.layout-stack) .admin-actions :deep(.el-button) {
+  flex: 1 1 220px;
+}
+
+:global(html.layout-stack) .capture-grid {
+  grid-template-columns: 1fr;
+}
+
+:global(html.layout-stack) .capture-actions {
+  position: static;
+}
+
+:global(html.layout-stack) .faces-list {
+  max-height: none;
+  overflow: visible;
+}
+
+:global(html.layout-stack) .face-scroll {
+  max-height: none;
+  overflow: visible;
+  padding-right: 0;
+}
+
+:global(html.layout-stack) .form-grid {
+  grid-template-columns: 1fr;
+}
+
+:global(html.layout-stack) .field :deep(.el-input-number) {
+  max-width: none;
+}
+
+:global(html.layout-stack) .face-row {
+  grid-template-columns: 56px 1fr;
+  align-items: start;
+}
+
+:global(html.layout-stack) .face-row :deep(.el-tag) {
+  grid-column: 2;
+  justify-self: start;
+}
+
+:global(html.viewport-tablet-portrait) .admin-grid,
+:global(html.viewport-phone) .admin-grid,
+:global(html.viewport-compact) .admin-grid {
+  padding-bottom: 24px;
+}
+
+:global(html.viewport-phone) .admin-header,
+:global(html.viewport-compact) .admin-header {
+  padding: 18px;
+}
+
+:global(html.viewport-phone) .enrollment-panel,
+:global(html.viewport-phone) .faces-list,
+:global(html.viewport-compact) .enrollment-panel,
+:global(html.viewport-compact) .faces-list {
+  padding: 20px;
+}
+
+:global(html.viewport-phone) .form-grid,
+:global(html.viewport-compact) .form-grid {
+  grid-template-columns: 1fr;
+}
+
+:global(html.viewport-phone) .field :deep(.el-input-number),
+:global(html.viewport-compact) .field :deep(.el-input-number) {
+  max-width: none;
+}
+
+:global(html.viewport-phone) .face-row,
+:global(html.viewport-compact) .face-row {
+  grid-template-columns: 56px 1fr;
+  align-items: start;
+}
+
+:global(html.viewport-phone) .face-row :deep(.el-tag),
+:global(html.viewport-compact) .face-row :deep(.el-tag) {
+  grid-column: 2;
+  justify-self: start;
+}
+
+:global(html.viewport-compact) .faces-admin {
+  gap: 12px;
+  padding-bottom: 20px;
+}
+
+:global(html.viewport-compact) .capture-grid {
+  gap: 16px;
+  margin: 20px 0;
+}
+
+:global(html.viewport-compact) .empty-state {
+  padding: 24px 18px;
 }
 </style>

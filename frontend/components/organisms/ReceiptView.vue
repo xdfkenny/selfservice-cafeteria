@@ -150,12 +150,13 @@ watch(() => props.order.orderNumber, async () => {
 
 <style scoped>
 .receipt {
-  max-width: 400px;
+  width: min(100%, 460px);
   margin: 0 auto;
   padding: 24px 20px;
   background: var(--kiosk-surface-strong);
   font-size: 0.85rem;
   color: var(--kiosk-text);
+  box-sizing: border-box;
 }
 
 .receipt-header {
@@ -231,17 +232,20 @@ watch(() => props.order.orderNumber, async () => {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
   padding: 6px 0;
 }
 
 .receipt-item-info {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .receipt-item-name {
   font-weight: 800;
   font-size: 0.85rem;
+  overflow-wrap: anywhere;
 }
 
 .receipt-item-meta {
@@ -262,6 +266,7 @@ watch(() => props.order.orderNumber, async () => {
 .receipt-total-row {
   display: flex;
   justify-content: space-between;
+  gap: 16px;
   font-size: 0.85rem;
 }
 
@@ -329,6 +334,43 @@ watch(() => props.order.orderNumber, async () => {
   font-size: 0.7rem;
   color: var(--kiosk-text-muted);
   margin: 0;
+}
+
+:global(html.viewport-tablet-portrait) .receipt {
+  width: min(100%, 520px);
+}
+
+:global(html.viewport-phone) .receipt,
+:global(html.viewport-compact) .receipt {
+  width: 100%;
+  padding: 20px 16px;
+}
+
+:global(html.viewport-phone) .receipt-meta-row,
+:global(html.viewport-phone) .receipt-item,
+:global(html.viewport-phone) .receipt-total-row,
+:global(html.viewport-compact) .receipt-meta-row,
+:global(html.viewport-compact) .receipt-item,
+:global(html.viewport-compact) .receipt-total-row {
+  align-items: flex-start;
+  flex-direction: column;
+}
+
+:global(html.viewport-phone) .receipt-items-header,
+:global(html.viewport-compact) .receipt-items-header {
+  display: none;
+}
+
+:global(html.viewport-phone) .receipt-item-total,
+:global(html.viewport-phone) .receipt-total-row > span:last-child,
+:global(html.viewport-compact) .receipt-item-total,
+:global(html.viewport-compact) .receipt-total-row > span:last-child {
+  text-align: left;
+}
+
+:global(html.viewport-phone) .qr-code,
+:global(html.viewport-compact) .qr-code {
+  width: min(100%, 180px);
 }
 
 @media print {

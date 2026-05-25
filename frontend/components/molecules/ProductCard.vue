@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import type { Product } from 'shared/types/index'
-import { formatCurrency } from '~/utils/formatCurrency'
 import { computed, ref, watch } from 'vue'
 import { Plus, ShoppingCart } from '@element-plus/icons-vue'
+import { ALLERGEN_LABELS, DIETARY_LABELS } from 'shared/constants/index'
+import type { Product } from 'shared/types/index'
+import { formatCurrency } from '~/utils/formatCurrency'
 import { useI18n } from '#imports'
 
 const props = withDefaults(defineProps<{
@@ -32,20 +33,15 @@ const stockLabel = computed(() => {
   return ''
 })
 
-const stockWarning = computed(() => props.product.stock > 0 && props.product.stock <= 5)
+const visibleDietary = computed(() => {
+  return props.product.dietary.slice(0, 2).map(code => DIETARY_LABELS[code]?.[locale.value] || DIETARY_LABELS[code]?.en || code)
+})
 
-const dietaryColorMap: Record<string, string> = {
-  vegetarian: '#07c160',
-  vegan: '#04924a',
-  'gluten-free': '#fa8c16',
-  halal: '#1677ff',
-  kosher: '#7c3aed',
-  'low-sodium': '#13c2c2',
-  'low-sugar': '#722ed1',
-  'low-fat': '#52c41a',
-}
+const visibleAllergens = computed(() => {
+  return props.product.allergens.slice(0, 2).map(code => ALLERGEN_LABELS[code]?.[locale.value] || ALLERGEN_LABELS[code]?.en || code)
+})
 
-watch(() => props.product.image, (nextImage) => {
+watch(() => props.product.image, nextImage => {
   imageSrc.value = nextImage
 })
 
@@ -55,9 +51,7 @@ function useFallbackImage() {
 </script>
 
 <template>
-  <div
-    :class="['product-card', { 'product-card--sold-out': product.stock === 0 }]"
-  >
+  <div :class="['product-card', { 'product-card--sold-out': product.stock === 0 }]">
     <div class="product-image">
       <NuxtImg
         :src="imageSrc"
@@ -69,17 +63,16 @@ function useFallbackImage() {
         fit="cover"
         @error="useFallbackImage"
       />
+
       <div class="badge-row">
         <div v-if="product.isMealOfTheDay" class="badge-motd">
           {{ t('menu.mealOfTheDay') }}
         </div>
-        <div v-if="showStock && product.stock === 0" class="badge-sold-out">
-          {{ t('menu.soldOut') }}
-        </div>
-        <div v-if="showStock && stockWarning" class="badge-low-stock">
+        <div v-if="showStock && stockLabel" :class="['badge-stock', { 'badge-stock--danger': product.stock === 0 }]">
           {{ stockLabel }}
         </div>
       </div>
+
       <button
         v-if="showQuickAdd && product.stock > 0"
         class="quick-add"
@@ -91,37 +84,41 @@ function useFallbackImage() {
     </div>
 
     <div class="product-info">
-      <div class="product-copy">
-        <h3 class="product-name">{{ productName }}</h3>
-        <p class="product-description">{{ productDescription }}</p>
+      <div class="product-pricing">
+        <div class="product-copy">
+          <h3 class="product-name">{{ productName }}</h3>
+          <p class="product-description">{{ productDescription }}</p>
+        </div>
+        <div class="product-price">{{ formatCurrency(product.price) }}</div>
       </div>
 
-      <div v-if="product.dietary.length" class="dietary-badges">
+      <div v-if="visibleDietary.length || visibleAllergens.length" class="product-indicators">
         <span
-          v-for="diet in product.dietary"
-          :key="diet"
-          :style="{ backgroundColor: dietaryColorMap[diet] || '#a0aec0' }"
-          class="dietary-badge"
+          v-for="dietary in visibleDietary"
+          :key="dietary"
+          class="indicator-chip indicator-chip--dietary"
         >
-          {{ diet.replace('-', ' ') }}
+          {{ dietary }}
+        </span>
+        <span
+          v-for="allergen in visibleAllergens"
+          :key="allergen"
+          class="indicator-chip indicator-chip--allergen"
+        >
+          {{ allergen }}
         </span>
       </div>
 
-      <div class="product-footer">
-        <div class="product-price">
-          {{ formatCurrency(product.price) }}
-        </div>
-        <el-button
-          class="product-add-btn"
-          type="primary"
-          size="large"
-          :icon="ShoppingCart"
-          :disabled="product.stock === 0"
-          @click.stop="emit('addToCart', product)"
-        >
-          {{ t('menu.addToCart') }}
-        </el-button>
-      </div>
+      <el-button
+        class="product-add-btn"
+        type="primary"
+        size="large"
+        :icon="ShoppingCart"
+        :disabled="product.stock === 0"
+        @click.stop="emit('addToCart', product)"
+      >
+        {{ t('menu.addToCart') }}
+      </el-button>
     </div>
   </div>
 </template>
@@ -130,13 +127,13 @@ function useFallbackImage() {
 .product-card {
   display: flex;
   flex-direction: column;
-  min-height: 388px;
-  border-radius: 18px;
+  min-height: 392px;
+  border-radius: 16px;
   overflow: hidden;
   background: var(--kiosk-surface-strong);
   border: 1px solid rgba(216, 226, 238, 0.9);
   box-shadow: var(--kiosk-shadow-soft);
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
   user-select: none;
   -webkit-user-select: none;
 }
@@ -177,26 +174,25 @@ function useFallbackImage() {
 }
 
 .badge-motd,
-.badge-sold-out,
-.badge-low-stock {
+.badge-stock {
   padding: 5px 10px;
   border-radius: 999px;
-  font-size: 0.7rem;
-  font-weight: 700;
+  font-size: 0.72rem;
+  font-weight: 800;
   color: #fff;
   box-shadow: 0 8px 18px rgba(15, 23, 42, 0.16);
 }
 
 .badge-motd {
-  background: linear-gradient(135deg, #fa8c16, #ffbd65);
-}
-
-.badge-sold-out {
-  background: var(--kiosk-danger);
-}
-
-.badge-low-stock {
   background: var(--kiosk-warning);
+}
+
+.badge-stock {
+  background: var(--kiosk-success);
+}
+
+.badge-stock--danger {
+  background: var(--kiosk-danger);
 }
 
 .quick-add {
@@ -210,16 +206,10 @@ function useFallbackImage() {
   height: 44px;
   border: 1px solid rgba(255, 255, 255, 0.75);
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.94);
   color: var(--kiosk-primary);
   cursor: pointer;
   box-shadow: 0 10px 22px rgba(15, 23, 42, 0.16);
-  transition: transform 0.15s ease, background 0.2s ease;
-}
-
-.quick-add:hover,
-.quick-add:focus-visible {
-  background: #fff;
 }
 
 .quick-add:active {
@@ -227,95 +217,107 @@ function useFallbackImage() {
 }
 
 .product-info {
-  padding: 14px;
   display: flex;
-  flex-direction: column;
-  gap: 10px;
   flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+}
+
+.product-pricing {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
 }
 
 .product-copy {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
+  min-width: 0;
 }
 
 .product-name {
-  font-size: 1rem;
-  font-weight: 800;
-  color: var(--kiosk-text);
   margin: 0;
+  font-size: 1rem;
+  font-weight: 900;
+  color: var(--kiosk-text);
   line-height: 1.25;
 }
 
 .product-description {
   display: -webkit-box;
-  min-height: 2.4em;
+  min-height: 2.5em;
   margin: 0;
   overflow: hidden;
   color: var(--kiosk-text-muted);
-  font-size: 0.78rem;
-  line-height: 1.2;
+  font-size: 0.76rem;
+  line-height: 1.25;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
 }
 
 .product-price {
-  font-size: 1.18rem;
+  flex-shrink: 0;
+  font-size: 1.55rem;
   font-weight: 900;
   color: var(--kiosk-primary-strong);
-  white-space: nowrap;
+  line-height: 1;
 }
 
-.dietary-badges {
+.product-indicators {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 6px;
 }
 
-.dietary-badge {
-  font-size: 0.6rem;
-  color: #fff;
-  padding: 3px 8px;
-  border-radius: 999px;
-  font-weight: 700;
-  text-transform: capitalize;
-}
-
-.product-footer {
-  display: flex;
+.indicator-chip {
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-top: auto;
-  padding-top: 2px;
-}
-
-.product-footer :deep(.el-button) {
-  min-height: 52px;
-  min-width: 116px;
-  padding-inline: 16px;
-  font-size: 0.9rem;
+  min-height: 26px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 0.68rem;
   font-weight: 800;
 }
 
-@media (max-width: 520px) {
-  .product-card {
-    min-height: 360px;
-  }
+.indicator-chip--dietary {
+  background: rgba(7, 193, 96, 0.1);
+  color: var(--kiosk-success);
+}
 
-  .product-image {
-    height: 150px;
-    min-height: 150px;
-  }
+.indicator-chip--allergen {
+  background: rgba(217, 54, 62, 0.08);
+  color: var(--kiosk-danger);
+}
 
-  .product-footer {
-    align-items: stretch;
-    flex-direction: column;
-  }
+.product-add-btn {
+  margin-top: auto;
+  width: 100%;
+}
 
-  .product-footer :deep(.el-button) {
-    width: 100%;
-  }
+.product-add-btn :deep(.el-button) {
+  width: 100%;
+}
+
+.product-info :deep(.el-button) {
+  min-height: 54px;
+  width: 100%;
+  font-size: 0.95rem;
+  font-weight: 900;
+}
+
+:global(html.viewport-phone) .product-card {
+  min-height: 360px;
+}
+
+:global(html.viewport-phone) .product-image {
+  height: 150px;
+  min-height: 150px;
+}
+
+:global(html.viewport-phone) .product-pricing {
+  flex-direction: column;
 }
 </style>

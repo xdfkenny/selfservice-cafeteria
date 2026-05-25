@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import type { Order } from 'shared/types/index'
 import { formatCurrency } from '~/utils/formatCurrency'
-import { ArrowUp, ArrowDown, Money, Share, Wallet } from '@element-plus/icons-vue'
+import { ArrowDown, ArrowUp, Wallet } from '@element-plus/icons-vue'
 import { useI18n } from '#imports'
 
 const props = defineProps<{
@@ -12,8 +12,14 @@ const props = defineProps<{
 const { t, locale } = useI18n()
 
 const isExpanded = ref(true)
+const totalQuantity = computed(() => props.order.items.reduce((sum, item) => sum + item.quantity, 0))
+const paymentMethodLabel = computed(() => {
+  if (props.order.paymentMethod === 'cash') return t('payment.cash')
+  if (props.order.paymentMethod === 'split') return t('payment.split')
+  return t('payment.balance')
+})
 
-const toggleExpand = () => {
+function toggleExpand() {
   isExpanded.value = !isExpanded.value
 }
 </script>
@@ -26,7 +32,7 @@ const toggleExpand = () => {
         <span class="order-header-subtitle">{{ t('cart.title') }}</span>
       </div>
       <div class="order-header-info">
-        <span class="order-item-count">{{ t('cart.itemCount', { count: order.items.length }) }}</span>
+        <span class="order-item-count">{{ t('cart.itemCount', { count: totalQuantity }) }}</span>
         <el-button :icon="isExpanded ? ArrowUp : ArrowDown" text size="small" />
       </div>
     </div>
@@ -70,20 +76,10 @@ const toggleExpand = () => {
 
     <div class="order-payment">
       <span class="payment-label">{{ t('payment.method') }}</span>
-      <el-radio-group :model-value="order.paymentMethod" class="payment-options">
-        <el-radio-button value="balance">
-          <el-icon><Wallet /></el-icon>
-          {{ t('payment.balance') }}
-        </el-radio-button>
-        <el-radio-button value="split">
-          <el-icon><Share /></el-icon>
-          {{ t('payment.split') }}
-        </el-radio-button>
-        <el-radio-button value="cash">
-          <el-icon><Money /></el-icon>
-          {{ t('payment.cash') }}
-        </el-radio-button>
-      </el-radio-group>
+      <div class="payment-method-card">
+        <el-icon><Wallet /></el-icon>
+        <span>{{ paymentMethodLabel }}</span>
+      </div>
     </div>
   </div>
 </template>
@@ -235,49 +231,30 @@ const toggleExpand = () => {
   color: var(--kiosk-text);
 }
 
-.payment-options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.payment-options :deep(.el-radio-button__inner) {
+.payment-method-card {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   min-height: 48px;
   padding: 12px 16px;
   border: 1px solid var(--kiosk-border);
-  font-size: 0.85rem;
-  font-weight: 800;
-  color: var(--kiosk-text-muted);
   border-radius: 12px;
-}
-
-.payment-options :deep(.el-radio-button__original-radio:checked + .el-radio-button__inner) {
-  border-color: var(--kiosk-primary);
-  background: rgba(22, 119, 255, 0.1);
+  background: rgba(22, 119, 255, 0.08);
+  font-size: 0.9rem;
+  font-weight: 800;
   color: var(--kiosk-primary-strong);
-  box-shadow: none;
 }
 
-@media (max-width: 520px) {
-  .order-item {
-    align-items: flex-start;
-    flex-wrap: wrap;
-  }
+:global(html.layout-stack) .order-item {
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
 
-  .order-item-name {
-    flex-basis: 100%;
-  }
+:global(html.layout-stack) .order-item-name {
+  flex-basis: 100%;
+}
 
-  .payment-options :deep(.el-radio-button) {
-    flex: 1 1 100%;
-  }
-
-  .payment-options :deep(.el-radio-button__inner) {
-    width: 100%;
-    justify-content: center;
-  }
+:global(html.layout-stack) .payment-method-card {
+  justify-content: center;
 }
 </style>

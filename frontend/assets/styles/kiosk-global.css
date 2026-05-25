@@ -1,4 +1,8 @@
 :root {
+  --kiosk-safe-top: env(safe-area-inset-top, 0px);
+  --kiosk-safe-right: env(safe-area-inset-right, 0px);
+  --kiosk-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --kiosk-safe-left: env(safe-area-inset-left, 0px);
   --kiosk-page-bg: #eef3f8;
   --kiosk-surface: rgba(255, 255, 255, 0.96);
   --kiosk-surface-strong: #ffffff;
@@ -16,6 +20,40 @@
   --kiosk-radius-lg: 20px;
   --kiosk-radius-md: 16px;
   --kiosk-radius-sm: 12px;
+  --kiosk-shell-gap: 16px;
+  --kiosk-header-inline: 24px;
+  --kiosk-header-block: 16px;
+  --kiosk-main-padding: 16px;
+  --kiosk-panel-padding: 18px;
+  --kiosk-split-gap: 16px;
+  --kiosk-side-width: 320px;
+  --kiosk-cart-drawer-size: 60%;
+}
+
+html.viewport-tablet-portrait,
+html.viewport-tablet-landscape {
+  --kiosk-shell-gap: 14px;
+  --kiosk-header-inline: 20px;
+  --kiosk-header-block: 16px;
+  --kiosk-main-padding: 18px;
+}
+
+html.viewport-tablet-landscape {
+  --kiosk-cart-drawer-size: 68%;
+}
+
+html.viewport-tablet-portrait {
+  --kiosk-cart-drawer-size: 100%;
+}
+
+html.viewport-phone {
+  --kiosk-shell-gap: 12px;
+  --kiosk-header-inline: 14px;
+  --kiosk-header-block: 14px;
+  --kiosk-main-padding: 12px;
+  --kiosk-panel-padding: 16px;
+  --kiosk-split-gap: 12px;
+  --kiosk-cart-drawer-size: 100%;
 }
 
 html, body {
@@ -83,8 +121,14 @@ button:active, .btn-active {
   height: 100dvh;
   min-height: 100vh;
   min-height: 100dvh;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
+  padding:
+    var(--kiosk-safe-top)
+    var(--kiosk-safe-right)
+    var(--kiosk-safe-bottom)
+    var(--kiosk-safe-left);
   background:
     linear-gradient(180deg, rgba(247, 249, 252, 0.96) 0%, rgba(238, 243, 248, 1) 100%);
   position: relative;
@@ -94,8 +138,8 @@ button:active, .btn-active {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 16px 24px;
+  gap: var(--kiosk-shell-gap);
+  padding: var(--kiosk-header-block) var(--kiosk-header-inline);
   min-height: 88px;
   background: rgba(255, 255, 255, 0.88);
   border-bottom: 1px solid rgba(216, 226, 238, 0.9);
@@ -115,7 +159,7 @@ button:active, .btn-active {
   overflow-y: auto;
   overflow-x: hidden;
   position: relative;
-  padding: 16px;
+  padding: var(--kiosk-main-padding);
 }
 
 .kiosk-surface {
@@ -131,7 +175,7 @@ button:active, .btn-active {
 }
 
 .kiosk-section {
-  padding: 16px;
+  padding: var(--kiosk-main-padding);
 }
 
 .kiosk-chip {
@@ -257,4 +301,55 @@ button:active, .btn-active {
 .lane-card--strong {
   background: var(--kiosk-surface-strong);
   box-shadow: var(--kiosk-shadow);
+}
+
+.kiosk-split-layout {
+  display: grid;
+  gap: var(--kiosk-split-gap);
+  min-height: 0;
+}
+
+.kiosk-split-layout--side-last {
+  grid-template-columns: minmax(0, 1fr) minmax(280px, var(--kiosk-side-width));
+}
+
+.kiosk-split-layout--side-first {
+  grid-template-columns: minmax(280px, var(--kiosk-side-width)) minmax(0, 1fr);
+}
+
+.kiosk-split-main,
+.kiosk-split-side {
+  min-height: 0;
+}
+
+.kiosk-scroll-panel {
+  overflow-y: auto;
+  padding-bottom: calc(var(--kiosk-safe-bottom) + 8px);
+}
+
+.kiosk-sticky-panel {
+  position: sticky;
+  top: 0;
+}
+
+.kiosk-action-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.kiosk-action-stack > * {
+  flex: 1 1 0;
+}
+
+html.layout-stack .kiosk-split-layout {
+  grid-template-columns: 1fr;
+}
+
+html.layout-stack .kiosk-sticky-panel {
+  position: static;
+}
+
+html.layout-stack .kiosk-action-stack {
+  flex-direction: column;
 }

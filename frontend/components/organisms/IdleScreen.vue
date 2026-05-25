@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Pointer } from '@element-plus/icons-vue'
+import { Pointer, QuestionFilled, User } from '@element-plus/icons-vue'
 import { computed } from 'vue'
 import { SUPPORTED_LANGUAGES } from 'shared/constants/index'
 import { useUiStore } from '~/stores/ui.store'
@@ -8,6 +8,8 @@ import { useI18n } from '#imports'
 const emit = defineEmits<{
   selectLanguage: [code: string]
   start: []
+  manualStart: []
+  help: []
 }>()
 
 const { t } = useI18n()
@@ -25,45 +27,72 @@ const announcements = computed(() => [
 
 <template>
   <div class="idle-screen">
-    <div class="idle-background animate-gradient-shift" />
+    <div class="idle-background" />
 
-    <div class="idle-content">
-      <div class="idle-brand">
-        <NuxtImg
-          src="/logo-school.svg"
-          alt="School Logo"
-          width="120"
-          height="120"
-          fit="contain"
-          class="idle-logo"
-        />
-        <h1 class="idle-school-name">{{ t('receipt.school') }}</h1>
-        <p class="idle-cafeteria-name">{{ t('receipt.cafeteria') }}</p>
-      </div>
+    <div class="idle-shell">
+      <header class="idle-brand-band">
+        <div class="idle-brand">
+          <NuxtImg
+            src="/logo-school.svg"
+            alt="School Logo"
+            width="88"
+            height="88"
+            fit="contain"
+            class="idle-logo"
+          />
+          <div class="idle-brand-copy">
+            <h1 class="idle-school-name">{{ t('receipt.school') }}</h1>
+            <p class="idle-cafeteria-name">{{ t('receipt.cafeteria') }}</p>
+          </div>
+        </div>
 
-      <div class="idle-languages">
-        <p class="idle-language-title">{{ t('idle.chooseLanguage') }}</p>
-        <LanguageOption
-          v-for="lang in languages"
-          :key="lang.code"
-          :language="lang"
-          :active="uiStore.activeLanguage === lang.code"
-          @select="emit('selectLanguage', lang.code)"
-        />
-      </div>
+        <div class="idle-languages">
+          <p class="idle-language-title">{{ t('idle.chooseLanguage') }}</p>
+          <div class="idle-language-grid">
+            <LanguageOption
+              v-for="lang in languages"
+              :key="lang.code"
+              :language="lang"
+              :active="uiStore.activeLanguage === lang.code"
+              @select="emit('selectLanguage', lang.code)"
+            />
+          </div>
+        </div>
+      </header>
 
-      <button class="idle-start-btn" @click="emit('start')">
-        <el-icon :size="32"><Pointer /></el-icon>
-        <span>{{ t('idle.tapToStart') }}</span>
-      </button>
-    </div>
+      <main class="idle-main kiosk-split-layout kiosk-split-layout--side-last">
+        <section class="idle-entry-band kiosk-split-main">
+          <div class="idle-entry-copy">
+            <span class="kiosk-chip kiosk-chip--primary">{{ t('receipt.cafeteria') }}</span>
+            <h2 class="idle-entry-title">{{ t('idle.tapToStart') }}</h2>
+            <p class="idle-entry-subtitle">{{ t('idle.announcements.help') }}</p>
+          </div>
 
-    <div class="idle-marquee">
-      <div class="idle-marquee-content">
-        <span v-for="(msg, i) in announcements" :key="i" class="marquee-item">
-          {{ msg }}
-        </span>
-      </div>
+          <div class="idle-actions">
+            <button class="idle-start-btn" @click="emit('start')">
+              <el-icon :size="28"><Pointer /></el-icon>
+              <span>{{ t('idle.tapToStart') }}</span>
+            </button>
+            <div class="idle-secondary-actions">
+              <button class="idle-secondary-btn" @click="emit('manualStart')">
+                <el-icon :size="22"><User /></el-icon>
+                <span>{{ t('auth.faceScan.enterId') }}</span>
+              </button>
+              <button class="idle-secondary-btn" @click="emit('help')">
+                <el-icon :size="22"><QuestionFilled /></el-icon>
+                <span>{{ t('help.title') }}</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section class="idle-info-band kiosk-split-side">
+          <div v-for="(message, index) in announcements" :key="index" class="idle-info-row">
+            <span class="idle-info-index">{{ index + 1 }}</span>
+            <span class="idle-info-copy">{{ message }}</span>
+          </div>
+        </section>
+      </main>
     </div>
   </div>
 </template>
@@ -72,12 +101,15 @@ const announcements = computed(() => [
 .idle-screen {
   position: fixed;
   inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overflow-x: hidden;
   z-index: 1000;
+  padding:
+    calc(var(--kiosk-safe-top) + 16px)
+    calc(var(--kiosk-safe-right) + 16px)
+    calc(var(--kiosk-safe-bottom) + 16px)
+    calc(var(--kiosk-safe-left) + 16px);
   background: var(--kiosk-page-bg);
 }
 
@@ -85,150 +117,230 @@ const announcements = computed(() => [
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(238, 243, 248, 0.96) 58%, rgba(232, 241, 255, 0.9) 100%);
-  z-index: -1;
+    linear-gradient(180deg, rgba(247, 249, 252, 0.96) 0%, rgba(238, 243, 248, 1) 100%);
 }
 
-.idle-content {
+.idle-shell {
+  position: relative;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 28px;
-  width: min(980px, calc(100vw - 32px));
-  padding: 32px;
+  gap: 18px;
+  width: min(1180px, 100%);
+  margin: auto;
+}
+
+.idle-brand-band,
+.idle-entry-band,
+.idle-info-band {
   border: 1px solid rgba(216, 226, 238, 0.9);
-  border-radius: 28px;
-  background: rgba(255, 255, 255, 0.88);
-  box-shadow: var(--kiosk-shadow);
-  backdrop-filter: blur(18px);
-  animation: fade-in 1s ease-out;
+  border-radius: var(--kiosk-radius-lg);
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: var(--kiosk-shadow-soft);
+}
+
+.idle-brand-band {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 24px;
 }
 
 .idle-brand {
-  text-align: center;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.idle-brand-copy {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .idle-logo {
-  margin-bottom: 8px;
-  filter: drop-shadow(0 10px 18px rgba(15, 23, 42, 0.1));
-  animation: bounce-in 0.7s ease-out;
+  flex-shrink: 0;
 }
 
 .idle-school-name {
+  margin: 0;
   font-size: 2rem;
   font-weight: 900;
   color: var(--kiosk-text);
-  margin: 0;
-  text-align: center;
 }
 
 .idle-cafeteria-name {
-  font-size: 1.1rem;
+  margin: 0;
+  font-size: 1rem;
   font-weight: 800;
   color: var(--kiosk-primary-strong);
-  margin: 0;
 }
 
 .idle-languages {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(120px, 1fr));
-  gap: 16px;
-  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: min(520px, 100%);
 }
 
 .idle-language-title {
-  grid-column: 1 / -1;
-  margin: 0 0 2px;
-  color: var(--kiosk-text-muted);
-  font-size: 1.05rem;
+  margin: 0;
+  font-size: 0.9rem;
   font-weight: 800;
-  text-align: center;
+  color: var(--kiosk-text-muted);
+}
+
+.idle-language-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(110px, 1fr));
+  gap: 12px;
+}
+
+.idle-main {
+  --kiosk-side-width: 420px;
+  align-items: stretch;
+}
+
+.idle-entry-band {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 28px;
+  padding: 28px;
+}
+
+.idle-entry-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.idle-entry-title {
+  margin: 0;
+  font-size: 2.1rem;
+  font-weight: 900;
+  color: var(--kiosk-text);
+  line-height: 1.05;
+}
+
+.idle-entry-subtitle {
+  margin: 0;
+  max-width: 520px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--kiosk-text-muted);
+}
+
+.idle-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.idle-start-btn,
+.idle-secondary-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
 }
 
 .idle-start-btn {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 72px;
-  padding: 18px 44px;
+  min-height: 74px;
+  padding: 18px 24px;
   border: 1px solid rgba(22, 119, 255, 0.18);
-  border-radius: 999px;
+  border-radius: 20px;
   background: var(--kiosk-primary);
   color: #fff;
-  font-size: 1.25rem;
+  font-size: 1.2rem;
   font-weight: 900;
-  cursor: pointer;
-  transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
-  box-shadow: 0 18px 38px rgba(22, 119, 255, 0.26);
+  box-shadow: 0 18px 38px rgba(22, 119, 255, 0.22);
 }
 
-.idle-start-btn:hover {
-  background: var(--kiosk-primary-strong);
-  transform: translateY(-1px);
+.idle-secondary-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
 }
 
-.idle-start-btn:active {
-  transform: scale(0.98);
+.idle-secondary-btn {
+  min-height: 58px;
+  padding: 0 18px;
+  border: 1px solid var(--kiosk-border);
+  border-radius: 16px;
+  background: var(--kiosk-surface-soft);
+  color: var(--kiosk-text);
+  font-size: 0.98rem;
+  font-weight: 800;
 }
 
-.idle-marquee {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  background: rgba(16, 32, 51, 0.92);
-  padding: 12px 0;
-  overflow: hidden;
-  white-space: nowrap;
+.idle-info-band {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
 }
 
-.idle-marquee-content {
+.idle-info-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 12px;
+  border-radius: 16px;
+  background: var(--kiosk-surface-soft);
+}
+
+.idle-info-index {
   display: inline-flex;
-  gap: 60px;
-  animation: marquee-scroll 20s linear infinite;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: rgba(22, 119, 255, 0.1);
+  color: var(--kiosk-primary-strong);
+  font-size: 0.9rem;
+  font-weight: 900;
+  flex-shrink: 0;
 }
 
-@keyframes marquee-scroll {
-  0% {
-    transform: translateX(100%);
-  }
-  100% {
-    transform: translateX(-100%);
-  }
-}
-
-.marquee-item {
-  color: rgba(255, 255, 255, 0.86);
-  font-size: 0.95rem;
+.idle-info-copy {
+  font-size: 0.96rem;
   font-weight: 700;
+  line-height: 1.5;
+  color: var(--kiosk-text);
 }
 
-@media (max-width: 760px) {
-  .idle-screen {
-    justify-content: flex-start;
-    padding-top: 44px;
-  }
+:global(html.layout-stack) .idle-brand-band {
+  flex-direction: column;
+  align-items: stretch;
+}
 
-  .idle-content {
-    gap: 22px;
-    padding: 20px;
-  }
+:global(html.layout-stack) .idle-languages {
+  min-width: 0;
+  width: 100%;
+}
 
-  .idle-languages {
-    grid-template-columns: repeat(2, minmax(130px, 1fr));
-  }
+:global(html.viewport-tablet-portrait) .idle-language-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
 
-  .idle-school-name {
-    font-size: 1.6rem;
-  }
+:global(html.viewport-phone) .idle-language-grid,
+:global(html.viewport-phone) .idle-secondary-actions {
+  grid-template-columns: 1fr;
+}
 
-  .idle-start-btn {
-    width: 100%;
-    justify-content: center;
-  }
+:global(html.viewport-phone) .idle-school-name {
+  font-size: 1.6rem;
+}
+
+:global(html.viewport-phone) .idle-entry-title {
+  font-size: 1.7rem;
+}
+
+:global(html.viewport-compact) .idle-brand {
+  align-items: flex-start;
+  flex-direction: column;
 }
 </style>

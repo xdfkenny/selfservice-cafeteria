@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { ShoppingCart } from '@element-plus/icons-vue'
-import { useMediaQuery } from '@vueuse/core'
 import { formatCurrency } from '~/utils/formatCurrency'
 import { useI18n, useCartStore } from '#imports'
 
@@ -18,8 +17,6 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
-
-const isMobile = useMediaQuery('(max-width: 768px)')
 
 const cartStore = useCartStore()
 
@@ -45,7 +42,7 @@ const dailyFatMax = 65
   <el-drawer
     :model-value="visible"
     direction="rtl"
-    :size="isMobile ? '100%' : '60%'"
+    :size="'var(--kiosk-cart-drawer-size)'"
     :title="t('cart.title')"
     :with-header="true"
     @close="emit('close')"
@@ -148,7 +145,11 @@ const dailyFatMax = 65
 :deep(.cart-drawer .el-drawer__header) {
   align-items: center;
   min-height: 76px;
-  padding: 22px 24px;
+  padding:
+    calc(var(--kiosk-safe-top) + 22px)
+    calc(var(--kiosk-safe-right) + 24px)
+    22px
+    calc(var(--kiosk-safe-left) + 24px);
   margin-bottom: 0;
   border-bottom: 1px solid var(--kiosk-border);
   background: var(--kiosk-surface-strong);
@@ -158,7 +159,11 @@ const dailyFatMax = 65
 }
 
 :deep(.cart-drawer .el-drawer__body) {
-  padding: 18px;
+  padding:
+    18px
+    calc(var(--kiosk-safe-right) + 18px)
+    calc(var(--kiosk-safe-bottom) + 18px)
+    calc(var(--kiosk-safe-left) + 18px);
 }
 
 .cart-empty {
@@ -241,7 +246,7 @@ const dailyFatMax = 65
   bottom: 0;
   z-index: 2;
   margin-top: 18px;
-  padding: 16px 0 0;
+  padding: 16px 0 var(--kiosk-safe-bottom);
   background: linear-gradient(180deg, rgba(238, 243, 248, 0) 0%, var(--kiosk-page-bg) 24%);
 }
 
@@ -255,9 +260,11 @@ const dailyFatMax = 65
   font-weight: 900;
 }
 
-@media (max-width: 520px) {
-  :deep(.cart-drawer .el-drawer__body) {
-    padding: 12px;
-  }
+:global(html.viewport-phone) :deep(.cart-drawer .el-drawer__body) {
+  padding:
+    12px
+    calc(var(--kiosk-safe-right) + 12px)
+    calc(var(--kiosk-safe-bottom) + 12px)
+    calc(var(--kiosk-safe-left) + 12px);
 }
 </style>

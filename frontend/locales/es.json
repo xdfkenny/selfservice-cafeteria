@@ -38,7 +38,23 @@
       "useEnrolledFace": "Usar rostro registrado",
       "demoProfiles": "Perfiles registrados",
       "noCameraFrame": "No hay imagen de camara disponible",
-      "faceNotRecognized": "Rostro no reconocido"
+      "faceNotRecognized": "Rostro no reconocido",
+      "matchFound": "Rostro confirmado",
+      "successHint": "Revisa la cuenta del estudiante y luego ingresa el PIN para continuar.",
+      "noMatchHint": "Intenta de nuevo o cambia a ID de estudiante y PIN.",
+      "cameraHelp": "Reinicia la cámara o continúa con ID de estudiante y PIN.",
+      "recognizingHint": "Quédate quieto mientras verificamos la cuenta del comedor."
+    },
+    "manual": {
+      "title": "Ingreso con ID del estudiante",
+      "subtitle": "Primero usa el ID del estudiante y luego confirma la cuenta antes de ingresar el PIN.",
+      "studentIdPlaceholder": "Ingresa el ID del estudiante",
+      "continue": "Continuar",
+      "userNotFound": "No se encontró el ID del estudiante",
+      "helpHint": "El personal puede ayudarte a recuperar la cuenta o el PIN.",
+      "stageIdentify": "Identificar",
+      "stageConfirm": "Confirmar",
+      "stageVerify": "Verificar"
     },
     "pin": {
       "title": "Ingresa tu PIN",
@@ -150,6 +166,12 @@
     "done": "Listo",
     "autoReturn": "Volviendo al inicio en {seconds}s...",
     "remainingBalance": "Saldo Restante: {balance}",
+    "reviewHint": "Revisa el monto y confirma el saldo antes de ingresar el PIN.",
+    "amountDue": "Monto a pagar",
+    "projectedBalance": "Saldo después del pago",
+    "verifyHint": "El monto permanece visible mientras confirmas este pago.",
+    "processingHint": "Cobrando {amount} del saldo de la cafetería.",
+    "retryHint": "Revisa el PIN o vuelve al menú para ajustar el pedido.",
     "steps": {
       "review": "Revisar",
       "verify": "Verificar",

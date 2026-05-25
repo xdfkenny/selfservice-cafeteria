@@ -128,14 +128,14 @@
 }
 
 .el-message {
-  --el-message-min-width: 400px;
+  --el-message-min-width: min(400px, calc(100vw - 32px));
   --el-message-padding: 20px 24px;
   font-size: 18px;
   border-radius: 18px;
 }
 
 .el-notification {
-  --el-notification-width: 400px;
+  --el-notification-width: min(400px, calc(100vw - 32px));
   --el-notification-padding: 20px 24px;
   font-size: 18px;
   border-radius: 18px;
@@ -183,4 +183,35 @@
 
 .el-overlay {
   background-color: rgba(15, 23, 42, 0.58);
+}
+
+html.viewport-phone .el-dialog,
+html.viewport-compact .el-dialog {
+  width: min(100%, calc(100vw - 24px));
+  margin: 0 auto;
+}
+
+html.viewport-phone .el-dialog__body,
+html.viewport-compact .el-dialog__body {
+  padding: 20px 18px;
+}
+
+html.viewport-phone .el-message,
+html.viewport-phone .el-notification,
+html.viewport-compact .el-message,
+html.viewport-compact .el-notification {
+  font-size: 16px;
+  border-radius: 16px;
+}
+
+html.viewport-phone .el-message,
+html.viewport-compact .el-message {
+  --el-message-min-width: min(100vw - 24px, 360px);
+  --el-message-padding: 16px 18px;
+}
+
+html.viewport-phone .el-notification,
+html.viewport-compact .el-notification {
+  --el-notification-width: min(100vw - 24px, 360px);
+  --el-notification-padding: 16px 18px;
 }

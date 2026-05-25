@@ -77,6 +77,12 @@ export default defineNuxtConfig({
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
         { name: 'theme-color', content: '#1677ff' },
       ],
+      script: [
+        {
+          key: 'kiosk-viewport-init',
+          children: `(function(){var root=document.documentElement;var apply=function(){var width=window.innerWidth||0;var height=window.innerHeight||0;var shortSide=Math.min(width,height);var portrait=height>=width;var touch=window.matchMedia('(pointer: coarse)').matches||(navigator.maxTouchPoints||0)>0;var compact=width<=420;var mode='desktop';if(width<=760||shortSide<=480){mode='phone';}else if(portrait&&width<=1180){mode='tablet-portrait';}else if(width<=1180||shortSide<=900){mode='tablet-landscape';}var tokens=['viewport-'+mode,portrait?'orientation-portrait':'orientation-landscape',touch?'input-touch':'input-precision',compact?'viewport-compact':'',(mode==='phone'||mode==='tablet-portrait')?'layout-stack':'layout-wide'].filter(Boolean);root.className=root.className.split(/\\s+/).filter(Boolean).filter(function(token){return !/^(viewport-|orientation-|input-|layout-)/.test(token);}).concat(tokens).join(' ');};apply();window.addEventListener('resize',apply,{passive:true});window.addEventListener('orientationchange',apply);})();`,
+        },
+      ],
       link: [
         { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
       ],

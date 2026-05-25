@@ -38,7 +38,23 @@
       "useEnrolledFace": "Use Enrolled Face",
       "demoProfiles": "Registered Profiles",
       "noCameraFrame": "No camera frame available",
-      "faceNotRecognized": "Face not recognized"
+      "faceNotRecognized": "Face not recognized",
+      "matchFound": "Match found",
+      "successHint": "Review the student account, then enter the PIN to continue.",
+      "noMatchHint": "Try again or switch to student ID and PIN.",
+      "cameraHelp": "Restart the camera or continue with student ID and PIN.",
+      "recognizingHint": "Hold still while we verify the cafeteria account."
+    },
+    "manual": {
+      "title": "Student ID sign in",
+      "subtitle": "Use student ID first, then confirm the account before entering the PIN.",
+      "studentIdPlaceholder": "Enter student ID",
+      "continue": "Continue",
+      "userNotFound": "Student ID not found",
+      "helpHint": "Staff can help recover the account or PIN.",
+      "stageIdentify": "Identify",
+      "stageConfirm": "Confirm",
+      "stageVerify": "Verify"
     },
     "pin": {
       "title": "Enter Your PIN",
@@ -150,6 +166,12 @@
     "done": "Done",
     "autoReturn": "Returning to home in {seconds}s...",
     "remainingBalance": "Remaining Balance: {balance}",
+    "reviewHint": "Review the amount and confirm the account balance before entering the PIN.",
+    "amountDue": "Amount due",
+    "projectedBalance": "Balance after payment",
+    "verifyHint": "The amount stays visible while you confirm this payment.",
+    "processingHint": "Charging {amount} from the cafeteria balance.",
+    "retryHint": "Check the PIN or return to the menu to adjust the order.",
     "steps": {
       "review": "Review",
       "verify": "Verify",

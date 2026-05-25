@@ -3,7 +3,7 @@ import type { Cart, Order, OrderStatus } from 'shared/types'
 const mockOrders: Order[] = [
   {
     id: 'order-1',
-    userId: 'user-1',
+    userId: 'user-001',
     items: [
       {
         productId: 'prod-1',
@@ -30,7 +30,7 @@ const mockOrders: Order[] = [
   },
   {
     id: 'order-2',
-    userId: 'user-1',
+    userId: 'user-001',
     items: [
       {
         productId: 'prod-4',
@@ -55,7 +55,7 @@ const mockOrders: Order[] = [
   },
   {
     id: 'order-3',
-    userId: 'user-2',
+    userId: 'user-002',
     items: [
       {
         productId: 'prod-6',
@@ -81,7 +81,7 @@ const mockOrders: Order[] = [
   },
   {
     id: 'order-4',
-    userId: 'user-2',
+    userId: 'user-002',
     items: [
       {
         productId: 'prod-2',
@@ -106,7 +106,7 @@ const mockOrders: Order[] = [
   },
   {
     id: 'order-5',
-    userId: 'user-3',
+    userId: 'user-003',
     items: [
       {
         productId: 'prod-3',

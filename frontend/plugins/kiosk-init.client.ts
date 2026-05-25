@@ -5,6 +5,7 @@ export default defineNuxtPlugin({
   enforce: 'post',
   setup() {
     let idleTimer: ReturnType<typeof setTimeout> | null = null
+    let sessionTimer: ReturnType<typeof setInterval> | null = null
 
     function resetIdleTimer() {
       if (idleTimer !== null) {
@@ -14,6 +15,37 @@ export default defineNuxtPlugin({
         const kioskStore = useKioskStore()
         kioskStore.heartbeat()
       }, 30000)
+    }
+
+    function syncSessionTimer() {
+      const authStore = useAuthStore()
+      const kioskStore = useKioskStore()
+
+      if (!authStore.isAuthenticated || !authStore.sessionExpiry) {
+        kioskStore.setSessionRemaining(0)
+        return
+      }
+
+      const remaining = Math.max(
+        0,
+        Math.ceil((authStore.sessionExpiry.getTime() - Date.now()) / 1000),
+      )
+
+      kioskStore.setSessionRemaining(remaining)
+
+      if (remaining <= 0) {
+        authStore.logout()
+        navigateTo('/auth')
+      }
+    }
+
+    function startSessionTimer() {
+      if (sessionTimer !== null) {
+        return
+      }
+
+      syncSessionTimer()
+      sessionTimer = setInterval(syncSessionTimer, 1000)
     }
 
     function preventBackNavigation() {
@@ -43,19 +75,25 @@ export default defineNuxtPlugin({
           if (now >= expiry) {
             authStore.logout()
             navigateTo('/auth')
+            return
           }
         }
         resetIdleTimer()
+        syncSessionTimer()
       }
     }
 
     function handleTouch() {
       resetIdleTimer()
+      syncSessionTimer()
     }
 
     function cleanup() {
       if (idleTimer !== null) {
         clearTimeout(idleTimer)
+      }
+      if (sessionTimer !== null) {
+        clearInterval(sessionTimer)
       }
       document.removeEventListener('touchstart', handleTouch)
       document.removeEventListener('visibilitychange', handleVisibilityChange)
@@ -65,6 +103,7 @@ export default defineNuxtPlugin({
       preventBackNavigation()
       enterKioskFullscreen()
       resetIdleTimer()
+      startSessionTimer()
 
       document.addEventListener('touchstart', handleTouch, { passive: true })
       document.addEventListener('visibilitychange', handleVisibilityChange)

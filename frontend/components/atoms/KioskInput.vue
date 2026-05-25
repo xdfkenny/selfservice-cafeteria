@@ -2,6 +2,7 @@
   <div class="kiosk-input" :class="{ 'kiosk-input--disabled': disabled }">
     <el-input
       ref="inputRef"
+      v-bind="attrs"
       :model-value="modelValue"
       :type="type"
       :placeholder="placeholder"
@@ -29,9 +30,13 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, useAttrs } from 'vue'
 import * as ElementPlusIconsVue from '@element-plus/icons-vue'
 import type { Component } from 'vue'
+
+defineOptions({
+  inheritAttrs: false,
+})
 
 const props = withDefaults(defineProps<{
   type?: string
@@ -48,6 +53,8 @@ const props = withDefaults(defineProps<{
   clearable: true,
   disabled: false,
 })
+
+const attrs = useAttrs()
 
 const emit = defineEmits<{
   'update:modelValue': [value: string | number]

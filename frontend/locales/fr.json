@@ -38,7 +38,23 @@
       "useEnrolledFace": "Utiliser le visage enregistre",
       "demoProfiles": "Profils enregistres",
       "noCameraFrame": "Aucune image camera disponible",
-      "faceNotRecognized": "Visage non reconnu"
+      "faceNotRecognized": "Visage non reconnu",
+      "matchFound": "Profil trouve",
+      "successHint": "Verifiez le compte eleve puis saisissez le code PIN pour continuer.",
+      "noMatchHint": "Reessayez ou passez a l'ID eleve et au code PIN.",
+      "cameraHelp": "Redemarrez la camera ou continuez avec l'ID eleve et le code PIN.",
+      "recognizingHint": "Restez immobile pendant la verification du compte cafeteria."
+    },
+    "manual": {
+      "title": "Connexion par ID eleve",
+      "subtitle": "Utilisez d'abord l'ID eleve, puis confirmez le compte avant de saisir le code PIN.",
+      "studentIdPlaceholder": "Entrez l'ID eleve",
+      "continue": "Continuer",
+      "userNotFound": "ID eleve introuvable",
+      "helpHint": "Le personnel peut aider a recuperer le compte ou le code PIN.",
+      "stageIdentify": "Identifier",
+      "stageConfirm": "Confirmer",
+      "stageVerify": "Verifier"
     },
     "pin": {
       "title": "Entrez votre Code PIN",
@@ -150,6 +166,12 @@
     "done": "Terminé",
     "autoReturn": "Retour à l'accueil dans {seconds}s...",
     "remainingBalance": "Solde Restant : {balance}",
+    "reviewHint": "Verifiez le montant et le solde avant de saisir le code PIN.",
+    "amountDue": "Montant a payer",
+    "projectedBalance": "Solde apres paiement",
+    "verifyHint": "Le montant reste visible pendant la confirmation du paiement.",
+    "processingHint": "Debit de {amount} sur le solde cafeteria.",
+    "retryHint": "Verifiez le code PIN ou revenez au menu pour ajuster la commande.",
     "steps": {
       "review": "Verifier",
       "verify": "Confirmer",

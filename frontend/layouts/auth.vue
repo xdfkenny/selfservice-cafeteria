@@ -37,22 +37,28 @@ function returnHomeFromHelp() {
 .auth-layout {
   min-height: 100vh;
   min-height: 100dvh;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
+  padding:
+    calc(var(--kiosk-safe-top) + 16px)
+    calc(var(--kiosk-safe-right) + 16px)
+    calc(var(--kiosk-safe-bottom) + 16px)
+    calc(var(--kiosk-safe-left) + 16px);
   background:
     linear-gradient(180deg, rgba(247, 249, 252, 0.96) 0%, rgba(238, 243, 248, 1) 100%);
   position: relative;
 }
 .auth-container {
   width: 100%;
-  max-width: 680px;
-  padding: 24px;
+  max-width: 820px;
+  padding: 8px;
 }
 .help-floating {
   position: fixed;
-  bottom: 24px;
-  right: 24px;
+  bottom: calc(var(--kiosk-safe-bottom) + 24px);
+  right: calc(var(--kiosk-safe-right) + 24px);
   z-index: 1102;
   display: flex;
   align-items: center;
@@ -69,15 +75,27 @@ function returnHomeFromHelp() {
 }
 .help-floating:active { transform: scale(0.96); }
 
-@media (max-width: 900px) {
-  .help-floating {
-    top: 16px;
-    right: 16px;
-    bottom: auto;
-    min-height: 52px;
-    padding: 12px 16px;
-    border-radius: 16px;
-    font-size: 16px;
-  }
+:global(html.layout-stack) .auth-layout {
+  align-items: stretch;
+  justify-content: flex-start;
+}
+
+:global(html.layout-stack) .auth-container {
+  max-width: 100%;
+  padding: 0;
+}
+
+:global(html.layout-stack) .help-floating {
+  top: calc(var(--kiosk-safe-top) + 16px);
+  right: calc(var(--kiosk-safe-right) + 16px);
+  bottom: auto;
+  min-height: 52px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  font-size: 16px;
+}
+
+:global(html.viewport-compact) .help-floating span {
+  display: none;
 }
 </style>

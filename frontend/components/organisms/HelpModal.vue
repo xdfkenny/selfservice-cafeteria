@@ -89,8 +89,9 @@ const emergencyContacts = [
   align-items: center;
   gap: 20px;
   padding: 40px 24px;
-  max-width: 500px;
+  width: min(100%, 500px);
   margin: 0 auto;
+  box-sizing: border-box;
 }
 
 .help-icon {
@@ -129,6 +130,7 @@ const emergencyContacts = [
 .contact-row {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 16px;
   padding: 10px 0;
   border-bottom: 1px solid var(--kiosk-border);
@@ -167,5 +169,33 @@ const emergencyContacts = [
   min-height: 56px;
   font-size: 1.1rem;
   font-weight: 600;
+}
+
+:global(html.viewport-phone) .help-content,
+:global(html.viewport-compact) .help-content {
+  align-items: stretch;
+  gap: 18px;
+  padding: 28px 18px calc(28px + var(--kiosk-safe-bottom));
+}
+
+:global(html.viewport-phone) .help-heading,
+:global(html.viewport-compact) .help-heading {
+  font-size: 1.7rem;
+}
+
+:global(html.viewport-phone) .contact-row,
+:global(html.viewport-compact) .contact-row {
+  align-items: flex-start;
+  flex-direction: column;
+}
+
+:global(html.viewport-phone) .contact-number,
+:global(html.viewport-compact) .contact-number {
+  font-size: 1rem;
+}
+
+:global(html.viewport-phone) .help-privacy,
+:global(html.viewport-compact) .help-privacy {
+  text-align: left;
 }
 </style>

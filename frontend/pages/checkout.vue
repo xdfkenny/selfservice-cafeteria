@@ -5,9 +5,12 @@
         <el-icon :size="24"><ArrowLeft /></el-icon>
         <span>{{ t('common.back') }}</span>
       </button>
-      <h1 class="checkout-title">{{ t('checkout.title') }}</h1>
-      <div class="checkout-header-spacer" />
+      <div class="checkout-header-copy">
+        <h1 class="checkout-title">{{ t('checkout.title') }}</h1>
+        <p class="checkout-subtitle">{{ t('checkout.reviewHint') }}</p>
+      </div>
     </header>
+
     <el-steps class="checkout-steps no-print" :active="checkoutStepIndex" finish-status="success" align-center>
       <el-step :title="t('checkout.steps.review')" />
       <el-step :title="t('checkout.steps.verify')" />
@@ -16,32 +19,52 @@
     </el-steps>
 
     <div class="checkout-loading" v-if="loading">
-      <el-skeleton :rows="4" animated />
+      <el-skeleton :rows="6" animated />
     </div>
 
-    <template v-else-if="!authStore.isAuthenticated">
-      <div class="checkout-guest">
-        <p>{{ t('checkout.verifyFace') }}</p>
-        <FaceScanInterface
-          :state="faceState"
-          @scanned="onFaceScanned"
-          @cancel="router.push('/menu')"
-        />
-      </div>
-    </template>
-
-    <template v-else>
-      <div class="checkout-content">
-        <OrderSummary
-          v-if="currentOrder && (orderStep === 'pin' || orderStep === 'error')"
-          :order="currentOrder"
-        />
-
-        <div v-if="orderStep === 'pin'" class="checkout-pin animate-slide-in-up">
-          <div class="pin-panel-heading">
-            <span class="kiosk-chip kiosk-chip--primary">{{ t('checkout.steps.verify') }}</span>
-            <h2 class="pin-heading">{{ t('checkout.verifyPin') }}</h2>
+    <div v-else-if="currentOrder" class="checkout-layout kiosk-split-layout kiosk-split-layout--side-first">
+      <aside class="checkout-summary-lane kiosk-split-side kiosk-scroll-panel">
+        <section class="payment-total-card">
+          <span class="payment-total-label">{{ t('checkout.amountDue') }}</span>
+          <strong class="payment-total-amount">{{ formatCurrency(currentOrder.total) }}</strong>
+          <div class="payment-total-meta">
+            <span>{{ t('cart.itemCount', { count: currentOrderItemCount }) }}</span>
+            <span>{{ formatCurrency(currentOrder.subtotal) }} + {{ formatCurrency(currentOrder.tax) }}</span>
           </div>
+        </section>
+
+        <section class="payment-context-card">
+          <div class="payment-context-row">
+            <span>{{ t('payment.balance') }}</span>
+            <strong>{{ formatCurrency(userStore.balance) }}</strong>
+          </div>
+          <div class="payment-context-row">
+            <span>{{ t('checkout.projectedBalance') }}</span>
+            <strong :class="{ 'payment-context-danger': !canCoverPayment }">
+              {{ formatCurrency(projectedRemainingBalance) }}
+            </strong>
+          </div>
+          <p class="payment-context-note" :class="{ 'payment-context-danger': !canCoverPayment }">
+            {{ canCoverPayment ? t('checkout.verifyHint') : t('payment.insufficientFunds') }}
+          </p>
+        </section>
+
+        <OrderSummary :order="currentOrder" />
+      </aside>
+
+      <section class="checkout-action-lane kiosk-split-main">
+        <div v-if="orderStep === 'pin'" class="checkout-panel checkout-panel--pin animate-slide-in-up">
+          <div class="panel-heading">
+            <span class="kiosk-chip kiosk-chip--primary">{{ t('checkout.steps.verify') }}</span>
+            <h2 class="panel-title">{{ t('checkout.verifyPin') }}</h2>
+            <p class="panel-copy">{{ t('checkout.verifyHint') }}</p>
+          </div>
+
+          <div class="panel-payment-band">
+            <span class="panel-payment-band__label">{{ t('checkout.amountDue') }}</span>
+            <span class="panel-payment-band__amount">{{ formatCurrency(currentOrder.total) }}</span>
+          </div>
+
           <PinKeypad
             ref="pinKeypadRef"
             :min-digits="4"
@@ -49,47 +72,59 @@
             :current-attempts="authStore.pinAttempts"
             :max-attempts="3"
             @complete="onPaymentPinComplete"
-            @back="resetCheckout"
+            @back="router.push('/menu')"
             @lockout="orderStep = 'error'"
           />
         </div>
 
-        <div v-if="orderStep === 'processing'" class="checkout-processing animate-fade-in">
+        <div v-else-if="orderStep === 'processing'" class="checkout-panel checkout-panel--processing animate-fade-in">
           <el-icon class="processing-spinner" :size="64" color="#1677ff"><Loading /></el-icon>
-          <h2>{{ t('checkout.processing') }}</h2>
+          <h2 class="panel-title">{{ t('checkout.processing') }}</h2>
+          <p class="panel-copy">{{ t('checkout.processingHint', { amount: formatCurrency(currentOrder.total) }) }}</p>
+          <div class="panel-payment-band">
+            <span class="panel-payment-band__label">{{ t('checkout.amountDue') }}</span>
+            <span class="panel-payment-band__amount">{{ formatCurrency(currentOrder.total) }}</span>
+          </div>
         </div>
 
-        <div v-if="orderStep === 'success'" class="checkout-success animate-bounce-in">
-          <el-icon :size="80" color="#07c160"><CircleCheck /></el-icon>
-          <h2>{{ t('checkout.success') }}</h2>
+        <div v-else-if="orderStep === 'success'" class="checkout-panel checkout-panel--success animate-fade-in">
+          <el-icon :size="72" color="#07c160"><CircleCheck /></el-icon>
+          <h2 class="panel-title panel-title--success">{{ t('checkout.success') }}</h2>
           <p class="success-order-number">{{ t('checkout.orderNumber', { number: orderStore.orderNumber || 'N/A' }) }}</p>
-          <p class="success-balance" v-if="userStore.profile">
-            {{ t('checkout.remainingBalance', { balance: formatCurrency(userStore.balance) }) }}
-          </p>
-          <el-button type="primary" size="large" round @click="router.push('/confirmation')">
-            {{ t('checkout.done') }}
-          </el-button>
+          <p class="panel-copy">{{ t('checkout.remainingBalance', { balance: formatCurrency(userStore.balance) }) }}</p>
+          <div class="panel-actions">
+            <el-button type="primary" size="large" round @click="router.push('/confirmation')">
+              {{ t('checkout.done') }}
+            </el-button>
+          </div>
         </div>
 
-        <div v-if="orderStep === 'error'" class="checkout-error animate-fade-in">
+        <div v-else-if="orderStep === 'error'" class="checkout-panel checkout-panel--error animate-fade-in">
           <el-icon :size="64" color="#d9363e"><WarningFilled /></el-icon>
-          <h2>{{ t('common.error') }}</h2>
-          <p v-if="checkoutError" class="checkout-error-message">{{ checkoutError }}</p>
-          <el-button size="large" @click="orderStep = 'pin'">{{ t('common.retry') }}</el-button>
+          <h2 class="panel-title panel-title--danger">{{ t('common.error') }}</h2>
+          <p class="panel-copy">{{ checkoutError || t('checkout.retryHint') }}</p>
+          <div class="panel-actions">
+            <el-button size="large" @click="router.push('/menu')">
+              {{ t('cart.addMore') }}
+            </el-button>
+            <el-button type="primary" size="large" @click="orderStep = 'pin'">
+              {{ t('common.retry') }}
+            </el-button>
+          </div>
         </div>
-      </div>
-    </template>
+      </section>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref, onMounted } from 'vue'
-import { ArrowLeft, Loading, CircleCheck, WarningFilled } from '@element-plus/icons-vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
+import { ArrowLeft, CircleCheck, Loading, WarningFilled } from '@element-plus/icons-vue'
 import { useAuthStore } from '~/stores/auth.store'
 import { useCartStore } from '~/stores/cart.store'
+import { useKioskStore } from '~/stores/kiosk.store'
 import { useOrderStore } from '~/stores/order.store'
 import { useUserStore } from '~/stores/user.store'
-import { useKioskStore } from '~/stores/kiosk.store'
 import type { Order } from 'shared/types/index'
 import { formatCurrency } from '~/utils/formatCurrency'
 import { useI18n, useRouter, definePageMeta } from '#imports'
@@ -101,30 +136,40 @@ definePageMeta({
 const router = useRouter()
 const authStore = useAuthStore()
 const cartStore = useCartStore()
+const kioskStore = useKioskStore()
 const orderStore = useOrderStore()
 const userStore = useUserStore()
-const kioskStore = useKioskStore()
 const { t } = useI18n()
 
 const loading = ref(false)
-const faceState = ref<'scanning' | 'success' | 'no-match' | 'error'>('scanning')
-const orderStep = ref<'pin' | 'processing' | 'success' | 'error' | null>(null)
+const orderStep = ref<'pin' | 'processing' | 'success' | 'error'>('pin')
 const pinKeypadRef = ref<any>(null)
 const currentOrder = ref<Order | null>(null)
 const checkoutError = ref('')
 
 const checkoutStepIndex = computed(() => {
-  if (orderStep.value === 'success') return 4
+  if (orderStep.value === 'success') return 3
   if (orderStep.value === 'processing') return 2
-  if (orderStep.value === 'pin' || !authStore.isAuthenticated) return 1
+  if (orderStep.value === 'pin' || orderStep.value === 'error') return 1
   return 0
 })
 
+const currentOrderItemCount = computed(() => {
+  if (!currentOrder.value) return 0
+  return currentOrder.value.items.reduce((sum, item) => sum + item.quantity, 0)
+})
+
+const projectedRemainingBalance = computed(() => {
+  if (!currentOrder.value) return userStore.balance
+  return userStore.balance - currentOrder.value.total
+})
+
+const canCoverPayment = computed(() => {
+  return projectedRemainingBalance.value >= 0
+})
+
 onMounted(() => {
-  if (authStore.isAuthenticated) {
-    buildOrderFromCart()
-    orderStep.value = 'pin'
-  }
+  buildOrderFromCart()
 })
 
 function buildOrderFromCart() {
@@ -132,6 +177,7 @@ function buildOrderFromCart() {
     router.push('/menu')
     return
   }
+
   currentOrder.value = {
     id: '',
     userId: authStore.currentUser?.id ?? '',
@@ -147,25 +193,12 @@ function buildOrderFromCart() {
   }
 }
 
-async function onFaceScanned(userId: string) {
-  if (!userId) {
-    faceState.value = 'no-match'
-    return
-  }
-  faceState.value = 'success'
-  await userStore.fetchProfile(userId)
-  await userStore.fetchBalance(userId)
-  if (authStore.currentUser && userStore.profile && authStore.currentUser.id === userStore.profile.id) {
-    buildOrderFromCart()
-    orderStep.value = 'pin'
-  } else {
-    faceState.value = 'error'
-  }
-}
-
 async function onPaymentPinComplete(pin: string) {
+  if (!currentOrder.value) return
+
   orderStep.value = 'processing'
   checkoutError.value = ''
+
   try {
     const verification = await $fetch<{ valid: boolean }>('/api/auth/verify-pin', {
       method: 'POST',
@@ -179,7 +212,7 @@ async function onPaymentPinComplete(pin: string) {
       throw new Error('Invalid PIN')
     }
 
-    if (userStore.balance < currentOrder.value!.total) {
+    if (userStore.balance < currentOrder.value.total) {
       checkoutError.value = t('payment.insufficientFunds')
       orderStep.value = 'error'
       return
@@ -196,6 +229,7 @@ async function onPaymentPinComplete(pin: string) {
       totalCarbs: cartStore.totalCarbs,
       totalFat: cartStore.totalFat,
     }
+
     const order = await orderStore.createOrder(authStore.currentUser!.id, cart)
     userStore.debitBalance(order.total)
     cartStore.clearCart()
@@ -204,20 +238,17 @@ async function onPaymentPinComplete(pin: string) {
     orderStep.value = 'success'
   } catch {
     authStore.incrementPinAttempts()
-    if (authStore.isLocked) {
-      orderStep.value = 'error'
-    } else {
-      orderStep.value = 'pin'
-      await nextTick()
-      pinKeypadRef.value?.triggerError()
-    }
-  }
-}
 
-function resetCheckout() {
-  orderStep.value = null
-  currentOrder.value = null
-  checkoutError.value = ''
+    if (authStore.isLocked) {
+      checkoutError.value = t('auth.pin.locked')
+      orderStep.value = 'error'
+      return
+    }
+
+    orderStep.value = 'pin'
+    await nextTick()
+    pinKeypadRef.value?.triggerError()
+  }
 }
 </script>
 
@@ -228,10 +259,11 @@ function resetCheckout() {
   height: 100%;
   gap: 14px;
 }
+
 .checkout-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 16px;
   padding: 16px 18px;
   background: var(--kiosk-surface);
   border: 1px solid rgba(216, 226, 238, 0.9);
@@ -239,6 +271,7 @@ function resetCheckout() {
   box-shadow: var(--kiosk-shadow-soft);
   flex-shrink: 0;
 }
+
 .checkout-back {
   display: flex;
   align-items: center;
@@ -253,16 +286,31 @@ function resetCheckout() {
   padding: 8px 14px;
   border-radius: 14px;
 }
-.checkout-back:hover { background: var(--kiosk-surface-soft); }
+
+.checkout-back:hover {
+  background: var(--kiosk-surface-soft);
+}
+
+.checkout-header-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
 .checkout-title {
   font-size: 1.25rem;
   font-weight: 900;
   color: var(--kiosk-text);
   margin: 0;
 }
-.checkout-header-spacer {
-  width: 100px;
+
+.checkout-subtitle {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--kiosk-text-muted);
 }
+
 .checkout-steps {
   flex-shrink: 0;
   padding: 14px 18px;
@@ -271,139 +319,219 @@ function resetCheckout() {
   border-radius: var(--kiosk-radius-lg);
   box-shadow: var(--kiosk-shadow-soft);
 }
+
 .checkout-loading {
   padding: 40px;
 }
-.checkout-guest {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 40px;
-}
-.checkout-guest p {
-  font-size: 1.2rem;
-  color: var(--kiosk-text-muted);
-  margin: 0 0 24px;
-}
-.checkout-content {
+
+.checkout-layout {
+  --kiosk-side-width: 420px;
   flex: 1;
-  overflow-y: auto;
-  padding: 0 0 24px;
-  max-width: 760px;
-  margin: 0 auto;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+  align-items: stretch;
 }
-.checkout-pin {
+
+.checkout-summary-lane,
+.checkout-action-lane {
   display: flex;
   flex-direction: column;
-  align-items: center;
   gap: 16px;
-  padding: 22px;
-  background: var(--kiosk-surface-strong);
+  min-height: 0;
+}
+
+.checkout-summary-lane {
+  padding-bottom: 20px;
+}
+
+.payment-total-card,
+.payment-context-card,
+.checkout-panel {
   border: 1px solid rgba(216, 226, 238, 0.9);
   border-radius: var(--kiosk-radius-lg);
+  background: var(--kiosk-surface-strong);
   box-shadow: var(--kiosk-shadow-soft);
 }
-.pin-panel-heading {
+
+.payment-total-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px;
+  background: linear-gradient(180deg, rgba(22, 119, 255, 0.08) 0%, #ffffff 100%);
+}
+
+.payment-total-label {
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--kiosk-text-muted);
+}
+
+.payment-total-amount {
+  font-size: 2.25rem;
+  font-weight: 900;
+  color: var(--kiosk-primary-strong);
+  line-height: 1;
+}
+
+.payment-total-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--kiosk-text-muted);
+}
+
+.payment-context-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+}
+
+.payment-context-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--kiosk-text);
+}
+
+.payment-context-note {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--kiosk-text-muted);
+}
+
+.payment-context-danger {
+  color: var(--kiosk-danger);
+}
+
+.checkout-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 28px;
+  text-align: center;
+}
+
+.panel-heading {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 8px;
 }
-.pin-heading {
-  font-size: 1.24rem;
+
+.panel-title {
+  margin: 0;
+  font-size: 1.45rem;
   font-weight: 900;
   color: var(--kiosk-text);
+}
+
+.panel-title--success {
+  color: var(--kiosk-success);
+}
+
+.panel-title--danger {
+  color: var(--kiosk-danger);
+}
+
+.panel-copy {
   margin: 0;
-}
-.checkout-processing {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-  padding: 80px 20px;
-  text-align: center;
-  background: var(--kiosk-surface-strong);
-  border: 1px solid rgba(216, 226, 238, 0.9);
-  border-radius: var(--kiosk-radius-lg);
-  box-shadow: var(--kiosk-shadow-soft);
-}
-.checkout-processing h2 {
-  font-size: 1.3rem;
+  max-width: 420px;
+  font-size: 0.98rem;
+  font-weight: 700;
   color: var(--kiosk-text-muted);
-  margin: 0;
+  line-height: 1.5;
 }
+
+.panel-payment-band {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: min(100%, 420px);
+  padding: 14px 16px;
+  border: 1px solid rgba(216, 226, 238, 0.94);
+  border-radius: 16px;
+  background: var(--kiosk-surface-soft);
+}
+
+.panel-payment-band__label {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--kiosk-text-muted);
+}
+
+.panel-payment-band__amount {
+  font-size: 1.2rem;
+  font-weight: 900;
+  color: var(--kiosk-primary-strong);
+}
+
 .processing-spinner {
   animation: spin 1s linear infinite;
 }
-@keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
-.checkout-success {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  padding: 60px 20px;
-  text-align: center;
-  background: var(--kiosk-surface-strong);
-  border: 1px solid rgba(7, 193, 96, 0.22);
-  border-radius: var(--kiosk-radius-lg);
-  box-shadow: var(--kiosk-shadow-soft);
-}
-.checkout-success h2 {
-  font-size: 1.8rem;
-  font-weight: 800;
-  color: var(--kiosk-success);
-  margin: 0;
-}
+
 .success-order-number {
-  font-size: 1.5rem;
+  margin: 0;
+  font-size: 1.4rem;
   font-weight: 900;
   color: var(--kiosk-primary-strong);
-  margin: 0;
 }
-.success-balance {
-  font-size: 1.1rem;
-  color: var(--kiosk-text-muted);
-  margin: 0;
-}
-.checkout-error {
+
+.panel-actions {
   display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+:global(html.layout-stack) .checkout-header {
+  align-items: flex-start;
   flex-direction: column;
-  align-items: center;
-  gap: 16px;
-  padding: 60px 20px;
-  text-align: center;
-  background: var(--kiosk-surface-strong);
-  border: 1px solid rgba(217, 54, 62, 0.22);
-  border-radius: var(--kiosk-radius-lg);
-  box-shadow: var(--kiosk-shadow-soft);
-}
-.checkout-error h2 {
-  font-size: 1.3rem;
-  color: var(--kiosk-danger);
-  margin: 0;
-}
-.checkout-error-message {
-  margin: 0;
-  color: var(--kiosk-text-muted);
-  font-size: 1rem;
-  text-align: center;
 }
 
-@media (max-width: 680px) {
-  .checkout-header {
-    align-items: stretch;
-    flex-direction: column;
-  }
+:global(html.layout-stack) .payment-total-meta,
+:global(html.layout-stack) .panel-payment-band,
+:global(html.layout-stack) .panel-actions {
+  align-items: flex-start;
+  flex-direction: column;
+}
 
-  .checkout-header-spacer {
-    display: none;
-  }
+:global(html.layout-stack) .panel-actions :deep(.el-button) {
+  width: 100%;
+}
+
+:global(html.viewport-compact) .checkout-header {
+  align-items: flex-start;
+  flex-direction: column;
+}
+
+:global(html.viewport-compact) .payment-total-meta,
+:global(html.viewport-compact) .panel-payment-band,
+:global(html.viewport-compact) .panel-actions {
+  align-items: flex-start;
+  flex-direction: column;
+}
+
+:global(html.viewport-compact) .panel-actions :deep(.el-button) {
+  width: 100%;
 }
 </style>

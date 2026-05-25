@@ -69,11 +69,12 @@ const typeLabel = computed(() => {
 
 <style scoped>
 .transaction-item {
-  display: flex;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 12px;
-  padding: 12px 0;
-  border-bottom: 1px solid #edf2f7;
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(216, 226, 238, 0.82);
 }
 
 .transaction-item:last-child {
@@ -91,45 +92,47 @@ const typeLabel = computed(() => {
 }
 
 .transaction-icon.positive {
-  background: #c6f6d5;
-  color: #38a169;
+  background: rgba(7, 193, 96, 0.16);
+  color: var(--kiosk-success);
 }
 
 .transaction-icon.negative {
-  background: #fed7d7;
-  color: #e53e3e;
+  background: rgba(217, 54, 62, 0.14);
+  color: var(--kiosk-danger);
 }
 
 .transaction-info {
-  flex: 1;
+  min-width: 0;
 }
 
 .transaction-type {
-  font-weight: 600;
-  font-size: 0.9rem;
-  color: #2d3748;
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: var(--kiosk-text);
   text-transform: capitalize;
+  overflow-wrap: anywhere;
 }
 
 .transaction-date {
   font-size: 0.8rem;
-  color: #a0aec0;
+  color: var(--kiosk-text-muted);
   margin-top: 2px;
 }
 
 .transaction-amount {
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: 900;
   min-width: 80px;
   text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 .transaction-amount.positive {
-  color: #38a169;
+  color: var(--kiosk-success);
 }
 
 .transaction-amount.negative {
-  color: #e53e3e;
+  color: var(--kiosk-danger);
 }
 
 .transaction-balance {
@@ -139,12 +142,44 @@ const typeLabel = computed(() => {
 
 .balance-label {
   font-size: 0.7rem;
-  color: #a0aec0;
+  color: var(--kiosk-text-muted);
+  text-transform: uppercase;
+  font-weight: 700;
 }
 
 .balance-value {
   font-size: 0.85rem;
-  font-weight: 600;
-  color: #2d3748;
+  font-weight: 800;
+  color: var(--kiosk-text);
+  font-variant-numeric: tabular-nums;
+}
+
+:global(html.layout-stack) .transaction-item,
+:global(html.viewport-compact) .transaction-item {
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: start;
+}
+
+:global(html.layout-stack) .transaction-amount,
+:global(html.layout-stack) .transaction-balance,
+:global(html.viewport-compact) .transaction-amount,
+:global(html.viewport-compact) .transaction-balance {
+  min-width: 0;
+  text-align: left;
+}
+
+:global(html.layout-stack) .transaction-amount,
+:global(html.viewport-compact) .transaction-amount {
+  grid-column: 2;
+}
+
+:global(html.layout-stack) .transaction-balance,
+:global(html.viewport-compact) .transaction-balance {
+  grid-column: 2;
+}
+
+:global(html.layout-stack) .transaction-info,
+:global(html.viewport-compact) .transaction-info {
+  padding-top: 2px;
 }
 </style>

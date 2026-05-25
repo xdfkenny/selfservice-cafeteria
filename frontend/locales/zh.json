@@ -38,7 +38,23 @@
       "useEnrolledFace": "使用已注册人脸",
       "demoProfiles": "已注册档案",
       "noCameraFrame": "没有可用的摄像头画面",
-      "faceNotRecognized": "未识别人脸"
+      "faceNotRecognized": "未识别人脸",
+      "matchFound": "已找到账户",
+      "successHint": "请先确认学生账户，再输入PIN码继续。",
+      "noMatchHint": "请重试，或改用学生ID和PIN码。",
+      "cameraHelp": "请重启摄像头，或改用学生ID和PIN码继续。",
+      "recognizingHint": "请保持不动，我们正在核验食堂账户。"
+    },
+    "manual": {
+      "title": "学生ID登录",
+      "subtitle": "先输入学生ID，再确认账户，然后输入PIN码。",
+      "studentIdPlaceholder": "输入学生ID",
+      "continue": "继续",
+      "userNotFound": "未找到学生ID",
+      "helpHint": "工作人员可以帮助找回账户或PIN码。",
+      "stageIdentify": "识别",
+      "stageConfirm": "确认",
+      "stageVerify": "验证"
     },
     "pin": {
       "title": "输入您的PIN码",
@@ -150,6 +166,12 @@
     "done": "完成",
     "autoReturn": "{seconds}秒后返回首页...",
     "remainingBalance": "剩余余额：{balance}",
+    "reviewHint": "输入PIN前，请先核对金额和账户余额。",
+    "amountDue": "应付金额",
+    "projectedBalance": "支付后余额",
+    "verifyHint": "确认付款时，金额会始终保持可见。",
+    "processingHint": "正在从食堂余额中扣除 {amount}。",
+    "retryHint": "请检查PIN码，或返回菜单调整订单。",
     "steps": {
       "review": "核对",
       "verify": "验证",

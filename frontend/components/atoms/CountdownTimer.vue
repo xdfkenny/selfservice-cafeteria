@@ -16,7 +16,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onBeforeUnmount } from 'vue'
+import { ref, computed, watch, onBeforeUnmount, onMounted } from 'vue'
 import { useI18n } from '#imports'
 
 const { t } = useI18n()
@@ -60,8 +60,16 @@ function stopTimer() {
 }
 
 watch(() => props.seconds, () => {
-  startTimer()
+  remaining.value = props.seconds
+
+  if (import.meta.client) {
+    startTimer()
+  }
 }, { immediate: true })
+
+onMounted(() => {
+  startTimer()
+})
 
 onBeforeUnmount(() => {
   stopTimer()
