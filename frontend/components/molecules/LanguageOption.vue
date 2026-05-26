@@ -34,7 +34,7 @@ const emit = defineEmits<{
   padding: 18px 16px;
   border: 1px solid rgba(209, 197, 180, 0.9);
   border-radius: 24px;
-  background: linear-gradient(180deg, rgba(255, 251, 244, 0.96) 0%, rgba(245, 237, 225, 0.9) 100%);
+  background: rgba(255, 251, 244, 0.96);
   color: var(--kiosk-text);
   cursor: pointer;
   transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.16s ease, border-color 0.2s ease;
@@ -54,7 +54,7 @@ const emit = defineEmits<{
 }
 
 .language-option.active {
-  background: linear-gradient(180deg, rgba(20, 110, 104, 0.92) 0%, rgba(16, 63, 60, 0.96) 100%);
+  background: rgba(20, 110, 104, 0.92);
   border-color: rgba(183, 255, 69, 0.42);
   box-shadow: 0 0 0 3px rgba(183, 255, 69, 0.16), 0 14px 32px rgba(16, 63, 60, 0.2);
 }

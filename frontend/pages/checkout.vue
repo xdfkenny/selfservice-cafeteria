@@ -1,18 +1,7 @@
 <template>
   <div class="checkout-page" @click="kioskStore.heartbeat()">
-    <header class="checkout-hero no-print">
-      <KioskButton variant="secondary" size="large" icon="arrow_back" @click="router.push('/menu')">
-        {{ t('common.back') }}
-      </KioskButton>
 
-      <div class="checkout-hero__copy">
-        <span class="kiosk-chip kiosk-chip--primary">{{ t('checkout.steps.verify') }}</span>
-        <h1 class="checkout-hero__title">{{ t('checkout.title') }}</h1>
-        <p class="checkout-hero__text">{{ t('checkout.reviewHint') }}</p>
-      </div>
-    </header>
-
-    <section class="checkout-progress no-print">
+    <section class="checkout-progress checkout-surface no-print">
       <article
         v-for="stage in checkoutStages"
         :key="stage.key"
@@ -30,13 +19,13 @@
       </article>
     </section>
 
-    <div v-if="loading" class="checkout-loading kiosk-surface">
+    <div v-if="loading" class="checkout-loading checkout-surface kiosk-surface">
       <el-skeleton :rows="6" animated />
     </div>
 
     <div v-else-if="currentOrder" class="checkout-layout kiosk-split-layout kiosk-split-layout--side-first">
       <aside class="checkout-summary kiosk-split-side kiosk-scroll-panel">
-        <section class="checkout-summary__amount">
+        <section class="checkout-summary__amount checkout-surface">
           <span class="checkout-summary__label">{{ t('checkout.amountDue') }}</span>
           <strong class="checkout-summary__value">{{ formatCurrency(currentOrder.total) }}</strong>
           <div class="checkout-summary__meta">
@@ -45,7 +34,7 @@
           </div>
         </section>
 
-        <section class="checkout-summary__balance">
+        <section class="checkout-summary__balance checkout-surface">
           <div class="checkout-summary__balance-row">
             <span>{{ t('payment.balance') }}</span>
             <strong>{{ formatCurrency(userStore.balance) }}</strong>
@@ -65,7 +54,104 @@
       </aside>
 
       <section class="checkout-stage kiosk-split-main">
-        <div v-if="orderStep === 'pin'" class="checkout-panel animate-slide-in-up">
+        <div v-if="orderStep === 'choose'" class="checkout-panel checkout-surface animate-fade-in">
+          <div class="checkout-panel__header">
+            <span class="kiosk-chip kiosk-chip--primary">{{ t('auth.choose.title') }}</span>
+            <h2>{{ t('auth.choose.heading') }}</h2>
+            <p>{{ t('auth.choose.subtitle') }}</p>
+          </div>
+
+          <div class="checkout-choose-options">
+            <button class="checkout-choose-card checkout-choose-card--face" @click="goToFace">
+              <KioskIcon name="face" size="lg" tone="accent" :filled="true" />
+              <strong class="checkout-choose-card__label">{{ t('auth.choose.faceLabel') }}</strong>
+              <span class="checkout-choose-card__desc">{{ t('auth.choose.faceDesc') }}</span>
+            </button>
+
+            <button class="checkout-choose-card checkout-choose-card--manual" @click="goToManual">
+              <KioskIcon name="badge" size="lg" tone="steel" :filled="true" />
+              <strong class="checkout-choose-card__label">{{ t('auth.choose.manualLabel') }}</strong>
+              <span class="checkout-choose-card__desc">{{ t('auth.choose.manualDesc') }}</span>
+            </button>
+          </div>
+
+          <div class="checkout-panel__actions">
+            <KioskButton variant="secondary" size="large" icon="arrow_back" @click="router.push('/menu')">
+              {{ t('common.back') }}
+            </KioskButton>
+          </div>
+        </div>
+
+        <div v-else-if="orderStep === 'face'" class="checkout-stage--scene">
+          <FaceScanInterface
+            :state="faceState"
+            @scanned="onCheckoutFaceScanned"
+            @cancel="orderStep = 'choose'"
+            @staff-help="helpVisible = true"
+          />
+        </div>
+
+        <div v-else-if="orderStep === 'manual'" class="checkout-panel checkout-surface animate-slide-in-up">
+          <div class="checkout-panel__header">
+            <span class="kiosk-chip kiosk-chip--primary">{{ t('auth.choose.manualLabel') }}</span>
+            <h2>{{ t('auth.manual.title') }}</h2>
+            <p>{{ t('auth.manual.subtitle') }}</p>
+          </div>
+
+          <div class="checkout-panel__field">
+            <label class="checkout-panel__label">{{ t('auth.faceScan.enterId') }}</label>
+            <KioskInput
+              v-model="manualUserId"
+              prefix-icon="badge"
+              :placeholder="t('auth.manual.studentIdPlaceholder')"
+              :maxlength="24"
+              @keyup.enter="lookupCheckoutManualUser"
+            />
+          </div>
+
+          <p v-if="manualLookupError" class="checkout-panel__error">{{ manualLookupError }}</p>
+
+          <div class="checkout-panel__actions">
+            <KioskButton variant="secondary" size="large" icon="arrow_back" @click="orderStep = 'choose'">
+              {{ t('common.back') }}
+            </KioskButton>
+            <KioskButton variant="primary" size="large" icon="arrow_forward" :disabled="!manualUserId.trim()" @click="lookupCheckoutManualUser">
+              {{ t('auth.manual.continue') }}
+            </KioskButton>
+          </div>
+        </div>
+
+        <div v-else-if="orderStep === 'review'" class="checkout-panel checkout-surface animate-slide-in-up">
+          <div class="checkout-panel__header">
+            <span class="kiosk-chip kiosk-chip--success">{{ t('auth.manual.stageConfirm') }}</span>
+            <h2>{{ t('auth.faceScan.matchFound') }}</h2>
+            <p>{{ t('auth.faceScan.successHint') }}</p>
+          </div>
+
+          <div class="checkout-review-profile">
+            <el-avatar :size="108" :src="userPhoto" class="checkout-review-profile__avatar" />
+            <div class="checkout-review-profile__identity">
+              <h3>{{ userName }}</h3>
+              <p>{{ userGrade }}</p>
+            </div>
+          </div>
+
+          <div class="checkout-panel__band">
+            <span>{{ t('checkout.amountDue') }}</span>
+            <strong>{{ formatCurrency(currentOrder.total) }}</strong>
+          </div>
+
+          <div class="checkout-panel__actions">
+            <KioskButton variant="secondary" size="large" icon="arrow_back" @click="orderStep = 'choose'">
+              {{ t('common.back') }}
+            </KioskButton>
+            <KioskButton variant="primary" size="large" icon="pin" @click="orderStep = 'pin'">
+              {{ t('auth.manual.continue') }}
+            </KioskButton>
+          </div>
+        </div>
+
+        <div v-else-if="orderStep === 'pin'" class="checkout-panel checkout-surface animate-slide-in-up">
           <div class="checkout-panel__header">
             <span class="kiosk-chip kiosk-chip--primary">{{ t('checkout.steps.verify') }}</span>
             <h2>{{ t('checkout.verifyPin') }}</h2>
@@ -84,12 +170,12 @@
             :current-attempts="authStore.pinAttempts"
             :max-attempts="3"
             @complete="onPaymentPinComplete"
-            @back="router.push('/menu')"
+            @back="orderStep = 'review'"
             @lockout="orderStep = 'error'"
           />
         </div>
 
-        <div v-else-if="orderStep === 'processing'" class="checkout-panel checkout-panel--status animate-fade-in">
+        <div v-else-if="orderStep === 'processing'" class="checkout-panel checkout-surface checkout-panel--status animate-fade-in">
           <div class="checkout-panel__status-icon checkout-panel__status-icon--processing">
             <KioskIcon name="autorenew" size="xl" tone="accent" :filled="true" class="checkout-panel__spinner" />
           </div>
@@ -101,7 +187,7 @@
           </div>
         </div>
 
-        <div v-else-if="orderStep === 'success'" class="checkout-panel checkout-panel--status animate-fade-in">
+        <div v-else-if="orderStep === 'success'" class="checkout-panel checkout-surface checkout-panel--status animate-fade-in">
           <div class="checkout-panel__status-icon checkout-panel__status-icon--success">
             <KioskIcon name="check_circle" size="xl" tone="success" :filled="true" />
           </div>
@@ -115,7 +201,7 @@
           </div>
         </div>
 
-        <div v-else-if="orderStep === 'error'" class="checkout-panel checkout-panel--status animate-fade-in">
+        <div v-else-if="orderStep === 'error'" class="checkout-panel checkout-surface checkout-panel--status animate-fade-in">
           <div class="checkout-panel__status-icon checkout-panel__status-icon--error">
             <KioskIcon name="warning" size="xl" tone="danger" :filled="true" />
           </div>
@@ -125,13 +211,21 @@
             <KioskButton variant="secondary" size="large" icon="restaurant_menu" @click="router.push('/menu')">
               {{ t('cart.addMore') }}
             </KioskButton>
-            <KioskButton variant="primary" size="large" icon="replay" @click="orderStep = 'pin'">
+            <KioskButton variant="primary" size="large" icon="replay" @click="orderStep = 'choose'">
               {{ t('common.retry') }}
             </KioskButton>
           </div>
         </div>
       </section>
     </div>
+
+    <ClientOnly>
+      <HelpModal
+        :visible="helpVisible"
+        @close="helpVisible = false"
+        @return-home="helpVisible = false"
+      />
+    </ClientOnly>
   </div>
 </template>
 
@@ -160,10 +254,18 @@ const userStore = useUserStore()
 const { t } = useI18n()
 
 const loading = ref(false)
-const orderStep = ref<'pin' | 'processing' | 'success' | 'error'>('pin')
+const orderStep = ref<'choose' | 'face' | 'manual' | 'review' | 'pin' | 'processing' | 'success' | 'error'>('choose')
 const pinKeypadRef = ref<any>(null)
 const currentOrder = ref<Order | null>(null)
 const checkoutError = ref('')
+const faceState = ref<'scanning' | 'processing' | 'success' | 'no-match' | 'error'>('scanning')
+const manualUserId = ref('')
+const manualLookupError = ref('')
+const scannedUserId = ref('')
+const userName = ref('')
+const userGrade = ref('')
+const userPhoto = ref('')
+const helpVisible = ref(false)
 
 const checkoutStages = computed(() => [
   { key: 'review', label: t('checkout.steps.review'), icon: CHECKOUT_STAGE_PRESENTATION.review.icon },
@@ -186,7 +288,10 @@ const canCoverPayment = computed(() => projectedRemainingBalance.value >= 0)
 
 function stageStatus(key: string) {
   if (key === 'review') return 'done'
-  if (key === 'verify') return orderStep.value === 'pin' || orderStep.value === 'error' ? 'active' : 'done'
+  if (key === 'verify') {
+    if (orderStep.value === 'success' || orderStep.value === 'processing') return 'done'
+    return 'active'
+  }
   if (key === 'processing') return orderStep.value === 'processing' ? 'active' : orderStep.value === 'success' ? 'done' : 'idle'
   if (key === 'done') return orderStep.value === 'success' ? 'active' : 'idle'
   return 'idle'
@@ -226,6 +331,56 @@ function buildOrderFromCart() {
     status: 'pending',
     orderNumber: '',
     createdAt: new Date().toISOString(),
+  }
+}
+
+async function populateCheckoutUser(userId: string) {
+  scannedUserId.value = userId
+  await userStore.fetchProfile(userId)
+  await userStore.fetchBalance(userId)
+
+  if (!userStore.profile) {
+    throw new Error('User not found')
+  }
+
+  userName.value = userStore.profile.name
+  userGrade.value = userStore.profile.grade
+  userPhoto.value = userStore.profile.photo
+}
+
+function goToFace() {
+  orderStep.value = 'face'
+  faceState.value = 'scanning'
+}
+
+function goToManual() {
+  orderStep.value = 'manual'
+  manualUserId.value = ''
+  manualLookupError.value = ''
+}
+
+async function onCheckoutFaceScanned(userId: string) {
+  if (!userId) return
+
+  try {
+    faceState.value = 'success'
+    await populateCheckoutUser(userId)
+    orderStep.value = 'review'
+  } catch {
+    faceState.value = 'error'
+  }
+}
+
+async function lookupCheckoutManualUser() {
+  manualLookupError.value = ''
+
+  if (!manualUserId.value.trim()) return
+
+  try {
+    await populateCheckoutUser(manualUserId.value.trim())
+    orderStep.value = 'review'
+  } catch {
+    manualLookupError.value = t('auth.manual.userNotFound')
   }
 }
 
@@ -296,38 +451,12 @@ async function onPaymentPinComplete(pin: string) {
   min-height: 100%;
 }
 
-.checkout-hero,
-.checkout-progress,
-.checkout-summary__amount,
-.checkout-summary__balance,
-.checkout-panel,
-.checkout-loading {
+.checkout-surface {
   border: 1px solid rgba(209, 197, 180, 0.92);
   border-radius: 28px;
   background: rgba(255, 251, 244, 0.95);
   box-shadow: var(--kiosk-shadow-soft);
-}
-
-.checkout-hero {
-  display: flex;
-  align-items: flex-end;
-  gap: 16px;
-  padding: 22px;
-}
-
-.checkout-hero__title {
-  margin: 10px 0 0;
-  font-family: var(--kiosk-display-font);
-  font-size: clamp(2rem, 4vw, 3.4rem);
-  line-height: 0.9;
-  text-transform: uppercase;
-}
-
-.checkout-hero__text {
-  margin: 10px 0 0;
-  color: var(--kiosk-text-muted);
-  font-size: 0.96rem;
-  font-weight: 700;
+  padding: 20px;
 }
 
 .checkout-progress {
@@ -383,12 +512,6 @@ async function onPaymentPinComplete(pin: string) {
   flex-direction: column;
   gap: 16px;
   min-height: 0;
-}
-
-.checkout-summary__amount,
-.checkout-summary__balance,
-.checkout-panel {
-  padding: 20px;
 }
 
 .checkout-summary__label {
@@ -550,6 +673,110 @@ async function onPaymentPinComplete(pin: string) {
   gap: 12px;
 }
 
+.checkout-choose-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  width: 100%;
+  max-width: 500px;
+}
+
+.checkout-choose-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 28px 18px;
+  border: 2px solid rgba(209, 197, 180, 0.92);
+  border-radius: 28px;
+  background: rgba(255, 251, 244, 0.96);
+  color: var(--kiosk-text);
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  text-align: center;
+}
+
+.checkout-choose-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 32px rgba(24, 23, 19, 0.1);
+}
+
+.checkout-choose-card--face:hover,
+.checkout-choose-card--manual:hover {
+  border-color: rgba(20, 110, 104, 0.38);
+}
+
+.checkout-choose-card__label {
+  font-size: 1.2rem;
+  font-weight: 900;
+}
+
+.checkout-choose-card__desc {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--kiosk-text-muted);
+  line-height: 1.4;
+}
+
+.checkout-stage--scene {
+  position: fixed;
+  inset: 0;
+  z-index: 800;
+}
+
+.checkout-review-profile {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  max-width: 400px;
+}
+
+.checkout-review-profile__avatar {
+  border: 4px solid rgba(20, 110, 104, 0.12);
+  flex-shrink: 0;
+}
+
+.checkout-review-profile__identity h3,
+.checkout-review-profile__identity p {
+  margin: 0;
+}
+
+.checkout-review-profile__identity h3 {
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: var(--kiosk-text);
+}
+
+.checkout-review-profile__identity p {
+  margin-top: 6px;
+  color: var(--kiosk-text-muted);
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.checkout-panel__field {
+  width: 100%;
+  max-width: 420px;
+}
+
+.checkout-panel__label {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--kiosk-text-muted);
+  font-size: 0.82rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.checkout-panel__error {
+  margin: 12px 0 0;
+  color: var(--kiosk-danger);
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
 @keyframes spin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
@@ -561,15 +788,12 @@ async function onPaymentPinComplete(pin: string) {
   grid-template-columns: 1fr;
 }
 
-:global(html.layout-stack) .checkout-hero,
 :global(html.layout-stack) .checkout-summary__meta,
 :global(html.layout-stack) .checkout-panel__band,
 :global(html.layout-stack) .checkout-panel__actions,
-:global(html.viewport-phone) .checkout-hero,
 :global(html.viewport-phone) .checkout-summary__meta,
 :global(html.viewport-phone) .checkout-panel__band,
 :global(html.viewport-phone) .checkout-panel__actions,
-:global(html.viewport-compact) .checkout-hero,
 :global(html.viewport-compact) .checkout-summary__meta,
 :global(html.viewport-compact) .checkout-panel__band,
 :global(html.viewport-compact) .checkout-panel__actions {

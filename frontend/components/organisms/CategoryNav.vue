@@ -86,7 +86,7 @@ function getPresentation(category: string) {
   padding: 14px 18px;
   border: 1px solid rgba(209, 197, 180, 0.92);
   border-radius: 24px;
-  background: linear-gradient(180deg, rgba(255, 251, 244, 0.98) 0%, var(--category-panel) 100%);
+  background: rgba(255, 251, 244, 0.98);
   color: var(--kiosk-text);
   box-shadow: var(--kiosk-shadow-soft);
   cursor: pointer;
@@ -103,8 +103,7 @@ function getPresentation(category: string) {
 
 .category-tile--active {
   border-color: color-mix(in srgb, var(--category-accent) 72%, white);
-  background:
-    linear-gradient(150deg, color-mix(in srgb, var(--category-accent) 22%, white) 0%, var(--category-panel) 100%);
+  background: color-mix(in srgb, var(--category-accent) 22%, white);
   box-shadow: 0 18px 34px rgba(24, 23, 19, 0.14);
 }
 

@@ -70,9 +70,7 @@ function returnHomeFromHelp() {
 .admin-layout__backdrop {
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(120deg, rgba(20, 110, 104, 0.18), transparent 34%),
-    linear-gradient(180deg, rgba(247, 241, 230, 0.98), rgba(239, 230, 215, 1));
+  background: rgba(247, 241, 230, 0.98);
 }
 
 .admin-layout__bar,

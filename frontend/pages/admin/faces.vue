@@ -524,7 +524,7 @@ function showMessage(text: string, type: typeof messageType.value) {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  background: linear-gradient(180deg, rgba(17, 24, 23, 0.2), rgba(17, 24, 23, 0.68));
+  background: rgba(17, 24, 23, 0.2);
   color: #fffaf0;
   font-family: var(--kiosk-display-font);
   font-size: 1.55rem;

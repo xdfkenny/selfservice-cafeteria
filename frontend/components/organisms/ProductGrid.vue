@@ -63,7 +63,7 @@ const hasProducts = computed(() => props.products.length > 0)
   text-align: center;
   border: 1px solid rgba(209, 197, 180, 0.92);
   border-radius: 28px;
-  background: linear-gradient(180deg, rgba(255, 251, 244, 0.98) 0%, rgba(243, 235, 224, 0.92) 100%);
+  background: rgba(255, 251, 244, 0.98);
   box-shadow: var(--kiosk-shadow-soft);
 }
 

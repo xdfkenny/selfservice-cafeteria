@@ -17,6 +17,15 @@
     }
   },
   "auth": {
+    "choose": {
+      "title": "登录",
+      "heading": "您想如何登录？",
+      "subtitle": "选择您偏好的方式访问食堂。",
+      "faceLabel": "面部扫描",
+      "faceDesc": "使用面部识别快速登录",
+      "manualLabel": "输入ID",
+      "manualDesc": "使用学生证号登录"
+    },
     "faceScan": {
       "title": "扫描面部",
       "alignFace": "请将面部对准此处",

@@ -49,7 +49,7 @@ function toggleExpand() {
         >
           <div class="order-summary__item-copy">
             <span class="order-summary__item-name">{{ item.name[locale] || item.name.en }}</span>
-            <span class="order-summary__item-meta">{{ t(`product.portions.${item.portion}`) }} · x{{ item.quantity }}</span>
+            <span class="order-summary__item-meta">{{ t(`product.portions.${item.portion}`) }} ï¿½ x{{ item.quantity }}</span>
           </div>
           <strong class="order-summary__item-price">{{ formatCurrency(item.unitPrice * item.quantity) }}</strong>
         </div>
@@ -104,7 +104,7 @@ function toggleExpand() {
   padding: 20px;
   border: 1px solid rgba(209, 197, 180, 0.92);
   border-radius: 28px;
-  background: linear-gradient(180deg, rgba(255, 251, 244, 0.98) 0%, rgba(243, 235, 224, 0.92) 100%);
+  background: rgba(255, 251, 244, 0.98);
   box-shadow: var(--kiosk-shadow-soft);
 }
 

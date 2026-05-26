@@ -2,7 +2,6 @@
   <IdleScreen
     @select-language="handleLanguageSelect"
     @start="handleStart"
-    @manual-start="handleManualStart"
     @help="helpVisible = true"
   />
 
@@ -46,10 +45,5 @@ async function handleLanguageSelect(code: string) {
 function handleStart() {
   kioskStore.heartbeat()
   router.push('/auth')
-}
-
-function handleManualStart() {
-  kioskStore.heartbeat()
-  router.push('/auth?mode=manual')
 }
 </script>

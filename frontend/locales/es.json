@@ -17,6 +17,15 @@
     }
   },
   "auth": {
+    "choose": {
+      "title": "Iniciar sesión",
+      "heading": "¿Cómo deseas iniciar sesión?",
+      "subtitle": "Elige tu método preferido para acceder a la cafetería.",
+      "faceLabel": "Escanear Rostro",
+      "faceDesc": "Inicio rápido con reconocimiento facial",
+      "manualLabel": "Ingresar ID",
+      "manualDesc": "Inicia sesión con tu número de identificación"
+    },
     "faceScan": {
       "title": "Escanea tu Rostro",
       "alignFace": "Alinea tu rostro aquí",

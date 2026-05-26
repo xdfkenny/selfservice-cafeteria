@@ -20,14 +20,42 @@
       </article>
     </section>
 
-    <div v-if="step === 'face'" class="auth-stage auth-stage--scene">
+    <div v-if="step === 'choose'" class="auth-stage animate-fade-in">
+      <section class="auth-card auth-card--narrow">
+        <div class="auth-card__band">
+          <span class="kiosk-chip kiosk-chip--primary">{{ t('auth.choose.title') }}</span>
+          <h1 class="auth-card__title">{{ t('auth.choose.heading') }}</h1>
+          <p class="auth-card__copy">{{ t('auth.choose.subtitle') }}</p>
+        </div>
+
+        <div class="choose-options">
+          <button class="choose-card choose-card--face" @click="goToFace">
+            <KioskIcon name="face" size="lg" tone="accent" :filled="true" />
+            <strong class="choose-card__label">{{ t('auth.choose.faceLabel') }}</strong>
+            <span class="choose-card__desc">{{ t('auth.choose.faceDesc') }}</span>
+          </button>
+
+          <button class="choose-card choose-card--manual" @click="goToManual">
+            <KioskIcon name="badge" size="lg" tone="steel" :filled="true" />
+            <strong class="choose-card__label">{{ t('auth.choose.manualLabel') }}</strong>
+            <span class="choose-card__desc">{{ t('auth.choose.manualDesc') }}</span>
+          </button>
+        </div>
+
+        <div class="auth-card__actions">
+          <KioskButton variant="secondary" size="large" icon="arrow_back" @click="handleCancel">
+            {{ t('common.back') }}
+          </KioskButton>
+        </div>
+      </section>
+    </div>
+
+    <div v-else-if="step === 'face'" class="auth-stage auth-stage--scene">
       <FaceScanInterface
         :state="faceState"
         @scanned="onFaceScanned"
         @cancel="handleCancel"
-        @manual-entry="step = 'manual'"
         @staff-help="helpVisible = true"
-        @test-mode="faceState = 'scanning'"
       />
     </div>
 
@@ -178,9 +206,9 @@ const kioskStore = useKioskStore()
 const userStore = useUserStore()
 const { t } = useI18n()
 
-const step = ref<'face' | 'manual' | 'review' | 'pin' | 'locked'>('face')
+const step = ref<'choose' | 'face' | 'manual' | 'review' | 'pin' | 'locked'>('choose')
 const entryMethod = ref<'face' | 'manual'>('face')
-const faceState = ref<'scanning' | 'success' | 'no-match' | 'error'>('scanning')
+const faceState = ref<'scanning' | 'processing' | 'success' | 'no-match' | 'error'>('scanning')
 const manualUserId = ref('')
 const manualLookupError = ref('')
 const scannedUserId = ref('')
@@ -202,6 +230,7 @@ const stageItems = computed(() => [
 ])
 
 const activeStageIndex = computed(() => {
+  if (step.value === 'choose') return -1
   if (step.value === 'review') return 1
   if (step.value === 'pin' || step.value === 'locked') return 2
   return 0
@@ -212,6 +241,8 @@ const balancePresentation = computed(() => BALANCE_PRESENTATION[userStore.balanc
 if (isManualModeRoute.value) {
   step.value = 'manual'
   entryMethod.value = 'manual'
+} else {
+  step.value = 'choose'
 }
 
 async function populateUser(userId: string) {
@@ -238,9 +269,7 @@ async function onFaceScanned(userId: string) {
     faceState.value = 'success'
     entryMethod.value = 'face'
     await populateUser(userId)
-    setTimeout(() => {
-      step.value = 'review'
-    }, 450)
+    step.value = 'review'
   } catch {
     faceState.value = 'error'
   }
@@ -297,11 +326,21 @@ function returnHomeFromHelp() {
   router.push('/')
 }
 
+function goToFace() {
+  entryMethod.value = 'face'
+  step.value = 'face'
+  faceState.value = 'scanning'
+}
+
+function goToManual() {
+  entryMethod.value = 'manual'
+  step.value = 'manual'
+  manualUserId.value = ''
+  manualLookupError.value = ''
+}
+
 function returnToEntryMethod() {
-  step.value = entryMethod.value
-  if (entryMethod.value === 'face') {
-    faceState.value = 'scanning'
-  }
+  step.value = 'choose'
 }
 
 function resetAuth() {
@@ -313,7 +352,7 @@ function resetAuth() {
   userGrade.value = ''
   userPhoto.value = ''
   faceState.value = 'scanning'
-  step.value = isManualModeRoute.value ? 'manual' : 'face'
+  step.value = 'choose'
 }
 
 function getPostLoginTarget() {
@@ -582,6 +621,53 @@ function getPostLoginTarget() {
   line-height: 0.92;
   text-transform: uppercase;
   color: var(--kiosk-danger);
+}
+
+.choose-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.choose-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 28px 18px;
+  border: 2px solid rgba(209, 197, 180, 0.92);
+  border-radius: 28px;
+  background: rgba(255, 251, 244, 0.96);
+  color: var(--kiosk-text);
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  text-align: center;
+}
+
+.choose-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 32px rgba(24, 23, 19, 0.1);
+}
+
+.choose-card--face:hover {
+  border-color: rgba(20, 110, 104, 0.38);
+}
+
+.choose-card--manual:hover {
+  border-color: rgba(20, 110, 104, 0.38);
+}
+
+.choose-card__label {
+  font-size: 1.2rem;
+  font-weight: 900;
+}
+
+.choose-card__desc {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--kiosk-text-muted);
+  line-height: 1.4;
 }
 
 :global(html.layout-stack) .auth-progress,

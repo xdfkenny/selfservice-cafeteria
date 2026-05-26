@@ -94,7 +94,7 @@ body {
     radial-gradient(circle at 14% 14%, rgba(20, 110, 104, 0.12), transparent 28%),
     radial-gradient(circle at 88% 12%, rgba(229, 157, 79, 0.12), transparent 22%),
     radial-gradient(circle at 100% 70%, rgba(183, 255, 69, 0.1), transparent 28%),
-    linear-gradient(180deg, #f8f2e7 0%, #f4ede1 52%, #efe6d7 100%);
+    #f8f2e7;
   color: var(--kiosk-text);
   text-rendering: optimizeLegibility;
   font-variant-numeric: tabular-nums;
@@ -152,7 +152,7 @@ button:active,
   background:
     radial-gradient(circle at 14% 14%, rgba(20, 110, 104, 0.1), transparent 24%),
     radial-gradient(circle at 100% 20%, rgba(229, 157, 79, 0.14), transparent 30%),
-    linear-gradient(180deg, rgba(255, 250, 244, 0.28), rgba(255, 250, 244, 0));
+    rgba(255, 250, 244, 0.28);
 }
 
 .kiosk-header {

@@ -129,7 +129,7 @@ const emergencyContacts = [
   background:
     radial-gradient(circle at top left, rgba(183, 255, 69, 0.16), transparent 24%),
     radial-gradient(circle at 88% 16%, rgba(20, 110, 104, 0.18), transparent 26%),
-    linear-gradient(180deg, rgba(247, 241, 230, 0.98) 0%, rgba(239, 230, 215, 1) 100%);
+    rgba(247, 241, 230, 0.98);
 }
 
 .help-scene__shell {
@@ -164,7 +164,7 @@ const emergencyContacts = [
   width: 108px;
   height: 108px;
   border-radius: 34px;
-  background: linear-gradient(135deg, rgba(20, 110, 104, 0.96) 0%, rgba(16, 63, 60, 1) 100%);
+  background: rgba(20, 110, 104, 0.96);
   box-shadow: 0 18px 34px rgba(20, 110, 104, 0.22);
 }
 
@@ -245,7 +245,7 @@ const emergencyContacts = [
   gap: 14px;
   padding: 16px 18px;
   border-radius: 22px;
-  background: linear-gradient(180deg, rgba(255, 253, 248, 0.98) 0%, rgba(243, 235, 224, 0.92) 100%);
+  background: rgba(255, 253, 248, 0.98);
   border: 1px solid rgba(209, 197, 180, 0.82);
 }
 

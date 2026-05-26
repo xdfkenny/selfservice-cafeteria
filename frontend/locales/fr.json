@@ -17,6 +17,15 @@
     }
   },
   "auth": {
+    "choose": {
+      "title": "Connexion",
+      "heading": "Comment souhaitez-vous vous connecter?",
+      "subtitle": "Choisissez votre méthode préférée pour accéder à la cafétéria.",
+      "faceLabel": "Scan du Visage",
+      "faceDesc": "Connexion rapide par reconnaissance faciale",
+      "manualLabel": "Entrer l'ID",
+      "manualDesc": "Connectez-vous avec votre numéro d'étudiant"
+    },
     "faceScan": {
       "title": "Scannez votre Visage",
       "alignFace": "Alignez votre visage ici",

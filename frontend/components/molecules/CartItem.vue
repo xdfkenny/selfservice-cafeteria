@@ -89,7 +89,7 @@ function useFallbackImage() {
   padding: 14px;
   border: 1px solid rgba(209, 197, 180, 0.9);
   border-radius: 22px;
-  background: linear-gradient(180deg, rgba(255, 251, 244, 0.98) 0%, rgba(247, 241, 230, 0.94) 100%);
+  background: rgba(255, 251, 244, 0.98);
   box-shadow: var(--kiosk-shadow-soft);
 }
 

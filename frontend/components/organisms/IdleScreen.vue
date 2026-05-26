@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import { SUPPORTED_LANGUAGES } from 'shared/constants/index'
 import { useUiStore } from '~/stores/ui.store'
 import { useI18n } from '#imports'
@@ -7,7 +6,6 @@ import { useI18n } from '#imports'
 const emit = defineEmits<{
   selectLanguage: [code: string]
   start: []
-  manualStart: []
   help: []
 }>()
 
@@ -15,12 +13,7 @@ const { t } = useI18n()
 const uiStore = useUiStore()
 const languages = SUPPORTED_LANGUAGES
 
-const announcements = computed(() => [
-  { icon: 'support_agent', text: t('idle.announcements.help') },
-  { icon: 'lunch_dining', text: t('idle.announcements.special') },
-  { icon: 'sell', text: t('idle.announcements.combo') },
-  { icon: 'nutrition', text: t('idle.announcements.healthy') },
-])
+
 </script>
 
 <template>
@@ -37,18 +30,10 @@ const announcements = computed(() => [
             <p class="idle-hero__subtitle">{{ t('idle.tapToStart') }}</p>
           </div>
         </div>
-
-        <div class="idle-hero__support">
-          <div class="idle-hero__poster-tag">
-            <KioskIcon name="touch_app" size="sm" tone="lime" :filled="true" />
-            <span>{{ t('receipt.cafeteria') }}</span>
-          </div>
-          <p>{{ t('idle.announcements.special') }}</p>
-        </div>
       </header>
 
-      <main class="idle-main kiosk-split-layout kiosk-split-layout--side-last">
-        <section class="idle-entry kiosk-split-main">
+      <main class="idle-main">
+        <section class="idle-entry">
           <div class="idle-entry__copy">
             <span class="kiosk-chip kiosk-chip--primary">{{ t('idle.chooseLanguage') }}</span>
             <h2 class="idle-entry__title">{{ t('idle.tapToStart') }}</h2>
@@ -75,32 +60,11 @@ const announcements = computed(() => [
             <KioskButton variant="primary" size="xlarge" icon="touch_app" block @click="emit('start')">
               {{ t('idle.tapToStart') }}
             </KioskButton>
-            <div class="idle-actions__secondary">
-              <KioskButton variant="secondary" size="large" icon="badge" block @click="emit('manualStart')">
-                {{ t('auth.faceScan.enterId') }}
-              </KioskButton>
-              <KioskButton variant="secondary" size="large" icon="support_agent" block @click="emit('help')">
-                {{ t('help.title') }}
-              </KioskButton>
-            </div>
+            <KioskButton variant="secondary" size="large" icon="support_agent" block @click="emit('help')">
+              {{ t('help.title') }}
+            </KioskButton>
           </div>
         </section>
-
-        <aside class="idle-side kiosk-split-side">
-          <div class="idle-side__panel idle-side__panel--teal">
-            <span class="idle-side__label">{{ t('menu.popular') }}</span>
-            <h3>{{ t('idle.announcements.special') }}</h3>
-            <p>{{ t('idle.announcements.combo') }}</p>
-          </div>
-
-          <div class="idle-side__panel">
-            <div v-for="(item, index) in announcements" :key="index" class="idle-info-row">
-              <span class="idle-info-row__index">0{{ index + 1 }}</span>
-              <KioskIcon :name="item.icon" size="sm" tone="accent" :filled="true" />
-              <span class="idle-info-row__text">{{ item.text }}</span>
-            </div>
-          </div>
-        </aside>
       </main>
     </div>
   </div>
@@ -125,7 +89,7 @@ const announcements = computed(() => [
   background:
     radial-gradient(circle at top left, rgba(183, 255, 69, 0.14), transparent 24%),
     radial-gradient(circle at 86% 14%, rgba(20, 110, 104, 0.16), transparent 26%),
-    linear-gradient(180deg, rgba(248, 242, 231, 0.98) 0%, rgba(239, 230, 215, 1) 100%);
+    rgba(248, 242, 231, 0.98);
 }
 
 .idle-shell {
@@ -138,8 +102,7 @@ const announcements = computed(() => [
 }
 
 .idle-hero,
-.idle-entry,
-.idle-side__panel {
+.idle-entry {
   border: 1px solid rgba(209, 197, 180, 0.92);
   border-radius: 32px;
   background: rgba(255, 251, 244, 0.95);
@@ -189,40 +152,7 @@ const announcements = computed(() => [
   font-weight: 700;
 }
 
-.idle-hero__support {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  max-width: 20rem;
-  padding: 18px 20px;
-  border-radius: 24px;
-  background: linear-gradient(135deg, rgba(20, 110, 104, 0.94) 0%, rgba(16, 63, 60, 1) 100%);
-  color: #fff9ef;
-}
-
-.idle-hero__poster-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 34px;
-  padding: 0 12px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
-  font-size: 0.76rem;
-  font-weight: 900;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
-.idle-hero__support p {
-  margin: 0;
-  font-size: 0.92rem;
-  font-weight: 700;
-  line-height: 1.5;
-}
-
 .idle-main {
-  --kiosk-side-width: 360px;
   align-items: stretch;
 }
 
@@ -253,7 +183,7 @@ const announcements = computed(() => [
 .idle-language-panel {
   padding: 18px;
   border-radius: 28px;
-  background: linear-gradient(180deg, rgba(255, 253, 248, 0.98) 0%, rgba(243, 235, 224, 0.92) 100%);
+  background: rgba(255, 253, 248, 0.98);
   border: 1px solid rgba(209, 197, 180, 0.82);
 }
 
@@ -281,90 +211,11 @@ const announcements = computed(() => [
   gap: 12px;
 }
 
-.idle-actions__secondary {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.idle-side {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.idle-side__panel {
-  padding: 18px;
-}
-
-.idle-side__panel--teal {
-  background: linear-gradient(160deg, rgba(20, 110, 104, 0.94) 0%, rgba(16, 63, 60, 1) 100%);
-  color: #fff9ef;
-}
-
-.idle-side__label {
-  display: inline-flex;
-  align-items: center;
-  min-height: 32px;
-  padding: 0 12px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
-  font-size: 0.72rem;
-  font-weight: 900;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
-.idle-side__panel h3 {
-  margin: 14px 0 0;
-  font-family: var(--kiosk-display-font);
-  font-size: 2rem;
-  line-height: 0.9;
-  text-transform: uppercase;
-}
-
-.idle-side__panel p {
-  margin: 10px 0 0;
-  font-size: 0.92rem;
-  font-weight: 700;
-  line-height: 1.5;
-}
-
-.idle-info-row {
-  display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr);
-  gap: 10px;
-  align-items: start;
-  padding: 14px 0;
-  border-bottom: 1px dashed rgba(209, 197, 180, 0.84);
-}
-
-.idle-info-row:last-child {
-  border-bottom: 0;
-}
-
-.idle-info-row__index {
-  color: var(--kiosk-primary-strong);
-  font-family: var(--kiosk-display-font);
-  font-size: 1.16rem;
-  line-height: 0.95;
-}
-
-.idle-info-row__text {
-  color: var(--kiosk-text);
-  font-size: 0.92rem;
-  font-weight: 700;
-  line-height: 1.5;
-}
-
 :global(html.layout-stack) .idle-hero,
-:global(html.layout-stack) .idle-actions__secondary,
 :global(html.viewport-tablet-portrait) .idle-hero,
 :global(html.viewport-tablet-portrait) .idle-language-grid,
 :global(html.viewport-phone) .idle-language-grid,
-:global(html.viewport-phone) .idle-actions__secondary,
-:global(html.viewport-compact) .idle-language-grid,
-:global(html.viewport-compact) .idle-actions__secondary {
+:global(html.viewport-compact) .idle-language-grid {
   grid-template-columns: 1fr;
 }
 

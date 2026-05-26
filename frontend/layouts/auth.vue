@@ -68,7 +68,7 @@ function returnHomeFromHelp() {
   background:
     radial-gradient(circle at 14% 16%, rgba(20, 110, 104, 0.14), transparent 24%),
     radial-gradient(circle at 86% 18%, rgba(229, 157, 79, 0.14), transparent 24%),
-    linear-gradient(180deg, rgba(247, 241, 230, 0.98) 0%, rgba(239, 230, 215, 1) 100%);
+    rgba(247, 241, 230, 0.98);
 }
 
 .auth-layout__utility,

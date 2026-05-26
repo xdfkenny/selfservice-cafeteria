@@ -144,7 +144,7 @@ const dailyFatMax = 65
     calc(var(--kiosk-safe-left) + 18px);
   background:
     radial-gradient(circle at top right, rgba(183, 255, 69, 0.12), transparent 26%),
-    linear-gradient(180deg, rgba(255, 251, 244, 0.98) 0%, rgba(244, 237, 225, 1) 100%);
+    rgba(255, 251, 244, 0.98);
 }
 
 .cart-panel__header {
@@ -278,6 +278,6 @@ const dailyFatMax = 65
   gap: 12px;
   margin-top: auto;
   padding-top: 8px;
-  background: linear-gradient(180deg, rgba(244, 237, 225, 0) 0%, rgba(244, 237, 225, 1) 36%);
+  background: rgba(244, 237, 225, 1);
 }
 </style>

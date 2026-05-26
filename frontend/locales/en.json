@@ -17,6 +17,15 @@
     }
   },
   "auth": {
+    "choose": {
+      "title": "Sign in",
+      "heading": "How would you like to sign in?",
+      "subtitle": "Choose your preferred method to access the cafeteria.",
+      "faceLabel": "Scan Face",
+      "faceDesc": "Quick sign in using facial recognition",
+      "manualLabel": "Enter ID",
+      "manualDesc": "Sign in with your student ID number"
+    },
     "faceScan": {
       "title": "Scan Your Face",
       "alignFace": "Align your face here",

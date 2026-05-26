@@ -193,7 +193,7 @@ function useFallbackImage() {
   overflow: hidden;
   border: 1px solid rgba(209, 197, 180, 0.92);
   border-radius: 28px;
-  background: linear-gradient(180deg, rgba(255, 251, 244, 0.98) 0%, rgba(247, 240, 230, 0.96) 100%);
+  background: rgba(255, 251, 244, 0.98);
   box-shadow: var(--kiosk-shadow-soft);
   transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
@@ -214,7 +214,7 @@ function useFallbackImage() {
   justify-content: space-between;
   gap: 10px;
   padding: 14px 16px;
-  background: linear-gradient(135deg, var(--product-panel) 0%, rgba(255, 250, 244, 0.96) 100%);
+  background: var(--product-panel);
   border-bottom: 1px solid rgba(209, 197, 180, 0.72);
 }
 

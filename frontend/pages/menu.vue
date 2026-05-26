@@ -391,7 +391,7 @@ onMounted(() => {
   gap: 18px;
   padding: 20px;
   margin-bottom: 16px;
-  background: linear-gradient(160deg, rgba(20, 110, 104, 0.96) 0%, rgba(16, 63, 60, 1) 100%);
+  background: rgba(20, 110, 104, 0.96);
   color: #fff9ef;
 }
 

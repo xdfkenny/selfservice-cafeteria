@@ -204,21 +204,20 @@ function handleClick(event: MouseEvent) {
 
 .kiosk-btn--primary :deep(.el-button) {
   border-color: transparent;
-  background:
-    linear-gradient(135deg, color-mix(in srgb, var(--kiosk-panel) 94%, white) 0%, var(--kiosk-panel-deep) 100%);
+  background: var(--kiosk-panel-deep);
+  background-image: none;
   color: #fff8ef;
   box-shadow: 0 18px 34px rgba(20, 110, 104, 0.22);
 }
 
 .kiosk-btn--primary :deep(.el-button:hover) {
-  background:
-    linear-gradient(135deg, color-mix(in srgb, var(--kiosk-panel) 88%, white) 0%, color-mix(in srgb, var(--kiosk-panel-deep) 92%, white) 100%);
+  background: color-mix(in srgb, var(--kiosk-panel-deep) 88%, white);
 }
 
 .kiosk-btn--secondary :deep(.el-button) {
   border-color: rgba(209, 197, 180, 0.92);
-  background:
-    linear-gradient(180deg, rgba(255, 251, 244, 0.98) 0%, rgba(243, 235, 224, 0.92) 100%);
+  background: rgba(255, 251, 244, 0.98);
+  background-image: none;
   color: var(--kiosk-text);
   box-shadow: var(--kiosk-shadow-soft);
 }
@@ -230,8 +229,8 @@ function handleClick(event: MouseEvent) {
 
 .kiosk-btn--danger :deep(.el-button) {
   border-color: rgba(216, 85, 64, 0.18);
-  background:
-    linear-gradient(135deg, color-mix(in srgb, var(--kiosk-danger) 94%, white) 0%, color-mix(in srgb, var(--kiosk-danger) 72%, #8a2114) 100%);
+  background: var(--kiosk-danger);
+  background-image: none;
   color: #fff7f5;
   box-shadow: 0 18px 34px rgba(216, 85, 64, 0.22);
 }

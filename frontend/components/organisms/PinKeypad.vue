@@ -210,7 +210,7 @@ defineExpose({ triggerError, clearAll })
   padding: 22px 20px;
   border: 1px solid rgba(209, 197, 180, 0.92);
   border-radius: 28px;
-  background: linear-gradient(180deg, rgba(255, 251, 244, 0.96) 0%, rgba(243, 235, 224, 0.92) 100%);
+  background: rgba(255, 251, 244, 0.96);
   box-shadow: var(--kiosk-shadow-soft);
 }
 
@@ -289,7 +289,7 @@ defineExpose({ triggerError, clearAll })
   min-height: 92px;
   border: 1px solid rgba(209, 197, 180, 0.92);
   border-radius: 24px;
-  background: linear-gradient(180deg, rgba(255, 251, 244, 0.98) 0%, rgba(243, 235, 224, 0.94) 100%);
+  background: rgba(255, 251, 244, 0.98);
   color: var(--kiosk-text);
   box-shadow: var(--kiosk-shadow-soft);
   cursor: pointer;
@@ -317,7 +317,7 @@ defineExpose({ triggerError, clearAll })
 
 .pin-keypad__key--submit {
   border-color: rgba(20, 110, 104, 0.22);
-  background: linear-gradient(135deg, var(--kiosk-panel) 0%, var(--kiosk-panel-deep) 100%);
+  background: var(--kiosk-panel);
   color: #fff9ef;
 }
 

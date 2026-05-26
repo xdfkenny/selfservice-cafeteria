@@ -1,20 +1,5 @@
 <template>
   <div class="account-page" @click="kioskStore.heartbeat()">
-    <header class="account-hero no-print">
-      <KioskButton variant="secondary" size="large" icon="arrow_back" @click="router.push('/menu')">
-        {{ t('common.back') }}
-      </KioskButton>
-
-      <div class="account-hero__copy">
-        <span class="kiosk-chip kiosk-chip--primary">{{ t('nav.account') }}</span>
-        <h1 class="account-hero__title">{{ t('account.title') }}</h1>
-        <p class="account-hero__text">{{ accountHeaderHint }}</p>
-      </div>
-
-      <KioskButton variant="primary" size="large" icon="restaurant_menu" @click="router.push('/menu')">
-        {{ t('nav.menu') }}
-      </KioskButton>
-    </header>
 
     <div v-if="loading" class="account-loading kiosk-surface">
       <el-skeleton :rows="6" animated />
@@ -242,8 +227,6 @@ const favoriteProducts = computed(() => {
   return productStore.products.filter((product) => userStore.favorites.includes(product.id))
 })
 const canUpdatePin = computed(() => currentPin.value.length >= 4 && newPin.value.length >= 4 && newPin.value === confirmPin.value)
-const accountHeaderHint = computed(() => userStore.profile?.grade || t('account.history'))
-const balancePresentation = computed(() => BALANCE_PRESENTATION[userStore.balanceStatus])
 
 async function onLanguageChange(code: string) {
   if (i18n.setLocale) {
@@ -328,7 +311,6 @@ onMounted(async () => {
   min-height: 100%;
 }
 
-.account-hero,
 .balance-card,
 .account-panel,
 .account-loading {
@@ -336,29 +318,6 @@ onMounted(async () => {
   border-radius: 28px;
   background: rgba(255, 251, 244, 0.95);
   box-shadow: var(--kiosk-shadow-soft);
-}
-
-.account-hero {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 22px;
-}
-
-.account-hero__title {
-  margin: 10px 0 0;
-  font-family: var(--kiosk-display-font);
-  font-size: clamp(2rem, 4vw, 3.4rem);
-  line-height: 0.9;
-  text-transform: uppercase;
-}
-
-.account-hero__text {
-  margin: 10px 0 0;
-  color: var(--kiosk-text-muted);
-  font-size: 0.96rem;
-  font-weight: 700;
 }
 
 .account-loading {
@@ -381,16 +340,16 @@ onMounted(async () => {
 
 .balance-card {
   padding: 22px;
-  background: linear-gradient(160deg, rgba(20, 110, 104, 0.96) 0%, rgba(16, 63, 60, 1) 100%);
+  background: rgba(20, 110, 104, 0.96);
   color: #fff9ef;
 }
 
 .balance-card--warning {
-  background: linear-gradient(160deg, rgba(211, 138, 27, 0.96) 0%, rgba(155, 90, 10, 1) 100%);
+  background: rgba(211, 138, 27, 0.96);
 }
 
 .balance-card--critical {
-  background: linear-gradient(160deg, rgba(216, 85, 64, 0.96) 0%, rgba(138, 38, 22, 1) 100%);
+  background: rgba(216, 85, 64, 0.96);
 }
 
 .balance-card__header {
@@ -591,11 +550,8 @@ onMounted(async () => {
   font-weight: 800;
 }
 
-:global(html.layout-stack) .account-hero,
 :global(html.layout-stack) .pin-dialog-actions,
-:global(html.viewport-phone) .account-hero,
 :global(html.viewport-phone) .pin-dialog-actions,
-:global(html.viewport-compact) .account-hero,
 :global(html.viewport-compact) .pin-dialog-actions {
   align-items: flex-start;
   flex-direction: column;
