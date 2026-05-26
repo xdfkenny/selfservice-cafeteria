@@ -1,23 +1,17 @@
 <template>
   <div class="checkout-page" @click="kioskStore.heartbeat()">
 
-    <section class="checkout-progress checkout-surface no-print">
-      <article
+    <el-steps :active="checkoutActiveStep" finish-status="success" class="checkout-steps no-print">
+      <el-step
         v-for="stage in checkoutStages"
         :key="stage.key"
-        class="checkout-progress__chip"
-        :class="`checkout-progress__chip--${stageStatus(stage.key)}`"
+        :title="stage.label"
       >
-        <KioskIcon
-          :name="stage.icon"
-          size="sm"
-          :tone="stageTone(stage.key)"
-          :filled="stageFilled(stage.key)"
-          :class="{ 'checkout-progress__spin': stage.key === 'processing' && orderStep === 'processing' }"
-        />
-        <span>{{ stage.label }}</span>
-      </article>
-    </section>
+        <template #icon>
+          <KioskIcon :name="stage.icon" size="sm" />
+        </template>
+      </el-step>
+    </el-steps>
 
     <div v-if="loading" class="checkout-loading checkout-surface kiosk-surface">
       <el-skeleton :rows="6" animated />
@@ -56,7 +50,7 @@
       <section class="checkout-stage kiosk-split-main">
         <div v-if="orderStep === 'choose'" class="checkout-panel checkout-surface animate-fade-in">
           <div class="checkout-panel__header">
-            <span class="kiosk-chip kiosk-chip--primary">{{ t('auth.choose.title') }}</span>
+            <el-tag>{{ t('auth.choose.title') }}</el-tag>
             <h2>{{ t('auth.choose.heading') }}</h2>
             <p>{{ t('auth.choose.subtitle') }}</p>
           </div>
@@ -93,7 +87,7 @@
 
         <div v-else-if="orderStep === 'manual'" class="checkout-panel checkout-surface animate-slide-in-up">
           <div class="checkout-panel__header">
-            <span class="kiosk-chip kiosk-chip--primary">{{ t('auth.choose.manualLabel') }}</span>
+            <el-tag>{{ t('auth.choose.manualLabel') }}</el-tag>
             <h2>{{ t('auth.manual.title') }}</h2>
             <p>{{ t('auth.manual.subtitle') }}</p>
           </div>
@@ -123,7 +117,7 @@
 
         <div v-else-if="orderStep === 'review'" class="checkout-panel checkout-surface animate-slide-in-up">
           <div class="checkout-panel__header">
-            <span class="kiosk-chip kiosk-chip--success">{{ t('auth.manual.stageConfirm') }}</span>
+            <el-tag type="success">{{ t('auth.manual.stageConfirm') }}</el-tag>
             <h2>{{ t('auth.faceScan.matchFound') }}</h2>
             <p>{{ t('auth.faceScan.successHint') }}</p>
           </div>
@@ -153,7 +147,7 @@
 
         <div v-else-if="orderStep === 'pin'" class="checkout-panel checkout-surface animate-slide-in-up">
           <div class="checkout-panel__header">
-            <span class="kiosk-chip kiosk-chip--primary">{{ t('checkout.steps.verify') }}</span>
+            <el-tag>{{ t('checkout.steps.verify') }}</el-tag>
             <h2>{{ t('checkout.verifyPin') }}</h2>
             <p>{{ t('checkout.verifyHint') }}</p>
           </div>
@@ -286,28 +280,21 @@ const projectedRemainingBalance = computed(() => {
 
 const canCoverPayment = computed(() => projectedRemainingBalance.value >= 0)
 
-function stageStatus(key: string) {
-  if (key === 'review') return 'done'
-  if (key === 'verify') {
-    if (orderStep.value === 'success' || orderStep.value === 'processing') return 'done'
-    return 'active'
+const checkoutActiveStep = computed(() => {
+  switch (orderStep.value) {
+    case 'choose':
+    case 'face':
+    case 'manual':
+    case 'pin':
+      return 1
+    case 'processing':
+      return 2
+    case 'success':
+      return 3
+    default:
+      return 0
   }
-  if (key === 'processing') return orderStep.value === 'processing' ? 'active' : orderStep.value === 'success' ? 'done' : 'idle'
-  if (key === 'done') return orderStep.value === 'success' ? 'active' : 'idle'
-  return 'idle'
-}
-
-function stageTone(key: string) {
-  const presentation = CHECKOUT_STAGE_PRESENTATION[key] || CHECKOUT_STAGE_PRESENTATION.review
-  const status = stageStatus(key)
-  if (status === 'done') return key === 'review' ? 'success' : presentation.tone
-  if (status === 'active') return presentation.tone
-  return 'steel'
-}
-
-function stageFilled(key: string) {
-  return stageStatus(key) !== 'idle'
-}
+})
 
 onMounted(() => {
   buildOrderFromCart()
@@ -459,41 +446,9 @@ async function onPaymentPinComplete(pin: string) {
   padding: 20px;
 }
 
-.checkout-progress {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-  padding: 16px;
-}
-
-.checkout-progress__chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 58px;
-  padding: 12px 14px;
-  border-radius: 22px;
-  border: 1px solid rgba(209, 197, 180, 0.8);
-  background: rgba(255, 255, 255, 0.72);
-  color: var(--kiosk-text-muted);
-  font-size: 0.86rem;
-  font-weight: 900;
-}
-
-.checkout-progress__chip--active {
-  border-color: rgba(20, 110, 104, 0.26);
-  background: rgba(20, 110, 104, 0.1);
-  color: var(--kiosk-primary-strong);
-}
-
-.checkout-progress__chip--done {
-  border-color: rgba(45, 159, 99, 0.26);
-  background: rgba(45, 159, 99, 0.1);
-  color: var(--kiosk-success);
-}
-
-.checkout-progress__spin {
-  animation: spin 1s linear infinite;
+.checkout-steps {
+  max-width: 600px;
+  margin: 0 auto;
 }
 
 .checkout-loading {
@@ -780,12 +735,6 @@ async function onPaymentPinComplete(pin: string) {
 @keyframes spin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
-}
-
-:global(html.layout-stack) .checkout-progress,
-:global(html.viewport-phone) .checkout-progress,
-:global(html.viewport-compact) .checkout-progress {
-  grid-template-columns: 1fr;
 }
 
 :global(html.layout-stack) .checkout-summary__meta,

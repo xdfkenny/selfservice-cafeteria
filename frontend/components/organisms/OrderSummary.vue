@@ -10,7 +10,7 @@ const props = defineProps<{
 }>()
 
 const { t, locale } = useI18n()
-const isExpanded = ref(true)
+const activeNames = ref(['items'])
 
 const totalQuantity = computed(() => props.order.items.reduce((sum, item) => sum + item.quantity, 0))
 const paymentPresentation = computed(() => PAYMENT_PRESENTATION[props.order.paymentMethod] || PAYMENT_PRESENTATION.balance)
@@ -19,42 +19,35 @@ const paymentMethodLabel = computed(() => {
   if (props.order.paymentMethod === 'split') return t('payment.split')
   return t('payment.balance')
 })
-
-function toggleExpand() {
-  isExpanded.value = !isExpanded.value
-}
 </script>
 
 <template>
   <section class="order-summary">
-    <button type="button" class="order-summary__header" @click="toggleExpand">
-      <div class="order-summary__heading">
-        <span class="kiosk-chip kiosk-chip--primary">{{ t('checkout.steps.review') }}</span>
-        <div>
-          <h3 class="order-summary__title">{{ t('cart.title') }}</h3>
-          <p class="order-summary__subtitle">{{ t('cart.itemCount', { count: totalQuantity }) }}</p>
-        </div>
-      </div>
-      <span class="order-summary__toggle">
-        <KioskIcon :name="isExpanded ? 'expand_less' : 'expand_more'" size="lg" tone="steel" />
-      </span>
-    </button>
-
-    <transition name="fade">
-      <div v-if="isExpanded" class="order-summary__items">
-        <div
-          v-for="(item, index) in order.items"
-          :key="`${item.productId}-${index}`"
-          class="order-summary__item"
-        >
-          <div class="order-summary__item-copy">
-            <span class="order-summary__item-name">{{ item.name[locale] || item.name.en }}</span>
-            <span class="order-summary__item-meta">{{ t(`product.portions.${item.portion}`) }} � x{{ item.quantity }}</span>
+    <el-collapse v-model="activeNames" accordion>
+      <el-collapse-item name="items" :title="t('cart.title')">
+        <template #title>
+          <el-tag>{{ t('checkout.steps.review') }}</el-tag>
+          <div class="order-summary__heading">
+            <h3 class="order-summary__title">{{ t('cart.title') }}</h3>
+            <p class="order-summary__subtitle">{{ t('cart.itemCount', { count: totalQuantity }) }}</p>
           </div>
-          <strong class="order-summary__item-price">{{ formatCurrency(item.unitPrice * item.quantity) }}</strong>
+        </template>
+
+        <div class="order-summary__items">
+          <div
+            v-for="(item, index) in order.items"
+            :key="`${item.productId}-${index}`"
+            class="order-summary__item"
+          >
+            <div class="order-summary__item-copy">
+              <span class="order-summary__item-name">{{ item.name[locale] || item.name.en }}</span>
+              <span class="order-summary__item-meta">{{ t(`product.portions.${item.portion}`) }} x{{ item.quantity }}</span>
+            </div>
+            <strong class="order-summary__item-price">{{ formatCurrency(item.unitPrice * item.quantity) }}</strong>
+          </div>
         </div>
-      </div>
-    </transition>
+      </el-collapse-item>
+    </el-collapse>
 
     <div class="order-summary__totals">
       <div class="order-summary__row">
@@ -108,22 +101,34 @@ function toggleExpand() {
   box-shadow: var(--kiosk-shadow-soft);
 }
 
-.order-summary__header {
+.order-summary :deep(.el-collapse) {
+  border: 0;
+}
+
+.order-summary :deep(.el-collapse-item__header) {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 14px;
+  gap: 12px;
+  height: auto;
   padding: 0;
   border: 0;
   background: transparent;
-  text-align: left;
-  cursor: pointer;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.order-summary :deep(.el-collapse-item__wrap) {
+  border: 0;
+}
+
+.order-summary :deep(.el-collapse-item__content) {
+  padding: 12px 0 0;
 }
 
 .order-summary__heading {
   display: flex;
-  align-items: center;
-  gap: 12px;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .order-summary__title {
@@ -136,21 +141,10 @@ function toggleExpand() {
 }
 
 .order-summary__subtitle {
-  margin: 6px 0 0;
+  margin: 0;
   color: var(--kiosk-text-muted);
   font-size: 0.84rem;
   font-weight: 800;
-}
-
-.order-summary__toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.78);
-  border: 1px solid rgba(209, 197, 180, 0.9);
 }
 
 .order-summary__items {
@@ -280,17 +274,6 @@ function toggleExpand() {
   margin-top: 4px;
   color: var(--kiosk-text);
   font-weight: 900;
-}
-
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.18s ease, transform 0.18s ease;
-}
-
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
-  transform: translateY(-6px);
 }
 
 :global(html.layout-stack) .order-summary__heading,

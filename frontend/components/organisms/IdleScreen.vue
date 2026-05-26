@@ -35,7 +35,7 @@ const languages = SUPPORTED_LANGUAGES
       <main class="idle-main">
         <section class="idle-entry">
           <div class="idle-entry__copy">
-            <span class="kiosk-chip kiosk-chip--primary">{{ t('idle.chooseLanguage') }}</span>
+            <el-tag>{{ t('idle.chooseLanguage') }}</el-tag>
             <h2 class="idle-entry__title">{{ t('idle.tapToStart') }}</h2>
             <p class="idle-entry__text">{{ t('idle.announcements.help') }}</p>
           </div>

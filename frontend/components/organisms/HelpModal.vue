@@ -39,7 +39,7 @@ const emergencyContacts = [
             <KioskIcon name="support_agent" size="xl" tone="lime" :filled="true" />
           </div>
           <div class="help-hero__copy">
-            <span class="kiosk-chip kiosk-chip--primary">{{ t('help.title') }}</span>
+            <el-tag>{{ t('help.title') }}</el-tag>
             <h1 class="help-hero__title">{{ t('help.title') }}</h1>
             <p class="help-hero__text">{{ t('idle.announcements.help') }}</p>
           </div>

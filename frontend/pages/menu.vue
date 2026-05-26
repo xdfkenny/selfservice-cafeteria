@@ -2,7 +2,7 @@
   <div class="menu-page" @click="kioskStore.heartbeat()">
     <section class="menu-hero no-print">
       <div class="menu-hero__copy">
-        <span class="kiosk-chip kiosk-chip--primary">{{ t('nav.menu') }}</span>
+        <el-tag>{{ t('nav.menu') }}</el-tag>
         <h1 class="menu-hero__title">{{ t('menu.title') }}</h1>
         <p class="menu-hero__text">
           {{ cartStore.isCartEmpty ? t('menu.search.placeholder') : t('cart.checkout') }}
@@ -37,11 +37,11 @@
       />
 
       <div class="menu-filters">
-        <span v-if="searchText" class="kiosk-chip">{{ searchText }}</span>
-        <span v-if="activeCategory !== 'all'" class="kiosk-chip kiosk-chip--primary">{{ activeCategoryLabel }}</span>
-        <span v-if="!cartStore.isCartEmpty" class="kiosk-chip kiosk-chip--success">
+        <el-tag v-if="searchText">{{ searchText }}</el-tag>
+        <el-tag v-if="activeCategory !== 'all'">{{ activeCategoryLabel }}</el-tag>
+        <el-tag v-if="!cartStore.isCartEmpty" type="success">
           {{ t('cart.itemCount', { count: cartStore.itemCount }) }}
-        </span>
+        </el-tag>
       </div>
     </section>
 
@@ -61,7 +61,7 @@
       <section class="menu-browse kiosk-split-main">
         <article v-if="mealOfTheDay" class="menu-feature no-print">
           <div class="menu-feature__copy">
-            <span class="kiosk-chip kiosk-chip--warning">{{ t('menu.mealOfTheDay') }}</span>
+            <el-tag type="warning">{{ t('menu.mealOfTheDay') }}</el-tag>
             <h2>{{ mealName(mealOfTheDay) }}</h2>
             <p>{{ mealDescription(mealOfTheDay) }}</p>
           </div>
@@ -84,7 +84,7 @@
         <div class="menu-rail__panel kiosk-sticky-panel">
           <header class="menu-rail__header">
             <div>
-              <span class="kiosk-chip kiosk-chip--primary">{{ t('cart.title') }}</span>
+              <el-tag>{{ t('cart.title') }}</el-tag>
               <h2>{{ t('cart.title') }}</h2>
               <p>{{ cartStore.isCartEmpty ? t('cart.browseMenu') : t('cart.checkout') }}</p>
             </div>
@@ -94,13 +94,7 @@
             </div>
           </header>
 
-          <div v-if="cartStore.isCartEmpty" class="menu-rail__empty">
-            <div class="menu-rail__empty-badge">
-              <KioskIcon name="shopping_cart" size="xl" tone="steel" :filled="true" />
-            </div>
-            <h3>{{ t('cart.empty') }}</h3>
-            <p>{{ t('cart.browseMenu') }}</p>
-          </div>
+          <el-empty v-if="cartStore.isCartEmpty" :description="t('cart.empty')" :image-size="100" />
 
           <template v-else>
             <div class="menu-rail__list kiosk-scroll-panel">
@@ -475,44 +469,6 @@ onMounted(() => {
   font-size: 1.8rem;
   line-height: 0.92;
   color: var(--kiosk-accent);
-}
-
-.menu-rail__empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  padding: 24px 16px;
-  text-align: center;
-  border-radius: 24px;
-  background: rgba(243, 235, 224, 0.78);
-}
-
-.menu-rail__empty-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 88px;
-  height: 88px;
-  border-radius: 26px;
-  background: rgba(255, 255, 255, 0.76);
-}
-
-.menu-rail__empty h3,
-.menu-rail__empty p {
-  margin: 0;
-}
-
-.menu-rail__empty h3 {
-  font-family: var(--kiosk-display-font);
-  font-size: 1.6rem;
-  line-height: 0.94;
-  text-transform: uppercase;
-}
-
-.menu-rail__empty p {
-  color: var(--kiosk-text-muted);
-  font-weight: 700;
 }
 
 .menu-rail__list {

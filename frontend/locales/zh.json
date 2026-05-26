@@ -296,7 +296,16 @@
       "mockReady": "模拟描述符已就绪。请与学生信息一起保存。",
       "saved": "{name} 已用 {engine} 注册。",
       "saveFailed": "人脸注册失败。",
-      "refreshed": "人脸列表已刷新。"
+      "refreshed": "人脸列表已刷新。",
+      "readOnly": "只读",
+      "writeAccess": "写入",
+      "updateFace": "更新",
+      "deleteFace": "删除",
+      "pinKeep": "留空则保持当前PIN",
+      "updated": "{name} 已更新。",
+      "updateFailed": "人脸更新失败。",
+      "deleted": "人脸已删除。",
+      "deleteFailed": "人脸删除失败。"
     }
   },
   "help": {

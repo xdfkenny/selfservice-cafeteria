@@ -2,18 +2,10 @@
   <NuxtLayout>
     <NuxtPage />
   </NuxtLayout>
-  <ClientOnly>
-    <Toaster
-      rich-colors
-      position="top-center"
-      :toast-options="toastOptions"
-    />
-  </ClientOnly>
 </template>
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { Toaster } from 'vue-sonner'
 import { useKioskStore } from './stores/kiosk.store'
 import { useUiStore } from './stores/ui.store'
 import { useHead, useI18n } from '#imports'
@@ -66,14 +58,6 @@ const htmlClass = computed(() => {
     viewportClass.value,
   ].filter(Boolean).join(' ')
 })
-
-const toastOptions = {
-  style: {
-    fontSize: '1.1rem',
-    padding: '18px 22px',
-    borderRadius: '8px',
-  },
-}
 
 useHead({
   htmlAttrs: {

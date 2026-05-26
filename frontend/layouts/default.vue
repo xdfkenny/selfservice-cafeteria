@@ -11,7 +11,7 @@
 
       <section class="shell-context" aria-live="polite">
         <div class="shell-context__copy">
-          <span class="kiosk-chip kiosk-chip--primary">{{ pageContextLabel }}</span>
+            <el-tag>{{ pageContextLabel }}</el-tag>
           <h1 class="shell-context__title">{{ pageContextValue }}</h1>
           <p class="shell-context__hint">{{ pageContextHint }}</p>
         </div>

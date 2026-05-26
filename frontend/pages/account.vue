@@ -26,9 +26,9 @@
             </div>
 
             <div v-if="userStore.balanceStatus !== 'healthy'" class="balance-card__status">
-              <span class="kiosk-chip" :class="userStore.balanceStatus === 'critical' ? 'kiosk-chip--danger' : 'kiosk-chip--warning'">
+              <el-tag :type="userStore.balanceStatus === 'critical' ? 'danger' : 'warning'">
                 {{ userStore.balanceStatus === 'critical' ? t('account.criticalBalance') : t('account.lowBalance') }}
-              </span>
+              </el-tag>
             </div>
           </article>
 
@@ -88,10 +88,7 @@
                 :transaction="tx"
               />
             </div>
-            <div v-else class="account-panel__empty">
-              <KioskIcon name="receipt_long" size="lg" tone="steel" :filled="true" />
-              <p>{{ t('account.noHistory') }}</p>
-            </div>
+            <el-empty v-else :description="t('account.noHistory')" :image-size="80" />
           </article>
 
           <article class="account-panel">
@@ -123,10 +120,7 @@
                 <strong class="favorite-card__price">{{ formatCurrency(product.price) }}</strong>
               </button>
             </div>
-            <div v-else class="account-panel__empty">
-              <KioskIcon name="favorite" size="lg" tone="steel" :filled="true" />
-              <p>{{ t('account.noFavorites') }}</p>
-            </div>
+            <el-empty v-else :description="t('account.noFavorites')" :image-size="80" />
           </article>
         </section>
       </div>
@@ -428,21 +422,6 @@ onMounted(async () => {
   margin-top: 8px;
   color: var(--kiosk-text-muted);
   font-size: 0.9rem;
-  font-weight: 700;
-}
-
-.account-panel__empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  padding: 24px 16px;
-  text-align: center;
-  color: var(--kiosk-text-muted);
-}
-
-.account-panel__empty p {
-  margin: 0;
   font-weight: 700;
 }
 

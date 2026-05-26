@@ -296,7 +296,16 @@
       "mockReady": "Descriptor mock listo. Guardalo con los datos del estudiante.",
       "saved": "{name} registrado con {engine}.",
       "saveFailed": "No se pudo registrar el rostro.",
-      "refreshed": "Lista de rostros actualizada."
+      "refreshed": "Lista de rostros actualizada.",
+      "readOnly": "Solo lectura",
+      "writeAccess": "Escritura",
+      "updateFace": "Actualizar",
+      "deleteFace": "Eliminar",
+      "pinKeep": "Dejar en blanco para mantener el actual",
+      "updated": "{name} actualizado.",
+      "updateFailed": "Error al actualizar rostro.",
+      "deleted": "Rostro eliminado.",
+      "deleteFailed": "Error al eliminar rostro."
     }
   },
   "help": {

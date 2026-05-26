@@ -47,22 +47,17 @@ const dailyFatMax = 65
     <div class="cart-panel">
       <header class="cart-panel__header">
         <div>
-          <span class="kiosk-chip kiosk-chip--primary">{{ t('cart.title') }}</span>
+              <el-tag>{{ t('cart.title') }}</el-tag>
           <h2 class="cart-panel__title">{{ t('cart.title') }}</h2>
         </div>
         <KioskButton variant="ghost" size="small" icon="close" icon-only @click="emit('close')" />
       </header>
 
-      <div v-if="isEmpty" class="cart-panel__empty">
-        <div class="cart-panel__empty-badge">
-          <KioskIcon name="shopping_cart" size="xl" tone="steel" :filled="true" />
-        </div>
-        <h3>{{ t('cart.empty') }}</h3>
-        <p>{{ t('cart.browseMenu') }}</p>
+      <el-empty v-if="isEmpty" :description="t('cart.empty')" :image-size="120">
         <KioskButton variant="primary" size="large" icon="restaurant_menu" @click="emit('addMore')">
           {{ t('cart.browseMenu') }}
         </KioskButton>
-      </div>
+      </el-empty>
 
       <template v-else>
         <div class="cart-panel__items">
@@ -170,42 +165,6 @@ const dailyFatMax = 65
   border-radius: 28px;
   background: rgba(255, 251, 244, 0.94);
   box-shadow: var(--kiosk-shadow-soft);
-}
-
-.cart-panel__empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  padding: 30px 22px;
-  text-align: center;
-}
-
-.cart-panel__empty-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 92px;
-  height: 92px;
-  border-radius: 28px;
-  background: rgba(243, 235, 224, 0.9);
-}
-
-.cart-panel__empty h3,
-.cart-panel__empty p {
-  margin: 0;
-}
-
-.cart-panel__empty h3 {
-  font-family: var(--kiosk-display-font);
-  font-size: 1.8rem;
-  line-height: 0.95;
-  text-transform: uppercase;
-}
-
-.cart-panel__empty p {
-  color: var(--kiosk-text-muted);
-  font-weight: 700;
 }
 
 .cart-panel__items {

@@ -1,29 +1,17 @@
 <template>
   <div class="auth-page">
-    <section class="auth-progress no-print">
-      <article
-        v-for="(stage, index) in stageItems"
-        :key="stage.label"
-        class="auth-progress__chip"
-        :class="{
-          'auth-progress__chip--active': activeStageIndex === index,
-          'auth-progress__chip--done': activeStageIndex > index,
-        }"
-      >
-        <KioskIcon
-          :name="stage.icon"
-          size="sm"
-          :tone="activeStageIndex > index ? 'success' : activeStageIndex === index ? 'primary' : 'steel'"
-          :filled="activeStageIndex >= index"
-        />
-        <span>{{ stage.label }}</span>
-      </article>
-    </section>
+    <el-steps v-if="step !== 'choose'" :active="Math.max(0, activeStageIndex)" finish-status="success" class="auth-steps no-print">
+      <el-step v-for="stage in stageItems" :key="stage.label" :title="stage.label">
+        <template #icon>
+          <KioskIcon :name="stage.icon" size="sm" />
+        </template>
+      </el-step>
+    </el-steps>
 
     <div v-if="step === 'choose'" class="auth-stage animate-fade-in">
       <section class="auth-card auth-card--narrow">
         <div class="auth-card__band">
-          <span class="kiosk-chip kiosk-chip--primary">{{ t('auth.choose.title') }}</span>
+          <el-tag>{{ t('auth.choose.title') }}</el-tag>
           <h1 class="auth-card__title">{{ t('auth.choose.heading') }}</h1>
           <p class="auth-card__copy">{{ t('auth.choose.subtitle') }}</p>
         </div>
@@ -62,7 +50,7 @@
     <div v-else-if="step === 'manual'" class="auth-stage animate-slide-in-up">
       <section class="auth-card auth-card--narrow">
         <div class="auth-card__band">
-          <span class="kiosk-chip kiosk-chip--primary">{{ stageItems[0].label }}</span>
+          <el-tag>{{ stageItems[0].label }}</el-tag>
           <h1 class="auth-card__title">{{ t('auth.manual.title') }}</h1>
           <p class="auth-card__copy">{{ t('auth.manual.subtitle') }}</p>
         </div>
@@ -94,7 +82,7 @@
     <div v-else-if="step === 'review'" class="auth-stage animate-slide-in-up">
       <section class="review-card">
         <div class="review-card__header">
-          <span class="kiosk-chip kiosk-chip--success">{{ stageItems[1].label }}</span>
+          <el-tag type="success">{{ stageItems[1].label }}</el-tag>
           <h2 class="review-card__title">{{ t('auth.faceScan.matchFound') }}</h2>
           <p class="review-card__copy">{{ t('auth.faceScan.successHint') }}</p>
         </div>
@@ -129,7 +117,7 @@
     <div v-else-if="step === 'pin'" class="auth-stage auth-stage--pin animate-slide-in-up">
       <section class="auth-card auth-card--narrow">
         <div class="auth-card__band">
-          <span class="kiosk-chip kiosk-chip--primary">{{ stageItems[2].label }}</span>
+          <el-tag>{{ stageItems[2].label }}</el-tag>
           <h2 class="auth-card__title">{{ t('checkout.verifyPin') }}</h2>
           <p class="auth-card__copy">{{ t('auth.pin.enterPin', { length: '4-6' }) }}</p>
         </div>
@@ -372,37 +360,9 @@ function getPostLoginTarget() {
   gap: 18px;
 }
 
-.auth-progress {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.auth-progress__chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 64px;
-  padding: 14px 16px;
-  border-radius: 24px;
-  border: 1px solid rgba(209, 197, 180, 0.92);
-  background: rgba(255, 251, 244, 0.9);
-  color: var(--kiosk-text-muted);
-  font-size: 0.9rem;
-  font-weight: 900;
-  box-shadow: var(--kiosk-shadow-soft);
-}
-
-.auth-progress__chip--active {
-  border-color: rgba(20, 110, 104, 0.26);
-  background: rgba(20, 110, 104, 0.1);
-  color: var(--kiosk-primary-strong);
-}
-
-.auth-progress__chip--done {
-  border-color: rgba(45, 159, 99, 0.24);
-  background: rgba(45, 159, 99, 0.1);
-  color: var(--kiosk-success);
+.auth-steps {
+  max-width: 480px;
+  margin: 0 auto;
 }
 
 .auth-stage {
@@ -668,12 +628,6 @@ function getPostLoginTarget() {
   font-weight: 700;
   color: var(--kiosk-text-muted);
   line-height: 1.4;
-}
-
-:global(html.layout-stack) .auth-progress,
-:global(html.viewport-phone) .auth-progress,
-:global(html.viewport-compact) .auth-progress {
-  grid-template-columns: 1fr;
 }
 
 :global(html.layout-stack) .auth-card__actions,

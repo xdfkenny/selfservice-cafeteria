@@ -3,7 +3,7 @@
     <div v-if="activeOrder && activeUser" class="confirmation-layout kiosk-split-layout kiosk-split-layout--side-first">
       <section class="confirmation-hero kiosk-split-side">
         <div class="confirmation-hero__status">
-          <span class="kiosk-chip kiosk-chip--success">{{ t('checkout.steps.done') }}</span>
+          <el-tag type="success">{{ t('checkout.steps.done') }}</el-tag>
           <div class="confirmation-hero__badge">
             <KioskIcon name="check_circle" size="xl" tone="success" :filled="true" />
           </div>

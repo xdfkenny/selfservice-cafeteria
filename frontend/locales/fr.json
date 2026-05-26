@@ -296,7 +296,16 @@
       "mockReady": "Descripteur mock pret. Enregistrez-le avec les infos eleve.",
       "saved": "{name} enregistre avec {engine}.",
       "saveFailed": "Echec de l'enregistrement facial.",
-      "refreshed": "Liste des visages actualisee."
+      "refreshed": "Liste des visages actualisee.",
+      "readOnly": "Lecture seule",
+      "writeAccess": "Ecriture",
+      "updateFace": "Actualiser",
+      "deleteFace": "Supprimer",
+      "pinKeep": "Laisser vide pour conserver l'actuel",
+      "updated": "{name} actualise.",
+      "updateFailed": "Echec de la mise a jour faciale.",
+      "deleted": "Visage supprime.",
+      "deleteFailed": "Echec de la suppression faciale."
     }
   },
   "help": {

@@ -296,7 +296,16 @@
       "mockReady": "Mock descriptor ready. Save it with the student info.",
       "saved": "{name} enrolled with {engine}.",
       "saveFailed": "Face enrollment failed.",
-      "refreshed": "Face list refreshed."
+      "refreshed": "Face list refreshed.",
+      "readOnly": "Read",
+      "writeAccess": "Write",
+      "updateFace": "Update",
+      "deleteFace": "Delete",
+      "pinKeep": "Leave blank to keep current",
+      "updated": "{name} updated.",
+      "updateFailed": "Face update failed.",
+      "deleted": "Face deleted.",
+      "deleteFailed": "Face deletion failed."
     }
   },
   "help": {
