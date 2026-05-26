@@ -1,149 +1,102 @@
 <template>
-  <div class="menu-page" @click="kioskStore.heartbeat()">
-    <section class="menu-hero no-print">
-      <div class="menu-hero__copy">
-        <el-tag>{{ t('nav.menu') }}</el-tag>
-        <h1 class="menu-hero__title">{{ t('menu.title') }}</h1>
-        <p class="menu-hero__text">
-          {{ cartStore.isCartEmpty ? t('menu.search.placeholder') : t('cart.checkout') }}
-        </p>
+  <div class="mcd-menu" @click="kioskStore.heartbeat()">
+
+    <div class="mcd-toolbar no-print">
+      <div class="mcd-toolbar__search">
+        <KioskInput
+          v-model="searchText"
+          :placeholder="t('menu.search.placeholder')"
+          prefix-icon="search"
+          clearable
+          @update:model-value="onSearchChange"
+        />
       </div>
 
-      <div class="menu-hero__stats">
-        <div class="menu-stat">
-          <span class="menu-stat__label">{{ t('menu.popular') }}</span>
-          <strong class="menu-stat__value">{{ productStore.filteredProducts.length }}</strong>
-        </div>
-        <div class="menu-stat menu-stat--accent">
-          <span class="menu-stat__label">{{ t('cart.itemCount', { count: cartStore.itemCount }) }}</span>
-          <strong class="menu-stat__value">{{ formatCurrency(cartStore.total) }}</strong>
-        </div>
-      </div>
-    </section>
-
-    <section class="menu-toolbar no-print">
-      <KioskInput
-        v-model="searchText"
-        :placeholder="t('menu.search.placeholder')"
-        prefix-icon="search"
-        clearable
-        @update:model-value="onSearchChange"
-      />
-
-      <CategoryNav
-        :categories="categoryList"
-        :active="activeCategory"
-        @change="onCategoryChange"
-      />
-
-      <div class="menu-filters">
-        <el-tag v-if="searchText">{{ searchText }}</el-tag>
-        <el-tag v-if="activeCategory !== 'all'">{{ activeCategoryLabel }}</el-tag>
-        <el-tag v-if="!cartStore.isCartEmpty" type="success">
-          {{ t('cart.itemCount', { count: cartStore.itemCount }) }}
-        </el-tag>
-      </div>
-    </section>
-
-    <div v-if="productStore.products.length === 0 && !error" class="menu-loading">
-      <SkeletonCard v-for="i in 6" :key="i" />
+      <button class="mcd-toolbar__cart-btn" @click="cartOpen = !cartOpen">
+        <KioskIcon name="shopping_cart" size="md" tone="white" />
+        <span v-if="!cartStore.isCartEmpty" class="mcd-toolbar__cart-badge">{{ cartStore.itemCount }}</span>
+      </button>
     </div>
 
-    <div v-else-if="error" class="menu-error">
-      <KioskIcon name="warning" size="xl" tone="danger" :filled="true" />
-      <p>{{ t('common.error') }}</p>
-      <KioskButton variant="primary" size="large" icon="refresh" @click="loadProducts">
-        {{ t('common.retry') }}
-      </KioskButton>
-    </div>
+    <div class="mcd-body" :class="{ 'mcd-body--cart-open': cartOpen }">
+      <div class="mcd-browse">
+        <CategoryNav
+          :categories="categoryList"
+          :active="activeCategory"
+          @change="onCategoryChange"
+        />
 
-    <div v-else class="menu-workspace kiosk-split-layout kiosk-split-layout--side-last">
-      <section class="menu-browse kiosk-split-main">
-        <article v-if="mealOfTheDay" class="menu-feature no-print">
-          <div class="menu-feature__copy">
-            <el-tag type="warning">{{ t('menu.mealOfTheDay') }}</el-tag>
-            <h2>{{ mealName(mealOfTheDay) }}</h2>
-            <p>{{ mealDescription(mealOfTheDay) }}</p>
-          </div>
-          <div class="menu-feature__actions">
-            <span class="menu-feature__price">{{ formatCurrency(mealOfTheDay.price) }}</span>
-            <KioskButton variant="primary" size="large" icon="shopping_cart" @click="onAddToCart(mealOfTheDay)">
-              {{ t('menu.addToCart') }}
-            </KioskButton>
-          </div>
-        </article>
+        <div v-if="productStore.products.length === 0 && !error" class="mcd-loading">
+          <SkeletonCard v-for="i in 6" :key="i" />
+        </div>
+
+        <div v-else-if="error" class="mcd-error">
+          <KioskIcon name="warning" size="xl" tone="danger" :filled="true" />
+          <p>{{ t('common.error') }}</p>
+          <KioskButton variant="primary" size="large" icon="refresh" @click="loadProducts">
+            {{ t('common.retry') }}
+          </KioskButton>
+        </div>
 
         <ProductGrid
+          v-else
           :products="productStore.filteredProducts"
           @add-to-cart="onAddToCart"
           @quick-add="onQuickAdd"
         />
-      </section>
+      </div>
 
-      <aside class="menu-rail kiosk-split-side no-print">
-        <div class="menu-rail__panel kiosk-sticky-panel">
-          <header class="menu-rail__header">
-            <div>
-              <el-tag>{{ t('cart.title') }}</el-tag>
-              <h2>{{ t('cart.title') }}</h2>
-              <p>{{ cartStore.isCartEmpty ? t('cart.browseMenu') : t('cart.checkout') }}</p>
-            </div>
-            <div class="menu-rail__header-total">
-              <span>{{ t('cart.total') }}</span>
-              <strong>{{ formatCurrency(cartStore.total) }}</strong>
-            </div>
-          </header>
+      <transition name="mcd-cart-slide">
+        <aside v-if="cartOpen" class="mcd-cart no-print">
+          <div class="mcd-cart__header">
+            <h2 class="mcd-cart__title">{{ t('cart.title') }}</h2>
+            <button class="mcd-cart__close" @click="cartOpen = false">
+              <KioskIcon name="close" size="sm" tone="steel" />
+            </button>
+          </div>
 
-          <el-empty v-if="cartStore.isCartEmpty" :description="t('cart.empty')" :image-size="100" />
+          <el-empty v-if="cartStore.isCartEmpty" :description="t('cart.empty')" :image-size="80" />
 
           <template v-else>
-            <div class="menu-rail__list kiosk-scroll-panel">
+            <div class="mcd-cart__items">
               <CartItem
                 v-for="(item, index) in cartStore.items"
                 :key="`${item.productId}-${index}`"
                 :item="item"
                 editable
+                stacked
                 @update-quantity="(item: any, qty: number) => cartStore.updateQuantity(item.productId, qty)"
                 @remove="(item: any) => cartStore.removeItem(item.productId)"
               />
             </div>
 
-            <div class="menu-rail__totals">
-              <div class="menu-rail__row">
+            <div class="mcd-cart__totals">
+              <div class="mcd-cart__row">
                 <span>{{ t('cart.subtotal') }}</span>
                 <strong>{{ formatCurrency(cartStore.subtotal) }}</strong>
               </div>
-              <div
-                v-for="discount in cartStore.discounts"
-                :key="discount.label"
-                class="menu-rail__row menu-rail__row--discount"
-              >
+              <div v-for="discount in cartStore.discounts" :key="discount.label" class="mcd-cart__row mcd-cart__row--discount">
                 <span>{{ discount.label }}</span>
                 <strong>-{{ formatCurrency(discount.amount) }}</strong>
               </div>
-              <div class="menu-rail__row menu-rail__row--final">
+              <div class="mcd-cart__row mcd-cart__row--total">
                 <span>{{ t('cart.total') }}</span>
                 <strong>{{ formatCurrency(cartStore.total) }}</strong>
               </div>
             </div>
 
-            <div class="menu-rail__actions">
-              <KioskButton variant="secondary" size="large" icon="person" block @click="router.push('/account')">
-                {{ t('nav.account') }}
-              </KioskButton>
-              <KioskButton variant="primary" size="xlarge" icon="shopping_cart_checkout" block @click="router.push('/checkout')">
-                {{ t('cart.checkout') }}
-              </KioskButton>
-            </div>
+            <KioskButton variant="primary" size="xlarge" icon="shopping_cart_checkout" block @click="router.push('/checkout')">
+              {{ t('cart.checkout') }}
+            </KioskButton>
           </template>
-        </div>
-      </aside>
+        </aside>
+      </transition>
     </div>
 
-    <footer v-if="!cartStore.isCartEmpty" class="menu-cart-bar no-print">
-      <div>
-        <span class="menu-cart-bar__label">{{ t('cart.itemCount', { count: cartStore.itemCount }) }}</span>
-        <strong class="menu-cart-bar__amount">{{ formatCurrency(cartStore.total) }}</strong>
+    <footer v-if="!cartStore.isCartEmpty && !cartOpen" class="mcd-cart-bar no-print">
+      <div class="mcd-cart-bar__info">
+        <span class="mcd-cart-bar__count">{{ cartStore.itemCount }} {{ t('cart.itemCount', { count: cartStore.itemCount }) }}</span>
+        <strong class="mcd-cart-bar__total">{{ formatCurrency(cartStore.total) }}</strong>
       </div>
       <KioskButton variant="primary" size="large" icon="shopping_cart_checkout" @click="router.push('/checkout')">
         {{ t('cart.checkout') }}
@@ -155,7 +108,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import type { Product } from 'shared/types/index'
-import { CATEGORY_TRANSLATION_KEYS } from '~/constants/kioskPresentation'
 import { useCartAnimation } from '~/composables/useCartAnimation'
 import { useKioskAudio } from '~/composables/useKioskAudio'
 import { useKioskToast } from '~/composables/useKioskToast'
@@ -177,10 +129,9 @@ const cartAnimation = useCartAnimation()
 const searchText = ref('')
 const activeCategory = ref('all')
 const error = ref(false)
+const cartOpen = ref(false)
 
 const categoryList = computed(() => ['all', ...productStore.categories])
-const activeCategoryLabel = computed(() => t(CATEGORY_TRANSLATION_KEYS[activeCategory.value] || 'menu.categories.all'))
-const mealOfTheDay = computed(() => productStore.mealOfTheDay)
 
 function onSearchChange(value: string | number) {
   const nextValue = String(value)
@@ -209,14 +160,6 @@ function productName(product: Product) {
   return product.name[locale.value] || product.name.en
 }
 
-function mealName(product: Product) {
-  return product.name[locale.value] || product.name.en
-}
-
-function mealDescription(product: Product) {
-  return product.description[locale.value] || product.description.en
-}
-
 async function addProduct(product: Product) {
   cartStore.addItem(product, 'regular')
   toast.showSuccess(t('menu.addedToast', { name: productName(product) }), formatCurrency(product.price))
@@ -226,6 +169,7 @@ async function addProduct(product: Product) {
 
 function onAddToCart(product: Product) {
   addProduct(product)
+  cartOpen.value = true
 }
 
 function onQuickAdd(product: Product) {
@@ -252,351 +196,311 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.menu-page {
+.mcd-menu {
   display: flex;
   flex-direction: column;
-  gap: 16px;
   min-height: 100%;
+  background:
+    linear-gradient(180deg, rgba(255, 250, 244, 0.9), rgba(244, 237, 225, 0.94));
 }
 
-.menu-hero,
-.menu-toolbar,
-.menu-feature,
-.menu-rail__panel,
-.menu-error,
-.menu-cart-bar {
-  border: 1px solid rgba(209, 197, 180, 0.92);
-  border-radius: 28px;
-  background: rgba(255, 251, 244, 0.95);
+.mcd-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  padding: 18px 20px 12px;
+  background: transparent;
+  flex-shrink: 0;
+}
+
+.mcd-toolbar__search {
+  width: min(100%, 460px);
+  margin-left: auto;
+}
+
+.mcd-toolbar__search :deep(.kiosk-input) {
+  background: rgba(255, 251, 244, 0.96);
+  border-color: rgba(209, 197, 180, 0.92);
+  color: var(--kiosk-text);
+  border-radius: 999px;
   box-shadow: var(--kiosk-shadow-soft);
 }
 
-.menu-hero {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 18px;
-  padding: 22px;
-}
-
-.menu-hero__title {
-  margin: 10px 0 0;
-  font-family: var(--kiosk-display-font);
-  font-size: clamp(2.2rem, 4vw, 3.8rem);
-  line-height: 0.9;
-  text-transform: uppercase;
-}
-
-.menu-hero__text {
-  margin: 10px 0 0;
-  color: var(--kiosk-text-muted);
-  font-size: 0.96rem;
-  font-weight: 700;
-}
-
-.menu-hero__stats {
-  display: flex;
-  gap: 12px;
-}
-
-.menu-stat {
-  min-width: 148px;
-  padding: 14px 16px;
-  border-radius: 22px;
-  background: rgba(243, 235, 224, 0.92);
-}
-
-.menu-stat--accent {
-  background: rgba(20, 110, 104, 0.12);
-}
-
-.menu-stat__label,
-.menu-stat__value {
-  display: block;
-}
-
-.menu-stat__label {
-  font-size: 0.74rem;
-  font-weight: 900;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+.mcd-toolbar__search :deep(.kiosk-input::placeholder) {
   color: var(--kiosk-text-subtle);
 }
 
-.menu-stat__value {
-  margin-top: 6px;
-  font-family: var(--kiosk-display-font);
-  font-size: 1.6rem;
-  line-height: 0.92;
+.mcd-toolbar__cart-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid rgba(209, 197, 180, 0.92);
+  border-radius: 999px;
+  background: rgba(255, 251, 244, 0.96);
+  color: var(--kiosk-text);
+  box-shadow: var(--kiosk-shadow-soft);
+  cursor: pointer;
+  flex-shrink: 0;
 }
 
-.menu-toolbar {
+.mcd-toolbar__cart-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #da291c;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.mcd-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  padding: 0;
+}
+
+.mcd-body--cart-open {
+  gap: 20px;
+}
+
+.mcd-browse {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 18px;
+  gap: 12px;
+  padding: 0 20px 20px;
+  min-height: 0;
+  overflow-y: auto;
 }
 
-.menu-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+.mcd-body--cart-open .mcd-browse {
+  padding-right: 0;
 }
 
-.menu-loading {
+.mcd-loading {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 18px;
+  gap: 14px;
 }
 
-.menu-error {
+.mcd-error {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 14px;
-  min-height: 340px;
+  min-height: 300px;
   padding: 24px;
-  text-align: center;
+  background: rgba(255, 251, 244, 0.94);
+  border: 1px solid rgba(209, 197, 180, 0.92);
+  border-radius: 16px;
+  color: var(--kiosk-text);
+  box-shadow: var(--kiosk-shadow-soft);
 }
 
-.menu-error p {
+.mcd-error p {
   margin: 0;
   font-size: 1rem;
   font-weight: 800;
-  color: var(--kiosk-text-muted);
 }
 
-.menu-workspace {
-  --kiosk-side-width: 380px;
+.mcd-cart {
+  width: 380px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 0 20px 20px 0;
+  min-height: 0;
+  overflow-y: auto;
+  border-left: 1px solid rgba(209, 197, 180, 0.92);
+}
+
+.mcd-cart__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.mcd-cart__title {
+  margin: 0;
+  font-family: var(--kiosk-display-font);
+  font-size: 1.2rem;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--kiosk-text);
+}
+
+.mcd-cart__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(209, 197, 180, 0.92);
+  border-radius: 999px;
+  background: rgba(255, 251, 244, 0.96);
+  cursor: pointer;
+}
+
+.mcd-cart__items {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   flex: 1;
-  align-items: start;
-}
-
-.menu-browse,
-.menu-rail {
+  overflow-y: auto;
   min-height: 0;
 }
 
-.menu-feature {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 18px;
-  padding: 20px;
-  margin-bottom: 16px;
-  background: rgba(20, 110, 104, 0.96);
-  color: #fff9ef;
+.mcd-cart__items :deep(.cart-item) {
+  background: rgba(255, 251, 244, 0.98);
+  border-color: rgba(209, 197, 180, 0.92);
+  color: var(--kiosk-text);
+  flex-shrink: 0;
 }
 
-.menu-feature__copy h2 {
-  margin: 12px 0 0;
-  font-family: var(--kiosk-display-font);
-  font-size: 2rem;
-  line-height: 0.92;
-  text-transform: uppercase;
+.mcd-cart__totals {
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(209, 197, 180, 0.92);
+  background: rgba(255, 251, 244, 0.96);
+  box-shadow: var(--kiosk-shadow-soft);
+  flex-shrink: 0;
 }
 
-.menu-feature__copy p {
-  margin: 10px 0 0;
-  max-width: 34rem;
-  font-size: 0.94rem;
-  font-weight: 700;
-  line-height: 1.5;
-}
-
-.menu-feature__actions {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 12px;
-}
-
-.menu-feature__price {
-  font-family: var(--kiosk-display-font);
-  font-size: 2.2rem;
-  line-height: 0.92;
-}
-
-.menu-rail__panel {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 18px;
-}
-
-.menu-rail__header {
-  display: flex;
-  justify-content: space-between;
-  gap: 14px;
-}
-
-.menu-rail__header h2 {
-  margin: 10px 0 0;
-  font-family: var(--kiosk-display-font);
-  font-size: 1.7rem;
-  line-height: 0.94;
-  text-transform: uppercase;
-}
-
-.menu-rail__header p {
-  margin: 6px 0 0;
-  color: var(--kiosk-text-muted);
-  font-size: 0.86rem;
-  font-weight: 700;
-}
-
-.menu-rail__header-total {
-  text-align: right;
-}
-
-.menu-rail__header-total span,
-.menu-rail__header-total strong {
-  display: block;
-}
-
-.menu-rail__header-total span {
-  color: var(--kiosk-text-subtle);
-  font-size: 0.72rem;
-  font-weight: 900;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
-.menu-rail__header-total strong {
-  margin-top: 6px;
-  font-family: var(--kiosk-display-font);
-  font-size: 1.8rem;
-  line-height: 0.92;
-  color: var(--kiosk-accent);
-}
-
-.menu-rail__list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  max-height: min(52vh, 720px);
-}
-
-.menu-rail__totals {
-  padding: 16px;
-  border-radius: 22px;
-  background: rgba(243, 235, 224, 0.78);
-}
-
-.menu-rail__row {
+.mcd-cart__row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  color: var(--kiosk-text-muted);
-  font-size: 0.9rem;
-  font-weight: 800;
-}
-
-.menu-rail__row + .menu-rail__row {
-  margin-top: 10px;
-}
-
-.menu-rail__row strong {
-  color: var(--kiosk-text);
-}
-
-.menu-rail__row--discount,
-.menu-rail__row--discount strong {
-  color: var(--kiosk-success);
-}
-
-.menu-rail__row--final {
-  padding-top: 12px;
-  border-top: 1px dashed rgba(209, 197, 180, 0.9);
-  color: var(--kiosk-text);
-}
-
-.menu-rail__row--final strong {
-  font-family: var(--kiosk-display-font);
-  font-size: 1.7rem;
-  line-height: 0.92;
-  color: var(--kiosk-accent);
-}
-
-.menu-rail__actions {
-  display: flex;
-  flex-direction: column;
   gap: 10px;
+  color: var(--kiosk-text-muted);
+  font-size: 0.88rem;
+  font-weight: 700;
 }
 
-.menu-cart-bar {
+.mcd-cart__row + .mcd-cart__row {
+  margin-top: 8px;
+}
+
+.mcd-cart__row strong {
+  color: var(--kiosk-text);
+}
+
+.mcd-cart__row--discount,
+.mcd-cart__row--discount strong {
+  color: #4caf50;
+}
+
+.mcd-cart__row--total {
+  padding-top: 10px;
+  border-top: 1px solid rgba(209, 197, 180, 0.92);
+  font-size: 1rem;
+}
+
+.mcd-cart__row--total strong {
+  font-family: var(--kiosk-display-font);
+  font-size: 1.4rem;
+  line-height: 1;
+  color: #ffbc0d;
+}
+
+.mcd-cart-slide-enter-active,
+.mcd-cart-slide-leave-active {
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.mcd-cart-slide-enter-from,
+.mcd-cart-slide-leave-to {
+  transform: translateX(20px);
+  opacity: 0;
+}
+
+.mcd-cart-bar {
+  display: none;
   position: sticky;
   bottom: 0;
   z-index: 15;
-  display: none;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 14px 16px;
-  margin-top: auto;
+  padding: 12px 20px;
+  background: rgba(255, 251, 244, 0.98);
+  border-top: 1px solid rgba(209, 197, 180, 0.92);
+  box-shadow: 0 -10px 28px rgba(24, 23, 19, 0.08);
+  flex-shrink: 0;
 }
 
-.menu-cart-bar__label,
-.menu-cart-bar__amount {
-  display: block;
-}
-
-.menu-cart-bar__label {
-  color: var(--kiosk-text-muted);
-  font-size: 0.76rem;
-  font-weight: 900;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
-.menu-cart-bar__amount {
-  margin-top: 4px;
-  font-family: var(--kiosk-display-font);
-  font-size: 1.7rem;
-  line-height: 0.92;
-  color: var(--kiosk-accent);
-}
-
-:global(html.layout-stack) .menu-loading,
-:global(html.viewport-phone) .menu-loading,
-:global(html.viewport-compact) .menu-loading {
-  grid-template-columns: 1fr;
-}
-
-:global(html.layout-stack) .menu-hero,
-:global(html.layout-stack) .menu-feature,
-:global(html.layout-stack) .menu-rail__header,
-:global(html.viewport-phone) .menu-hero,
-:global(html.viewport-phone) .menu-feature,
-:global(html.viewport-phone) .menu-rail__header,
-:global(html.viewport-compact) .menu-hero,
-:global(html.viewport-compact) .menu-feature,
-:global(html.viewport-compact) .menu-rail__header {
-  flex-direction: column;
-  align-items: flex-start;
-}
-
-:global(html.layout-stack) .menu-hero__stats,
-:global(html.layout-stack) .menu-feature__actions,
-:global(html.viewport-phone) .menu-hero__stats,
-:global(html.viewport-phone) .menu-feature__actions,
-:global(html.viewport-compact) .menu-hero__stats,
-:global(html.viewport-compact) .menu-feature__actions {
-  width: 100%;
-  align-items: stretch;
-}
-
-:global(html.layout-stack) .menu-rail,
-:global(html.viewport-phone) .menu-rail,
-:global(html.viewport-compact) .menu-rail {
-  display: none;
-}
-
-:global(html.layout-stack) .menu-cart-bar,
-:global(html.viewport-phone) .menu-cart-bar,
-:global(html.viewport-compact) .menu-cart-bar {
+.mcd-cart-bar__info {
   display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mcd-cart-bar__count {
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--kiosk-text-muted);
+}
+
+.mcd-cart-bar__total {
+  font-family: var(--kiosk-display-font);
+  font-size: 1.5rem;
+  line-height: 1;
+  color: #ffbc0d;
+}
+
+:global(html.layout-stack) .mcd-cart,
+:global(html.viewport-phone) .mcd-cart,
+:global(html.viewport-compact) .mcd-cart {
+  position: fixed;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 900;
+  width: min(92vw, 380px);
+  padding: 20px;
+  background: rgba(255, 251, 244, 0.99);
+  box-shadow: -8px 0 40px rgba(0, 0, 0, 0.5);
+}
+
+:global(html.layout-stack) .mcd-cart-bar,
+:global(html.viewport-phone) .mcd-cart-bar,
+:global(html.viewport-compact) .mcd-cart-bar {
+  display: flex;
+}
+
+:global(html.layout-stack) .mcd-body,
+:global(html.viewport-phone) .mcd-body,
+:global(html.viewport-compact) .mcd-body {
+  flex-direction: column;
+}
+
+:global(html.layout-stack) .mcd-toolbar,
+:global(html.viewport-phone) .mcd-toolbar,
+:global(html.viewport-compact) .mcd-toolbar {
+  flex-wrap: wrap;
+}
+
+:global(html.layout-stack) .mcd-toolbar__search,
+:global(html.viewport-phone) .mcd-toolbar__search,
+:global(html.viewport-compact) .mcd-toolbar__search {
+  order: 1;
+  width: 100%;
+  flex-basis: 100%;
 }
 </style>

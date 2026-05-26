@@ -1,17 +1,19 @@
 <template>
-  <IdleScreen
-    @select-language="handleLanguageSelect"
-    @start="handleStart"
-    @help="helpVisible = true"
-  />
-
-  <ClientOnly>
-    <HelpModal
-      :visible="helpVisible"
-      @close="helpVisible = false"
-      @return-home="helpVisible = false"
+  <div>
+    <IdleScreen
+      @select-language="handleLanguageSelect"
+      @start="handleStart"
+      @help="helpVisible = true"
     />
-  </ClientOnly>
+
+    <ClientOnly>
+      <HelpModal
+        :visible="helpVisible"
+        @close="helpVisible = false"
+        @return-home="helpVisible = false"
+      />
+    </ClientOnly>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -44,6 +46,6 @@ async function handleLanguageSelect(code: string) {
 
 function handleStart() {
   kioskStore.heartbeat()
-  router.push('/auth')
+  router.push('/menu')
 }
 </script>

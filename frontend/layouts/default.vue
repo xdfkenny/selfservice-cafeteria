@@ -1,5 +1,5 @@
 <template>
-  <div class="kiosk-layout">
+  <div class="kiosk-layout" :class="{ 'kiosk-layout--menu': isMenuRoute }">
     <header class="kiosk-header kiosk-shell no-print">
       <NuxtLink to="/" class="shell-brand" aria-label="Home">
         <img src="/logo-school.svg" alt="School Logo" class="shell-brand__logo" >
@@ -112,7 +112,7 @@
       </div>
     </header>
 
-    <main class="kiosk-main">
+    <main class="kiosk-main" :class="{ 'kiosk-main--menu': isMenuRoute }">
       <slot />
     </main>
 
@@ -225,6 +225,7 @@ const formattedBalance = computed(() => {
 })
 
 const showSessionTimer = computed(() => authStore.isAuthenticated && kioskStore.sessionRemaining > 0)
+const isMenuRoute = computed(() => route.path.startsWith('/menu'))
 
 const sessionCountdown = computed(() => {
   const totalSeconds = Math.max(0, kioskStore.sessionRemaining)
@@ -443,6 +444,17 @@ function openCartContext() {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+}
+
+.kiosk-layout--menu::before {
+  background: none;
+}
+
+.kiosk-main--menu {
+  padding: 0;
+  background:
+    radial-gradient(circle at top right, rgba(20, 110, 104, 0.08), transparent 26%),
+    var(--kiosk-page-bg);
 }
 
 :global(html.layout-stack) .kiosk-shell,

@@ -7,8 +7,10 @@ import { useI18n } from '#imports'
 const props = withDefaults(defineProps<{
   item: CartItem
   editable?: boolean
+  stacked?: boolean
 }>(), {
   editable: true,
+  stacked: false,
 })
 
 const emit = defineEmits<{
@@ -31,7 +33,7 @@ function useFallbackImage() {
 </script>
 
 <template>
-  <div class="cart-item">
+  <div class="cart-item" :class="{ 'cart-item--stacked': stacked }">
     <NuxtImg
       :src="imageSrc"
       :alt="itemName"
@@ -162,6 +164,39 @@ function useFallbackImage() {
   border-radius: 14px;
   background: rgba(216, 85, 64, 0.08);
   cursor: pointer;
+}
+
+.cart-item--stacked {
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.cart-item--stacked .item-details {
+  flex-basis: calc(100% - 76px);
+}
+
+.cart-item--stacked .item-name {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  line-height: 1.15;
+}
+
+.cart-item--stacked .quantity-stepper,
+.cart-item--stacked .quantity-readonly {
+  order: 3;
+  flex: 1 1 120px;
+}
+
+.cart-item--stacked .line-total {
+  order: 4;
+  min-width: 0;
+  margin-left: auto;
+  text-align: right;
+}
+
+.cart-item--stacked .cart-item__remove {
+  order: 5;
 }
 
 :global(html.layout-stack) .cart-item,

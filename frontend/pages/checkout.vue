@@ -235,9 +235,7 @@ import type { Order } from 'shared/types/index'
 import { formatCurrency } from '~/utils/formatCurrency'
 import { useI18n, useRouter, definePageMeta } from '#imports'
 
-definePageMeta({
-  middleware: 'auth',
-})
+
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -308,7 +306,7 @@ function buildOrderFromCart() {
 
   currentOrder.value = {
     id: '',
-    userId: authStore.currentUser?.id ?? '',
+    userId: scannedUserId.value,
     items: [...cartStore.items],
     subtotal: cartStore.subtotal,
     discounts: [...cartStore.discounts],
@@ -372,7 +370,7 @@ async function lookupCheckoutManualUser() {
 }
 
 async function onPaymentPinComplete(pin: string) {
-  if (!currentOrder.value) return
+  if (!currentOrder.value || !scannedUserId.value) return
 
   orderStep.value = 'processing'
   checkoutError.value = ''
@@ -381,7 +379,7 @@ async function onPaymentPinComplete(pin: string) {
     const verification = await $fetch<{ valid: boolean }>('/api/auth/verify-pin', {
       method: 'POST',
       body: {
-        userId: authStore.currentUser!.id,
+        userId: scannedUserId.value,
         pin,
       },
     })
@@ -389,6 +387,8 @@ async function onPaymentPinComplete(pin: string) {
     if (!verification.valid) {
       throw new Error('Invalid PIN')
     }
+
+    await authStore.login(scannedUserId.value, pin)
 
     if (userStore.balance < currentOrder.value.total) {
       checkoutError.value = t('payment.insufficientFunds')
@@ -408,7 +408,7 @@ async function onPaymentPinComplete(pin: string) {
       totalFat: cartStore.totalFat,
     }
 
-    const order = await orderStore.createOrder(authStore.currentUser!.id, cart)
+    const order = await orderStore.createOrder(scannedUserId.value, cart)
     userStore.debitBalance(order.total)
     cartStore.clearCart()
     authStore.resetPinAttempts()

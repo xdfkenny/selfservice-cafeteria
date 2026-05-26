@@ -35,7 +35,7 @@ export default defineNuxtPlugin({
 
       if (remaining <= 0) {
         authStore.logout()
-        navigateTo('/auth')
+        navigateTo('/')
       }
     }
 
@@ -74,7 +74,7 @@ export default defineNuxtPlugin({
           const expiry = new Date(authStore.sessionExpiry).getTime()
           if (now >= expiry) {
             authStore.logout()
-            navigateTo('/auth')
+            navigateTo('/')
             return
           }
         }
