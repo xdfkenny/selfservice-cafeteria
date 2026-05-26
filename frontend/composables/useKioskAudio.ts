@@ -1,3 +1,5 @@
+import { useUiStore } from '~/stores/ui.store'
+
 let audioContext: AudioContext | null = null
 
 function getAudioContext(): AudioContext {
@@ -13,8 +15,6 @@ function getAudioContext(): AudioContext {
 function ensureInit() {
   getAudioContext()
 }
-
-import { useUiStore } from '~/stores/ui.store'
 
 export function useKioskAudio() {
   const uiStore = useUiStore()

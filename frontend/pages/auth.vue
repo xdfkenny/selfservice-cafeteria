@@ -1,21 +1,26 @@
 <template>
   <div class="auth-page">
-    <section class="auth-stage-panel">
-      <div
-        v-for="(stageLabel, index) in stageLabels"
-        :key="stageLabel"
-        class="auth-stage"
+    <section class="auth-progress no-print">
+      <article
+        v-for="(stage, index) in stageItems"
+        :key="stage.label"
+        class="auth-progress__chip"
         :class="{
-          'auth-stage--active': activeStageIndex === index,
-          'auth-stage--done': activeStageIndex > index,
+          'auth-progress__chip--active': activeStageIndex === index,
+          'auth-progress__chip--done': activeStageIndex > index,
         }"
       >
-        <span class="auth-stage-index">{{ index + 1 }}</span>
-        <span class="auth-stage-label">{{ stageLabel }}</span>
-      </div>
+        <KioskIcon
+          :name="stage.icon"
+          size="sm"
+          :tone="activeStageIndex > index ? 'success' : activeStageIndex === index ? 'primary' : 'steel'"
+          :filled="activeStageIndex >= index"
+        />
+        <span>{{ stage.label }}</span>
+      </article>
     </section>
 
-    <div v-if="step === 'face'" class="auth-step">
+    <div v-if="step === 'face'" class="auth-stage auth-stage--scene">
       <FaceScanInterface
         :state="faceState"
         @scanned="onFaceScanned"
@@ -26,76 +31,92 @@
       />
     </div>
 
-    <div v-else-if="step === 'manual'" class="auth-step animate-slide-in-up">
-      <div class="auth-card auth-card--narrow">
-        <div class="auth-card-copy">
-          <span class="kiosk-chip kiosk-chip--primary">{{ stageLabels[0] }}</span>
-          <h1 class="auth-card-title">{{ t('auth.manual.title') }}</h1>
-          <p class="auth-card-subtitle">{{ t('auth.manual.subtitle') }}</p>
+    <div v-else-if="step === 'manual'" class="auth-stage animate-slide-in-up">
+      <section class="auth-card auth-card--narrow">
+        <div class="auth-card__band">
+          <span class="kiosk-chip kiosk-chip--primary">{{ stageItems[0].label }}</span>
+          <h1 class="auth-card__title">{{ t('auth.manual.title') }}</h1>
+          <p class="auth-card__copy">{{ t('auth.manual.subtitle') }}</p>
         </div>
 
-        <KioskInput
-          v-model="manualUserId"
-          prefix-icon="User"
-          :placeholder="t('auth.manual.studentIdPlaceholder')"
-          :maxlength="24"
-          @keyup.enter="lookupManualUser"
-        />
+        <div class="auth-card__field">
+          <label class="auth-card__label">{{ t('auth.faceScan.enterId') }}</label>
+          <KioskInput
+            v-model="manualUserId"
+            prefix-icon="badge"
+            :placeholder="t('auth.manual.studentIdPlaceholder')"
+            :maxlength="24"
+            @keyup.enter="lookupManualUser"
+          />
+        </div>
 
-        <p v-if="manualLookupError" class="auth-card-error">{{ manualLookupError }}</p>
+        <p v-if="manualLookupError" class="auth-card__error">{{ manualLookupError }}</p>
 
-        <div class="auth-card-actions">
-          <el-button size="large" @click="resetAuth">
+        <div class="auth-card__actions">
+          <KioskButton variant="secondary" size="large" icon="arrow_back" @click="resetAuth">
             {{ t('common.back') }}
-          </el-button>
-          <el-button type="primary" size="large" :disabled="!manualUserId.trim()" @click="lookupManualUser">
+          </KioskButton>
+          <KioskButton variant="primary" size="large" icon="arrow_forward" :disabled="!manualUserId.trim()" @click="lookupManualUser">
             {{ t('auth.manual.continue') }}
-          </el-button>
+          </KioskButton>
         </div>
-      </div>
+      </section>
     </div>
 
-    <div v-else-if="step === 'review'" class="auth-step animate-slide-in-up">
-      <div class="review-card">
-        <div class="review-card-copy">
-          <span class="kiosk-chip kiosk-chip--primary">{{ stageLabels[1] }}</span>
-          <h2 class="review-title">{{ t('auth.faceScan.matchFound') }}</h2>
-          <p class="review-subtitle">{{ t('auth.faceScan.successHint') }}</p>
+    <div v-else-if="step === 'review'" class="auth-stage animate-slide-in-up">
+      <section class="review-card">
+        <div class="review-card__header">
+          <span class="kiosk-chip kiosk-chip--success">{{ stageItems[1].label }}</span>
+          <h2 class="review-card__title">{{ t('auth.faceScan.matchFound') }}</h2>
+          <p class="review-card__copy">{{ t('auth.faceScan.successHint') }}</p>
         </div>
 
-        <el-avatar :size="96" :src="userPhoto" class="review-avatar" />
-        <h3 class="review-name">{{ userName }}</h3>
-        <p class="review-grade">{{ userGrade }}</p>
-
-        <div class="review-balance" :class="`balance--${userStore.balanceStatus}`">
-          <span class="balance-label">{{ t('account.balance') }}</span>
-          <span class="balance-value">{{ formatCurrency(userStore.balance) }}</span>
+        <div class="review-card__profile">
+          <el-avatar :size="108" :src="userPhoto" class="review-card__avatar" />
+          <div class="review-card__identity">
+            <h3>{{ userName }}</h3>
+            <p>{{ userGrade }}</p>
+          </div>
         </div>
 
-        <div class="review-actions">
-          <el-button size="large" @click="returnToEntryMethod">
+        <div class="review-card__balance" :class="`review-card__balance--${userStore.balanceStatus}`">
+          <div class="review-card__balance-meta">
+            <KioskIcon :name="balancePresentation.icon" size="md" :tone="balancePresentation.tone as any" :filled="Boolean(balancePresentation.filled)" />
+            <span>{{ t('account.balance') }}</span>
+          </div>
+          <strong>{{ formatCurrency(userStore.balance) }}</strong>
+        </div>
+
+        <div class="review-card__actions">
+          <KioskButton variant="secondary" size="large" icon="arrow_back" @click="returnToEntryMethod">
             {{ t('common.back') }}
-          </el-button>
-          <el-button type="primary" size="large" @click="step = 'pin'">
+          </KioskButton>
+          <KioskButton variant="primary" size="large" icon="pin" @click="step = 'pin'">
             {{ t('auth.manual.continue') }}
-          </el-button>
+          </KioskButton>
         </div>
-      </div>
+      </section>
     </div>
 
-    <div v-else-if="step === 'pin'" class="auth-step animate-slide-in-up">
-      <div class="auth-card auth-card--narrow">
-        <div class="auth-card-copy">
-          <span class="kiosk-chip kiosk-chip--primary">{{ stageLabels[2] }}</span>
-          <h2 class="auth-card-title">{{ t('checkout.verifyPin') }}</h2>
-          <p class="auth-card-subtitle">{{ t('auth.pin.enterPin', { length: '4-6' }) }}</p>
+    <div v-else-if="step === 'pin'" class="auth-stage auth-stage--pin animate-slide-in-up">
+      <section class="auth-card auth-card--narrow">
+        <div class="auth-card__band">
+          <span class="kiosk-chip kiosk-chip--primary">{{ stageItems[2].label }}</span>
+          <h2 class="auth-card__title">{{ t('checkout.verifyPin') }}</h2>
+          <p class="auth-card__copy">{{ t('auth.pin.enterPin', { length: '4-6' }) }}</p>
         </div>
 
-        <div class="pin-review-band">
-          <span class="pin-review-name">{{ userName }}</span>
-          <span class="pin-review-balance">{{ formatCurrency(userStore.balance) }}</span>
+        <div class="pin-band">
+          <div>
+            <span class="pin-band__label">{{ userName }}</span>
+            <strong class="pin-band__value">{{ userGrade }}</strong>
+          </div>
+          <div class="pin-band__amount">
+            <span class="pin-band__label">{{ t('account.balance') }}</span>
+            <strong class="pin-band__value">{{ formatCurrency(userStore.balance) }}</strong>
+          </div>
         </div>
-      </div>
+      </section>
 
       <PinKeypad
         ref="pinKeypadRef"
@@ -109,20 +130,22 @@
       />
     </div>
 
-    <div v-else-if="step === 'locked'" class="auth-step animate-fade-in">
-      <div class="locked-card">
-        <el-icon :size="64" color="var(--kiosk-danger)"><Lock /></el-icon>
-        <h2>{{ t('auth.pin.locked') }}</h2>
-        <p class="locked-copy">{{ t('auth.manual.helpHint') }}</p>
-        <div class="locked-actions">
-          <el-button type="primary" size="large" @click="helpVisible = true">
-            {{ t('help.callStaff') }}
-          </el-button>
-          <el-button size="large" @click="resetAuth">
-            {{ t('common.back') }}
-          </el-button>
+    <div v-else-if="step === 'locked'" class="auth-stage animate-fade-in">
+      <section class="locked-card">
+        <div class="locked-card__icon">
+          <KioskIcon name="lock" size="xl" tone="danger" :filled="true" />
         </div>
-      </div>
+        <h2>{{ t('auth.pin.locked') }}</h2>
+        <p>{{ t('auth.manual.helpHint') }}</p>
+        <div class="locked-card__actions">
+          <KioskButton variant="primary" size="large" icon="support_agent" @click="helpVisible = true">
+            {{ t('help.callStaff') }}
+          </KioskButton>
+          <KioskButton variant="secondary" size="large" icon="arrow_back" @click="resetAuth">
+            {{ t('common.back') }}
+          </KioskButton>
+        </div>
+      </section>
     </div>
 
     <ClientOnly>
@@ -137,7 +160,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { Lock } from '@element-plus/icons-vue'
+import { BALANCE_PRESENTATION } from '~/constants/kioskPresentation'
 import { useAuthStore } from '~/stores/auth.store'
 import { useKioskStore } from '~/stores/kiosk.store'
 import { useUserStore } from '~/stores/user.store'
@@ -172,10 +195,10 @@ const isManualModeRoute = computed(() => {
   return mode === 'manual'
 })
 
-const stageLabels = computed(() => [
-  t('auth.manual.stageIdentify'),
-  t('auth.manual.stageConfirm'),
-  t('auth.manual.stageVerify'),
+const stageItems = computed(() => [
+  { icon: 'badge', label: t('auth.manual.stageIdentify') },
+  { icon: 'verified_user', label: t('auth.manual.stageConfirm') },
+  { icon: 'pin', label: t('auth.manual.stageVerify') },
 ])
 
 const activeStageIndex = computed(() => {
@@ -183,6 +206,8 @@ const activeStageIndex = computed(() => {
   if (step.value === 'pin' || step.value === 'locked') return 2
   return 0
 })
+
+const balancePresentation = computed(() => BALANCE_PRESENTATION[userStore.balanceStatus])
 
 if (isManualModeRoute.value) {
   step.value = 'manual'
@@ -305,129 +330,233 @@ function getPostLoginTarget() {
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 18px;
 }
 
-.auth-stage-panel {
+.auth-progress {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.auth-progress__chip {
+  display: inline-flex;
+  align-items: center;
   gap: 10px;
+  min-height: 64px;
+  padding: 14px 16px;
+  border-radius: 24px;
+  border: 1px solid rgba(209, 197, 180, 0.92);
+  background: rgba(255, 251, 244, 0.9);
+  color: var(--kiosk-text-muted);
+  font-size: 0.9rem;
+  font-weight: 900;
+  box-shadow: var(--kiosk-shadow-soft);
+}
+
+.auth-progress__chip--active {
+  border-color: rgba(20, 110, 104, 0.26);
+  background: rgba(20, 110, 104, 0.1);
+  color: var(--kiosk-primary-strong);
+}
+
+.auth-progress__chip--done {
+  border-color: rgba(45, 159, 99, 0.24);
+  background: rgba(45, 159, 99, 0.1);
+  color: var(--kiosk-success);
 }
 
 .auth-stage {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 58px;
-  padding: 12px 14px;
-  border: 1px solid rgba(216, 226, 238, 0.94);
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.94);
-  color: var(--kiosk-text-muted);
-  box-shadow: var(--kiosk-shadow-soft);
-}
-
-.auth-stage--active {
-  border-color: rgba(22, 119, 255, 0.22);
-  background: rgba(22, 119, 255, 0.08);
-  color: var(--kiosk-primary-strong);
-}
-
-.auth-stage--done {
-  border-color: rgba(7, 193, 96, 0.22);
-  background: rgba(7, 193, 96, 0.08);
-  color: var(--kiosk-success);
-}
-
-.auth-stage-index {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 999px;
-  border: 1px solid currentColor;
-  font-size: 0.9rem;
-  font-weight: 900;
-  flex-shrink: 0;
-}
-
-.auth-stage-label {
-  font-size: 0.92rem;
-  font-weight: 800;
-  line-height: 1.2;
-}
-
-.auth-step {
-  display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 20px;
+  gap: 18px;
+}
+
+.auth-stage--scene {
+  align-items: stretch;
+}
+
+.auth-stage--pin {
+  gap: 16px;
 }
 
 .auth-card,
 .review-card,
 .locked-card {
-  width: 100%;
-  border: 1px solid rgba(216, 226, 238, 0.9);
-  border-radius: var(--kiosk-radius-lg);
-  background: var(--kiosk-surface-strong);
-  box-shadow: var(--kiosk-shadow);
+  width: min(100%, 560px);
+  border: 1px solid rgba(209, 197, 180, 0.92);
+  border-radius: 30px;
+  background: rgba(255, 251, 244, 0.96);
+  box-shadow: var(--kiosk-shadow-soft);
 }
 
 .auth-card {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
   padding: 24px;
 }
 
-.auth-card--narrow,
-.review-card,
-.locked-card {
-  max-width: 520px;
-}
-
-.auth-card-copy,
-.review-card-copy {
+.auth-card__band,
+.review-card__header {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 
-.auth-card-title,
-.review-title {
+.auth-card__title,
+.review-card__title {
   margin: 0;
-  font-size: 1.6rem;
+  font-family: var(--kiosk-display-font);
+  font-size: 2rem;
+  line-height: 0.92;
+  text-transform: uppercase;
+  color: var(--kiosk-text);
+}
+
+.auth-card__copy,
+.review-card__copy,
+.locked-card p {
+  margin: 0;
+  color: var(--kiosk-text-muted);
+  font-size: 0.96rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.auth-card__field {
+  margin-top: 18px;
+}
+
+.auth-card__label {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--kiosk-text-muted);
+  font-size: 0.82rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.auth-card__error {
+  margin: 12px 0 0;
+  color: var(--kiosk-danger);
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.auth-card__actions,
+.review-card__actions,
+.locked-card__actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.review-card {
+  padding: 24px;
+}
+
+.review-card__profile {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.review-card__avatar {
+  border: 4px solid rgba(20, 110, 104, 0.12);
+}
+
+.review-card__identity h3,
+.review-card__identity p {
+  margin: 0;
+}
+
+.review-card__identity h3 {
+  font-size: 1.5rem;
   font-weight: 900;
   color: var(--kiosk-text);
 }
 
-.auth-card-subtitle,
-.review-subtitle,
-.locked-copy {
-  margin: 0;
+.review-card__identity p {
+  margin-top: 6px;
   color: var(--kiosk-text-muted);
-  font-size: 0.96rem;
-  line-height: 1.5;
-}
-
-.auth-card-error {
-  margin: 0;
-  color: var(--kiosk-danger);
   font-size: 0.92rem;
   font-weight: 700;
 }
 
-.auth-card-actions,
-.review-actions,
-.locked-actions {
+.review-card__balance {
   display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 18px;
+  margin-top: 18px;
+  border-radius: 24px;
 }
 
-.review-card {
+.review-card__balance--healthy {
+  background: rgba(45, 159, 99, 0.12);
+}
+
+.review-card__balance--warning {
+  background: rgba(211, 138, 27, 0.14);
+}
+
+.review-card__balance--critical {
+  background: rgba(216, 85, 64, 0.14);
+}
+
+.review-card__balance-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--kiosk-text);
+  font-size: 0.9rem;
+  font-weight: 900;
+}
+
+.review-card__balance strong {
+  font-family: var(--kiosk-display-font);
+  font-size: 1.8rem;
+  line-height: 0.92;
+  color: var(--kiosk-text);
+}
+
+.pin-band {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 18px;
+  margin-top: 18px;
+  border-radius: 24px;
+  background: rgba(243, 235, 224, 0.8);
+}
+
+.pin-band__label,
+.pin-band__value {
+  display: block;
+}
+
+.pin-band__label {
+  color: var(--kiosk-text-subtle);
+  font-size: 0.74rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.pin-band__value {
+  margin-top: 6px;
+  color: var(--kiosk-text);
+  font-weight: 900;
+}
+
+.pin-band__amount {
+  text-align: right;
+}
+
+.locked-card {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -436,115 +565,59 @@ function getPostLoginTarget() {
   text-align: center;
 }
 
-.review-avatar {
-  border: 4px solid rgba(22, 119, 255, 0.16);
-}
-
-.review-name {
-  margin: 0;
-  font-size: 1.6rem;
-  font-weight: 900;
-  color: var(--kiosk-text);
-}
-
-.review-grade {
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--kiosk-text-muted);
-}
-
-.review-balance {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  width: 100%;
-  padding: 14px 18px;
-  border: 1px solid var(--kiosk-border);
-  border-radius: 16px;
-  background: var(--kiosk-surface-soft);
-}
-
-.review-balance.balance--healthy {
-  background: rgba(7, 193, 96, 0.08);
-  border-color: rgba(7, 193, 96, 0.2);
-}
-
-.review-balance.balance--warning {
-  background: rgba(250, 140, 22, 0.08);
-  border-color: rgba(250, 140, 22, 0.24);
-}
-
-.review-balance.balance--critical {
-  background: rgba(217, 54, 62, 0.08);
-  border-color: rgba(217, 54, 62, 0.2);
-}
-
-.balance-label {
-  font-size: 0.8rem;
-  font-weight: 800;
-  color: var(--kiosk-text-muted);
-}
-
-.balance-value {
-  font-size: 1.8rem;
-  font-weight: 900;
-  color: var(--kiosk-primary-strong);
-  line-height: 1;
-}
-
-.pin-review-band {
-  display: flex;
+.locked-card__icon {
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px 16px;
-  border: 1px solid rgba(216, 226, 238, 0.94);
-  border-radius: 16px;
-  background: var(--kiosk-surface-soft);
-}
-
-.pin-review-name,
-.pin-review-balance {
-  font-size: 0.98rem;
-  font-weight: 900;
-}
-
-.pin-review-balance {
-  color: var(--kiosk-primary-strong);
-}
-
-.locked-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-  padding: 36px 28px;
-  text-align: center;
-  border-color: rgba(217, 54, 62, 0.16);
+  justify-content: center;
+  width: 96px;
+  height: 96px;
+  border-radius: 30px;
+  background: rgba(216, 85, 64, 0.12);
 }
 
 .locked-card h2 {
   margin: 0;
-  font-size: 1.3rem;
-  font-weight: 900;
+  font-family: var(--kiosk-display-font);
+  font-size: 2rem;
+  line-height: 0.92;
+  text-transform: uppercase;
   color: var(--kiosk-danger);
 }
 
-:global(html.layout-stack) .auth-card-actions,
-:global(html.layout-stack) .review-actions,
-:global(html.layout-stack) .locked-actions {
+:global(html.layout-stack) .auth-progress,
+:global(html.viewport-phone) .auth-progress,
+:global(html.viewport-compact) .auth-progress {
+  grid-template-columns: 1fr;
+}
+
+:global(html.layout-stack) .auth-card__actions,
+:global(html.layout-stack) .review-card__actions,
+:global(html.layout-stack) .locked-card__actions,
+:global(html.viewport-phone) .auth-card__actions,
+:global(html.viewport-phone) .review-card__actions,
+:global(html.viewport-phone) .locked-card__actions,
+:global(html.viewport-compact) .auth-card__actions,
+:global(html.viewport-compact) .review-card__actions,
+:global(html.viewport-compact) .locked-card__actions {
   flex-direction: column;
 }
 
-:global(html.layout-stack) .auth-card-actions :deep(.el-button),
-:global(html.layout-stack) .review-actions :deep(.el-button),
-:global(html.layout-stack) .locked-actions :deep(.el-button) {
-  width: 100%;
-}
-
-:global(html.layout-stack) .pin-review-band {
+:global(html.layout-stack) .review-card__profile,
+:global(html.layout-stack) .review-card__balance,
+:global(html.layout-stack) .pin-band,
+:global(html.viewport-phone) .review-card__profile,
+:global(html.viewport-phone) .review-card__balance,
+:global(html.viewport-phone) .pin-band,
+:global(html.viewport-compact) .review-card__profile,
+:global(html.viewport-compact) .review-card__balance,
+:global(html.viewport-compact) .pin-band {
   align-items: flex-start;
   flex-direction: column;
+}
+
+:global(html.layout-stack) .pin-band__amount,
+:global(html.viewport-phone) .pin-band__amount,
+:global(html.viewport-compact) .pin-band__amount {
+  text-align: left;
 }
 </style>

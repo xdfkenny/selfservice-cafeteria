@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+
 const props = withDefaults(defineProps<{
   label: string
   value: number
@@ -10,8 +12,6 @@ const props = withDefaults(defineProps<{
   max: 100,
   color: 'var(--kiosk-success)',
 })
-
-import { computed } from 'vue'
 
 const percentage = computed(() => Math.min((props.value / props.max) * 100, 100))
 

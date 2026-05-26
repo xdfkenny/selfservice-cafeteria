@@ -5,11 +5,11 @@ import 'dayjs/locale/fr'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import localizedFormat from 'dayjs/plugin/localizedFormat'
 
-dayjs.extend(relativeTime)
-dayjs.extend(localizedFormat)
-
 import { watch } from 'vue'
 import { defineNuxtPlugin } from '#imports'
+
+dayjs.extend(relativeTime)
+dayjs.extend(localizedFormat)
 
 type LocaleRef = { value: string }
 

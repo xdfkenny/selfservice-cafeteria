@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
-import { Check, Delete, Lock } from '@element-plus/icons-vue'
+import { computed, ref } from 'vue'
+import { SUPPORT_PRESENTATION } from '~/constants/kioskPresentation'
 import { useI18n } from '#imports'
 
 const props = withDefaults(defineProps<{
@@ -29,18 +29,25 @@ const digits = ref<string[]>([])
 const isShaking = ref(false)
 
 const isLockedOut = computed(() => props.currentAttempts >= props.maxAttempts)
-
 const digitCount = computed(() => digits.value.length)
 const canSubmit = computed(() => digits.value.length >= props.minDigits)
+const remainingSlots = computed(() => Math.max(0, props.maxDigits - digits.value.length))
 
-function addDigit(d: string) {
-  if (isLockedOut.value) return
-  if (digits.value.length >= props.maxDigits) return
-  digits.value.push(d)
+const keypadKeys = [
+  ['1', '2', '3'],
+  ['4', '5', '6'],
+  ['7', '8', '9'],
+  ['backspace', '0', 'submit'],
+] as const
+
+function addDigit(digit: string) {
+  if (isLockedOut.value || digits.value.length >= props.maxDigits) return
+  digits.value.push(digit)
+
   if (digits.value.length === props.maxDigits) {
     setTimeout(() => {
       emit('complete', digits.value.join(''))
-    }, 150)
+    }, 140)
   }
 }
 
@@ -50,8 +57,7 @@ function submitPin() {
 }
 
 function removeDigit() {
-  if (isLockedOut.value) return
-  if (digits.value.length === 0) return
+  if (isLockedOut.value || digits.value.length === 0) return
   digits.value.pop()
 }
 
@@ -67,69 +73,89 @@ function triggerError() {
     if (props.currentAttempts + 1 >= props.maxAttempts) {
       emit('lockout')
     }
-  }, 600)
+  }, 560)
 }
 
-const keypadKeys = [
-  ['1', '2', '3'],
-  ['4', '5', '6'],
-  ['7', '8', '9'],
-  ['submit', '0', 'backspace'],
-]
+function handleKey(key: string) {
+  if (key === 'backspace') {
+    removeDigit()
+    return
+  }
+
+  if (key === 'submit') {
+    submitPin()
+    return
+  }
+
+  addDigit(key)
+}
 
 defineExpose({ triggerError, clearAll })
 </script>
 
 <template>
   <div class="pin-keypad">
-    <div v-if="isLockedOut" class="pin-locked">
-      <el-icon :size="32" color="var(--kiosk-danger)"><Lock /></el-icon>
-      <p>{{ t('auth.pin.locked') }}</p>
-      <el-button type="primary" size="large" @click="emit('back')">
+    <div v-if="isLockedOut" class="pin-keypad__locked kiosk-surface kiosk-surface--strong">
+      <div class="pin-keypad__locked-icon">
+        <KioskIcon
+          :name="SUPPORT_PRESENTATION.lock.icon"
+          size="xl"
+          :tone="SUPPORT_PRESENTATION.lock.tone"
+          :filled="Boolean(SUPPORT_PRESENTATION.lock.filled)"
+        />
+      </div>
+      <h3 class="pin-keypad__locked-title">{{ t('auth.pin.locked') }}</h3>
+      <p class="pin-keypad__locked-copy">{{ t('auth.manual.helpHint') }}</p>
+      <KioskButton variant="primary" size="large" icon="arrow_back" @click="emit('back')">
         {{ t('common.back') }}
-      </el-button>
+      </KioskButton>
     </div>
 
     <template v-else>
-      <div class="pin-display" :class="{ shake: isShaking }">
-        <div
-          v-for="i in maxDigits"
-          :key="i"
-          class="pin-digit-wrapper"
-        >
-          <div :class="['pin-digit', { filled: i <= digitCount }]">
-            <div v-if="i <= digitCount" class="pin-dot" />
+      <div class="pin-keypad__display" :class="{ 'pin-keypad__display--shake': isShaking }">
+        <div class="pin-keypad__dots">
+          <div v-for="index in maxDigits" :key="index" class="pin-keypad__dot-shell" :class="{ 'pin-keypad__dot-shell--filled': index <= digitCount }">
+            <span v-if="index <= digitCount" class="pin-keypad__dot" />
           </div>
+        </div>
+        <div class="pin-keypad__meta">
+          <span v-if="showAttempts" class="pin-keypad__attempts">
+            {{ t('auth.pin.attempts', { current: currentAttempts + 1, max: maxAttempts }) }}
+          </span>
+          <span class="pin-keypad__helper">
+            {{ t('auth.pin.enterPin', { length: `${minDigits}-${maxDigits}` }) }}
+          </span>
+          <span class="pin-keypad__slots">{{ remainingSlots }} slots open</span>
         </div>
       </div>
 
-      <div v-if="showAttempts" class="pin-attempts">
-        {{ t('auth.pin.attempts', { current: currentAttempts + 1, max: maxAttempts }) }}
-      </div>
-      <p class="pin-helper">{{ t('auth.pin.enterPin', { length: `${minDigits}-${maxDigits}` }) }}</p>
-
-      <div class="pin-grid">
-        <template v-for="(row, rowIdx) in keypadKeys" :key="rowIdx">
-          <button
-            v-for="key in row"
-            :key="key"
-            :class="['pin-key', { 'pin-key--backspace': key === 'backspace', 'pin-key--submit': key === 'submit' }]"
-            :disabled="isLockedOut || (key === 'submit' && !canSubmit)"
-            :aria-label="key === 'submit' ? t('common.confirm') : key === 'backspace' ? t('common.back') : key"
-            @click="key === 'backspace' ? removeDigit() : key === 'submit' ? submitPin() : addDigit(key)"
-          >
-            <template v-if="key === 'backspace'">
-              <el-icon :size="28"><Delete /></el-icon>
-            </template>
-            <template v-else-if="key === 'submit'">
-              <el-icon :size="30"><Check /></el-icon>
-              <span class="pin-key-text">{{ t('common.confirm') }}</span>
-            </template>
-            <template v-else-if="key">
-              {{ key }}
-            </template>
-          </button>
-        </template>
+      <div class="pin-keypad__grid">
+        <button
+          v-for="key in keypadKeys.flat()"
+          :key="key"
+          type="button"
+          :class="[
+            'pin-keypad__key',
+            {
+              'pin-keypad__key--action': key === 'backspace',
+              'pin-keypad__key--submit': key === 'submit',
+            },
+          ]"
+          :disabled="isLockedOut || (key === 'submit' && !canSubmit)"
+          :aria-label="key === 'submit' ? t('common.confirm') : key === 'backspace' ? t('common.delete') : key"
+          @click="handleKey(key)"
+        >
+          <template v-if="key === 'backspace'">
+            <KioskIcon name="backspace" size="lg" tone="muted" />
+          </template>
+          <template v-else-if="key === 'submit'">
+            <KioskIcon name="check" size="lg" tone="default" :filled="true" />
+            <span class="pin-keypad__submit-copy">{{ t('common.confirm') }}</span>
+          </template>
+          <template v-else>
+            <span class="pin-keypad__digit">{{ key }}</span>
+          </template>
+        </button>
       </div>
     </template>
   </div>
@@ -137,167 +163,191 @@ defineExpose({ triggerError, clearAll })
 
 <style scoped>
 .pin-keypad {
+  width: min(100%, 420px);
   display: flex;
   flex-direction: column;
-  align-items: center;
   gap: 20px;
-  width: 100%;
-  padding: 8px 0 0;
 }
 
-.pin-locked {
+.pin-keypad__locked {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
-  padding: 40px;
-  text-align: center;
-}
-
-.pin-locked p {
-  font-size: 1.1rem;
-  color: var(--kiosk-danger);
-  font-weight: 800;
-  margin: 0;
-}
-
-.pin-display {
-  display: flex;
   gap: 14px;
-  justify-content: center;
-  padding: 8px 0 2px;
+  padding: 28px;
+  text-align: center;
+  border-radius: 30px;
 }
 
-.pin-display.shake {
-  animation: shake 0.5s ease-in-out;
-}
-
-.pin-digit-wrapper {
-  display: flex;
+.pin-keypad__locked-icon {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 90px;
+  height: 90px;
+  border-radius: 28px;
+  background: rgba(216, 85, 64, 0.1);
 }
 
-.pin-digit {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  border: 2px solid var(--kiosk-border);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: border-color 0.2s, background 0.2s;
+.pin-keypad__locked-title {
+  margin: 0;
+  font-family: var(--kiosk-display-font);
+  font-size: 1.9rem;
+  line-height: 0.95;
+  text-transform: uppercase;
+  color: var(--kiosk-danger);
 }
 
-.pin-digit.filled {
-  border-color: var(--kiosk-primary);
-  background: var(--kiosk-primary);
-}
-
-.pin-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--kiosk-surface-strong);
-  animation: fill-dot 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-}
-
-.pin-attempts {
-  font-size: 0.85rem;
+.pin-keypad__locked-copy {
+  margin: 0;
+  max-width: 20rem;
   color: var(--kiosk-text-muted);
+  font-size: 0.96rem;
   font-weight: 700;
 }
 
-.pin-grid {
+.pin-keypad__display {
+  padding: 22px 20px;
+  border: 1px solid rgba(209, 197, 180, 0.92);
+  border-radius: 28px;
+  background: linear-gradient(180deg, rgba(255, 251, 244, 0.96) 0%, rgba(243, 235, 224, 0.92) 100%);
+  box-shadow: var(--kiosk-shadow-soft);
+}
+
+.pin-keypad__display--shake {
+  animation: pin-shake 0.45s ease;
+}
+
+.pin-keypad__dots {
   display: grid;
-  grid-template-columns: repeat(3, minmax(76px, 92px));
-  gap: 12px;
-  justify-content: center;
-  width: min(100%, 324px);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
 }
 
-.pin-key {
-  width: 100%;
-  aspect-ratio: 1;
-  min-height: 76px;
-  border-radius: 18px;
-  border: 1px solid var(--kiosk-border);
-  background: linear-gradient(180deg, var(--kiosk-surface-strong) 0%, var(--kiosk-surface-soft) 100%);
-  font-size: 1.75rem;
-  font-weight: 900;
-  color: var(--kiosk-text);
-  cursor: pointer;
-  display: flex;
+.pin-keypad__dot-shell {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.06);
-  transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
-  user-select: none;
-  -webkit-user-select: none;
-  touch-action: manipulation;
+  min-height: 52px;
+  border-radius: 18px;
+  border: 1px dashed rgba(20, 110, 104, 0.26);
+  background: rgba(255, 255, 255, 0.56);
 }
 
-.pin-helper {
-  margin: -10px 0 0;
-  color: var(--kiosk-text-muted);
-  font-size: 0.9rem;
-  font-weight: 700;
+.pin-keypad__dot-shell--filled {
+  border-style: solid;
+  border-color: rgba(20, 110, 104, 0.42);
+  background: rgba(20, 110, 104, 0.08);
+}
+
+.pin-keypad__dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--kiosk-panel);
+}
+
+.pin-keypad__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 14px;
   text-align: center;
 }
 
-.pin-key:hover:not(:disabled) {
-  background: var(--kiosk-surface-strong);
-  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.1);
+.pin-keypad__attempts,
+.pin-keypad__helper,
+.pin-keypad__slots {
+  font-size: 0.84rem;
+  font-weight: 800;
 }
 
-.pin-key:active:not(:disabled) {
-  background: var(--kiosk-page-bg);
-  transform: scale(0.96);
+.pin-keypad__attempts {
+  color: var(--kiosk-text-muted);
 }
 
-.pin-key:disabled {
-  opacity: 0.4;
+.pin-keypad__helper {
+  color: var(--kiosk-text);
+}
+
+.pin-keypad__slots {
+  color: var(--kiosk-text-subtle);
+}
+
+.pin-keypad__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.pin-keypad__key {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 92px;
+  border: 1px solid rgba(209, 197, 180, 0.92);
+  border-radius: 24px;
+  background: linear-gradient(180deg, rgba(255, 251, 244, 0.98) 0%, rgba(243, 235, 224, 0.94) 100%);
+  color: var(--kiosk-text);
+  box-shadow: var(--kiosk-shadow-soft);
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.pin-keypad__key:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: rgba(20, 110, 104, 0.28);
+  box-shadow: 0 16px 28px rgba(24, 23, 19, 0.12);
+}
+
+.pin-keypad__key:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.pin-keypad__key:disabled {
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
-.pin-key--backspace {
-  font-size: 1rem;
-  color: var(--kiosk-text-muted);
+.pin-keypad__key--action {
+  background: rgba(255, 250, 244, 0.72);
 }
 
-.pin-key--submit {
-  flex-direction: column;
-  gap: 2px;
-  color: var(--kiosk-surface-strong);
-  background: linear-gradient(180deg, var(--kiosk-primary) 0%, var(--kiosk-primary-strong) 100%);
-  border-color: var(--kiosk-primary);
-  box-shadow: 0 12px 26px rgba(22, 119, 255, 0.28);
+.pin-keypad__key--submit {
+  border-color: rgba(20, 110, 104, 0.22);
+  background: linear-gradient(135deg, var(--kiosk-panel) 0%, var(--kiosk-panel-deep) 100%);
+  color: #fff9ef;
 }
 
-.pin-key-text {
-  font-size: 0.68rem;
-  font-weight: 800;
-  line-height: 1;
+.pin-keypad__digit {
+  font-family: var(--kiosk-display-font);
+  font-size: 2.2rem;
+  line-height: 0.9;
 }
 
-.pin-key--submit:hover:not(:disabled) {
-  background: linear-gradient(180deg, var(--el-color-primary-light-3) 0%, var(--kiosk-primary-strong) 100%);
+.pin-keypad__submit-copy {
+  font-size: 0.74rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
 }
 
-.pin-key--submit:disabled {
-  background: var(--el-border-color-lighter);
-  color: var(--el-text-color-placeholder);
-  border-color: var(--kiosk-border);
-  box-shadow: none;
+@keyframes pin-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-8px); }
+  50% { transform: translateX(8px); }
+  75% { transform: translateX(-6px); }
 }
 
-:global(html.viewport-phone) .pin-grid {
-  width: min(100%, 360px);
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+:global(html.viewport-phone) .pin-keypad,
+:global(html.viewport-compact) .pin-keypad {
+  width: 100%;
 }
 
-:global(html.viewport-phone) .pin-key {
-  min-height: 78px;
-  font-size: 1.6rem;
+:global(html.viewport-phone) .pin-keypad__key,
+:global(html.viewport-compact) .pin-keypad__key {
+  min-height: 84px;
 }
 </style>

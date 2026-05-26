@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { OrderStatus } from 'shared/types/index'
 
+import { computed } from 'vue'
+
 const props = defineProps<{
   status: OrderStatus
 }>()
@@ -13,8 +15,6 @@ const statusConfig: Record<OrderStatus, { type: 'warning' | 'primary' | 'success
   cancelled: { type: 'danger', label: 'Cancelled' },
   refunded: { type: 'danger', label: 'Refunded' },
 }
-
-import { computed } from 'vue'
 
 const config = computed(() => statusConfig[props.status])
 </script>

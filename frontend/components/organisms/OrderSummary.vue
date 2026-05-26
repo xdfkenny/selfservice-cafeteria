@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import type { Order } from 'shared/types/index'
+import { PAYMENT_PRESENTATION } from '~/constants/kioskPresentation'
 import { formatCurrency } from '~/utils/formatCurrency'
-import { ArrowDown, ArrowUp, Wallet } from '@element-plus/icons-vue'
 import { useI18n } from '#imports'
 
 const props = defineProps<{
@@ -10,9 +10,10 @@ const props = defineProps<{
 }>()
 
 const { t, locale } = useI18n()
-
 const isExpanded = ref(true)
+
 const totalQuantity = computed(() => props.order.items.reduce((sum, item) => sum + item.quantity, 0))
+const paymentPresentation = computed(() => PAYMENT_PRESENTATION[props.order.paymentMethod] || PAYMENT_PRESENTATION.balance)
 const paymentMethodLabel = computed(() => {
   if (props.order.paymentMethod === 'cash') return t('payment.cash')
   if (props.order.paymentMethod === 'split') return t('payment.split')
@@ -25,63 +26,74 @@ function toggleExpand() {
 </script>
 
 <template>
-  <div class="order-summary">
-    <div class="order-header" @click="toggleExpand">
-      <div class="order-heading">
-        <span class="order-header-title">{{ t('checkout.steps.review') }}</span>
-        <span class="order-header-subtitle">{{ t('cart.title') }}</span>
+  <section class="order-summary">
+    <button type="button" class="order-summary__header" @click="toggleExpand">
+      <div class="order-summary__heading">
+        <span class="kiosk-chip kiosk-chip--primary">{{ t('checkout.steps.review') }}</span>
+        <div>
+          <h3 class="order-summary__title">{{ t('cart.title') }}</h3>
+          <p class="order-summary__subtitle">{{ t('cart.itemCount', { count: totalQuantity }) }}</p>
+        </div>
       </div>
-      <div class="order-header-info">
-        <span class="order-item-count">{{ t('cart.itemCount', { count: totalQuantity }) }}</span>
-        <el-button :icon="isExpanded ? ArrowUp : ArrowDown" text size="small" />
-      </div>
-    </div>
+      <span class="order-summary__toggle">
+        <KioskIcon :name="isExpanded ? 'expand_less' : 'expand_more'" size="lg" tone="steel" />
+      </span>
+    </button>
 
-    <el-collapse-transition>
-      <div v-if="isExpanded" class="order-items">
+    <transition name="fade">
+      <div v-if="isExpanded" class="order-summary__items">
         <div
           v-for="(item, index) in order.items"
           :key="`${item.productId}-${index}`"
-          class="order-item"
+          class="order-summary__item"
         >
-          <span class="order-item-name">{{ item.name[locale] || item.name.en }}</span>
-          <span class="order-item-qty">x{{ item.quantity }}</span>
-          <span class="order-item-price">{{ formatCurrency(item.unitPrice * item.quantity) }}</span>
+          <div class="order-summary__item-copy">
+            <span class="order-summary__item-name">{{ item.name[locale] || item.name.en }}</span>
+            <span class="order-summary__item-meta">{{ t(`product.portions.${item.portion}`) }} · x{{ item.quantity }}</span>
+          </div>
+          <strong class="order-summary__item-price">{{ formatCurrency(item.unitPrice * item.quantity) }}</strong>
         </div>
       </div>
-    </el-collapse-transition>
+    </transition>
 
-    <div class="order-totals">
-      <div class="order-total-row">
+    <div class="order-summary__totals">
+      <div class="order-summary__row">
         <span>{{ t('cart.subtotal') }}</span>
-        <span>{{ formatCurrency(order.subtotal) }}</span>
+        <strong>{{ formatCurrency(order.subtotal) }}</strong>
       </div>
       <div
         v-for="discount in order.discounts"
         :key="discount.label"
-        class="order-total-row order-total-row--discount"
+        class="order-summary__row order-summary__row--discount"
       >
         <span>{{ discount.label }}</span>
-        <span>-{{ formatCurrency(discount.amount) }}</span>
+        <strong>-{{ formatCurrency(discount.amount) }}</strong>
       </div>
-      <div class="order-total-row">
+      <div class="order-summary__row">
         <span>{{ t('cart.tax') }}</span>
-        <span>{{ formatCurrency(order.tax) }}</span>
+        <strong>{{ formatCurrency(order.tax) }}</strong>
       </div>
-      <div class="order-total-row order-total-row--final">
+      <div class="order-summary__row order-summary__row--final">
         <span>{{ t('cart.total') }}</span>
-        <span class="order-total-amount">{{ formatCurrency(order.total) }}</span>
+        <strong>{{ formatCurrency(order.total) }}</strong>
       </div>
     </div>
 
-    <div class="order-payment">
-      <span class="payment-label">{{ t('payment.method') }}</span>
-      <div class="payment-method-card">
-        <el-icon><Wallet /></el-icon>
-        <span>{{ paymentMethodLabel }}</span>
+    <div class="order-summary__payment" :style="{ '--payment-surface': paymentPresentation.surface || 'rgba(20, 110, 104, 0.1)' }">
+      <div class="order-summary__payment-icon">
+        <KioskIcon
+          :name="paymentPresentation.icon"
+          size="md"
+          :tone="paymentPresentation.tone as any"
+          :filled="Boolean(paymentPresentation.filled)"
+        />
+      </div>
+      <div>
+        <span class="order-summary__payment-label">{{ t('payment.method') }}</span>
+        <strong class="order-summary__payment-value">{{ paymentMethodLabel }}</strong>
       </div>
     </div>
-  </div>
+  </section>
 </template>
 
 <style scoped>
@@ -89,172 +101,209 @@ function toggleExpand() {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding: 18px;
-  background: var(--kiosk-surface-strong);
-  border: 1px solid rgba(216, 226, 238, 0.9);
-  border-radius: var(--kiosk-radius-lg);
+  padding: 20px;
+  border: 1px solid rgba(209, 197, 180, 0.92);
+  border-radius: 28px;
+  background: linear-gradient(180deg, rgba(255, 251, 244, 0.98) 0%, rgba(243, 235, 224, 0.92) 100%);
   box-shadow: var(--kiosk-shadow-soft);
 }
 
-.order-header {
+.order-summary__header {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 16px;
-  padding: 2px 0;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
   cursor: pointer;
-  user-select: none;
-  -webkit-user-select: none;
 }
 
-.order-heading {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.order-header-title {
-  font-size: 1.15rem;
-  font-weight: 900;
-  color: var(--kiosk-text);
-  line-height: 1.1;
-}
-
-.order-header-subtitle {
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: var(--kiosk-text-muted);
-}
-
-.order-header-info {
+.order-summary__heading {
   display: flex;
   align-items: center;
-  gap: 8px;
-}
-
-.order-item-count {
-  font-size: 0.85rem;
-  color: var(--kiosk-primary-strong);
-  font-weight: 800;
-}
-
-.order-items {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.order-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 48px;
-  padding: 10px 12px;
-  border: 1px solid rgba(216, 226, 238, 0.74);
-  border-radius: 12px;
-  background: var(--kiosk-surface-soft);
-  font-size: 0.92rem;
-}
-
-.order-item-name {
-  flex: 1;
-  min-width: 0;
-  font-weight: 800;
-  color: var(--kiosk-text);
-}
-
-.order-item-qty {
-  display: inline-flex;
-  align-items: center;
-  min-height: 28px;
-  padding: 0 9px;
-  border: 1px solid var(--kiosk-border);
-  border-radius: 999px;
-  background: #fff;
-  color: var(--kiosk-text-muted);
-  font-size: 0.82rem;
-  font-weight: 800;
-}
-
-.order-item-price {
-  font-weight: 900;
-  color: var(--kiosk-text);
-  min-width: 86px;
-  text-align: right;
-}
-
-.order-totals {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 14px;
-  border: 1px solid rgba(216, 226, 238, 0.9);
-  border-radius: 16px;
-  background: linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);
-}
-
-.order-total-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 18px;
-  font-size: 0.94rem;
-  font-weight: 700;
-  color: var(--kiosk-text-muted);
-}
-
-.order-total-row--discount {
-  color: var(--kiosk-success);
-}
-
-.order-total-row--final {
-  margin-top: 6px;
-  padding-top: 12px;
-  border-top: 1px dashed var(--kiosk-border);
-  font-size: 1.22rem;
-  font-weight: 900;
-  color: var(--kiosk-text);
-}
-
-.order-total-amount {
-  color: var(--kiosk-primary-strong);
-}
-
-.order-payment {
-  display: flex;
-  flex-direction: column;
   gap: 12px;
 }
 
-.payment-label {
-  font-size: 0.95rem;
-  font-weight: 900;
+.order-summary__title {
+  margin: 0;
+  font-family: var(--kiosk-display-font);
+  font-size: 1.5rem;
+  line-height: 0.95;
+  text-transform: uppercase;
   color: var(--kiosk-text);
 }
 
-.payment-method-card {
+.order-summary__subtitle {
+  margin: 6px 0 0;
+  color: var(--kiosk-text-muted);
+  font-size: 0.84rem;
+  font-weight: 800;
+}
+
+.order-summary__toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(209, 197, 180, 0.9);
+}
+
+.order-summary__items {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.order-summary__item {
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-height: 48px;
-  padding: 12px 16px;
-  border: 1px solid var(--kiosk-border);
-  border-radius: 12px;
-  background: rgba(22, 119, 255, 0.08);
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: rgba(255, 253, 248, 0.9);
+  border: 1px solid rgba(209, 197, 180, 0.8);
+}
+
+.order-summary__item-copy {
+  min-width: 0;
+}
+
+.order-summary__item-name,
+.order-summary__item-meta {
+  display: block;
+}
+
+.order-summary__item-name {
+  color: var(--kiosk-text);
+  font-weight: 900;
+}
+
+.order-summary__item-meta {
+  margin-top: 4px;
+  color: var(--kiosk-text-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.order-summary__item-price {
+  font-family: var(--kiosk-display-font);
+  font-size: 1.18rem;
+  line-height: 0.95;
+  color: var(--kiosk-text);
+}
+
+.order-summary__totals {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.74);
+  border: 1px solid rgba(209, 197, 180, 0.76);
+}
+
+.order-summary__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--kiosk-text-muted);
   font-size: 0.9rem;
   font-weight: 800;
-  color: var(--kiosk-primary-strong);
 }
 
-:global(html.layout-stack) .order-item {
-  align-items: flex-start;
-  flex-wrap: wrap;
+.order-summary__row strong {
+  color: var(--kiosk-text);
 }
 
-:global(html.layout-stack) .order-item-name {
-  flex-basis: 100%;
+.order-summary__row--discount {
+  color: var(--kiosk-success);
 }
 
-:global(html.layout-stack) .payment-method-card {
+.order-summary__row--discount strong {
+  color: var(--kiosk-success);
+}
+
+.order-summary__row--final {
+  padding-top: 12px;
+  border-top: 1px dashed rgba(209, 197, 180, 0.94);
+  color: var(--kiosk-text);
+  font-size: 1rem;
+}
+
+.order-summary__row--final strong {
+  font-family: var(--kiosk-display-font);
+  font-size: 1.9rem;
+  line-height: 0.92;
+  color: var(--kiosk-accent);
+}
+
+.order-summary__payment {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: var(--payment-surface);
+}
+
+.order-summary__payment-icon {
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.order-summary__payment-label,
+.order-summary__payment-value {
+  display: block;
+}
+
+.order-summary__payment-label {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--kiosk-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.order-summary__payment-value {
+  margin-top: 4px;
+  color: var(--kiosk-text);
+  font-weight: 900;
+}
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+:global(html.layout-stack) .order-summary__heading,
+:global(html.viewport-phone) .order-summary__heading,
+:global(html.viewport-compact) .order-summary__heading {
+  align-items: flex-start;
+  flex-direction: column;
+}
+
+:global(html.layout-stack) .order-summary__item,
+:global(html.viewport-phone) .order-summary__item,
+:global(html.viewport-compact) .order-summary__item {
+  align-items: flex-start;
+  flex-direction: column;
 }
 </style>

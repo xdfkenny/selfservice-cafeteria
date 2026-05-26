@@ -1,8 +1,7 @@
 <script setup lang="ts">
+import { computed, ref, watch } from 'vue'
 import type { CartItem } from 'shared/types/index'
 import { formatCurrency } from '~/utils/formatCurrency'
-import { Minus, Plus, Delete } from '@element-plus/icons-vue'
-import { computed, ref, watch } from 'vue'
 import { useI18n } from '#imports'
 
 const props = withDefaults(defineProps<{
@@ -18,9 +17,7 @@ const emit = defineEmits<{
 }>()
 
 const { t, locale } = useI18n()
-
 const lineTotal = computed(() => props.item.unitPrice * props.item.quantity)
-
 const itemName = computed(() => props.item.name[locale.value] || props.item.name.en)
 const imageSrc = ref(props.item.image)
 
@@ -58,19 +55,11 @@ function useFallbackImage() {
     </div>
 
     <div v-if="editable" class="quantity-stepper">
-      <el-button
-        :icon="Minus"
-        size="small"
-        circle
-        :disabled="item.quantity <= 1"
-        @click="emit('updateQuantity', item, item.quantity - 1)"
-      />
-      <span class="quantity-value">{{ item.quantity }}</span>
-      <el-button
-        :icon="Plus"
-        size="small"
-        circle
-        @click="emit('updateQuantity', item, item.quantity + 1)"
+      <QuantityStepper
+        :model-value="item.quantity"
+        :min="1"
+        :max="99"
+        @update:model-value="emit('updateQuantity', item, $event)"
       />
     </div>
     <div v-else class="quantity-readonly">
@@ -81,14 +70,14 @@ function useFallbackImage() {
       {{ formatCurrency(lineTotal) }}
     </div>
 
-    <el-button
+    <button
       v-if="editable"
-      :icon="Delete"
-      size="small"
-      text
-      type="danger"
+      class="cart-item__remove"
+      :aria-label="t('cart.remove')"
       @click="emit('remove', item)"
-    />
+    >
+      <KioskIcon name="delete" size="sm" tone="danger" />
+    </button>
   </div>
 </template>
 
@@ -97,23 +86,19 @@ function useFallbackImage() {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px;
-  border: 1px solid rgba(216, 226, 238, 0.9);
-  border-radius: var(--kiosk-radius-md);
-  background: var(--kiosk-surface-strong);
+  padding: 14px;
+  border: 1px solid rgba(209, 197, 180, 0.9);
+  border-radius: 22px;
+  background: linear-gradient(180deg, rgba(255, 251, 244, 0.98) 0%, rgba(247, 241, 230, 0.94) 100%);
   box-shadow: var(--kiosk-shadow-soft);
 }
 
-.cart-item:last-child {
-  border-bottom: 1px solid rgba(216, 226, 238, 0.9);
-}
-
 .item-thumbnail {
-  border-radius: 12px;
   width: 64px;
   height: 64px;
-  object-fit: cover;
   flex-shrink: 0;
+  border-radius: 16px;
+  object-fit: cover;
   background: var(--kiosk-surface-soft);
 }
 
@@ -124,7 +109,7 @@ function useFallbackImage() {
 
 .item-name {
   font-weight: 900;
-  font-size: 0.95rem;
+  font-size: 1rem;
   color: var(--kiosk-text);
   white-space: nowrap;
   overflow: hidden;
@@ -135,50 +120,21 @@ function useFallbackImage() {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  font-size: 0.8rem;
-  color: var(--kiosk-text-muted);
   margin-top: 4px;
+  font-size: 0.8rem;
   font-weight: 700;
-}
-
-.item-customizations {
   color: var(--kiosk-text-muted);
 }
 
 .item-unit-price {
-  font-size: 0.75rem;
-  color: var(--kiosk-text-muted);
   margin-top: 4px;
+  font-size: 0.78rem;
   font-weight: 700;
+  color: var(--kiosk-text-subtle);
 }
 
 .quantity-stepper {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px;
-  border: 1px solid var(--kiosk-border);
-  border-radius: 999px;
-  background: var(--kiosk-surface-soft);
-}
-
-.quantity-stepper :deep(.el-button),
-.cart-item > :deep(.el-button) {
-  min-width: 48px;
-  min-height: 48px;
-}
-
-.quantity-stepper :deep(.el-button) {
-  background: var(--kiosk-surface-strong);
-  border-color: var(--kiosk-border);
-}
-
-.quantity-value {
-  font-size: 1rem;
-  font-weight: 900;
-  min-width: 28px;
-  text-align: center;
-  color: var(--kiosk-text);
+  flex-shrink: 0;
 }
 
 .quantity-readonly {
@@ -188,19 +144,34 @@ function useFallbackImage() {
 }
 
 .line-total {
-  font-size: 1rem;
-  font-weight: 900;
-  color: var(--kiosk-primary-strong);
-  min-width: 80px;
+  min-width: 88px;
   text-align: right;
+  font-family: var(--kiosk-display-font);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--kiosk-accent);
 }
 
-:global(html.layout-stack) .cart-item {
+.cart-item__remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(216, 85, 64, 0.2);
+  border-radius: 14px;
+  background: rgba(216, 85, 64, 0.08);
+  cursor: pointer;
+}
+
+:global(html.layout-stack) .cart-item,
+:global(html.viewport-compact) .cart-item {
   align-items: flex-start;
   flex-wrap: wrap;
 }
 
-:global(html.layout-stack) .item-details {
+:global(html.layout-stack) .item-details,
+:global(html.viewport-compact) .item-details {
   flex-basis: calc(100% - 88px);
 }
 
@@ -211,58 +182,21 @@ function useFallbackImage() {
   text-overflow: clip;
 }
 
-:global(html.layout-stack) .quantity-stepper {
-  order: 3;
-  flex: 1 1 auto;
-  justify-content: center;
-}
-
-:global(html.layout-stack) .line-total {
-  order: 4;
-  flex: 0 0 auto;
-  min-width: 0;
-  min-height: 56px;
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-}
-
-:global(html.layout-stack) .cart-item > :deep(.el-button) {
-  order: 5;
-}
-
-:global(html.viewport-compact) .cart-item {
-  align-items: flex-start;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-:global(html.viewport-compact) .item-thumbnail {
-  width: 56px;
-  height: 56px;
-}
-
-:global(html.viewport-compact) .item-details {
-  flex-basis: calc(100% - 78px);
-}
-
+:global(html.layout-stack) .quantity-stepper,
 :global(html.viewport-compact) .quantity-stepper {
   order: 3;
-  flex: 1 1 100%;
-  justify-content: center;
+  flex: 1 1 auto;
 }
 
+:global(html.layout-stack) .line-total,
 :global(html.viewport-compact) .line-total {
   order: 4;
-  flex: 1 1 auto;
   min-width: 0;
-  min-height: 48px;
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
+  text-align: left;
 }
 
-:global(html.viewport-compact) .cart-item > :deep(.el-button) {
+:global(html.layout-stack) .cart-item__remove,
+:global(html.viewport-compact) .cart-item__remove {
   order: 5;
 }
 </style>

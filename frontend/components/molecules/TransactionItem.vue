@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import type { Transaction } from 'shared/types/index'
-import { formatCurrency } from '~/utils/formatCurrency'
-import { ShoppingCart, Coin, Refresh, InfoFilled } from '@element-plus/icons-vue'
-import type { Component } from 'vue'
 import { computed } from 'vue'
+import { TRANSACTION_PRESENTATION } from '~/constants/kioskPresentation'
+import { formatCurrency } from '~/utils/formatCurrency'
 import { useI18n, useNuxtApp } from '#imports'
 
 const props = defineProps<{
@@ -11,27 +10,15 @@ const props = defineProps<{
 }>()
 
 const { t } = useI18n()
-
 const { $dayjs: dayjs } = useNuxtApp()
 
 const isPositive = computed(() => props.transaction.amount >= 0)
-
 const formattedAmount = computed(() => {
   const prefix = isPositive.value ? '+' : ''
   return `${prefix}${formatCurrency(Math.abs(props.transaction.amount))}`
 })
-
 const relativeDate = computed(() => dayjs(props.transaction.createdAt).fromNow())
-
-const iconMap: Record<string, Component> = {
-  purchase: ShoppingCart,
-  recharge: Coin,
-  refund: Refresh,
-  adjustment: ShoppingCart,
-}
-
-const typeIcon = computed(() => iconMap[props.transaction.type] || InfoFilled)
-
+const typePresentation = computed(() => TRANSACTION_PRESENTATION[props.transaction.type] ?? { icon: 'info', tone: 'steel' })
 const typeLabel = computed(() => {
   const map: Record<string, string> = {
     purchase: 'purchase',
@@ -46,9 +33,7 @@ const typeLabel = computed(() => {
 <template>
   <div class="transaction-item">
     <div class="transaction-icon" :class="{ positive: isPositive, negative: !isPositive }">
-      <el-icon :size="20">
-        <component :is="typeIcon" />
-      </el-icon>
+      <KioskIcon :name="typePresentation.icon" size="sm" :tone="typePresentation.tone as any" :filled="true" />
     </div>
 
     <div class="transaction-info">
@@ -70,11 +55,11 @@ const typeLabel = computed(() => {
 <style scoped>
 .transaction-item {
   display: grid;
-  grid-template-columns: 40px minmax(0, 1fr) auto auto;
+  grid-template-columns: 46px minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 12px;
   padding: 14px 0;
-  border-bottom: 1px solid rgba(216, 226, 238, 0.82);
+  border-bottom: 1px solid rgba(209, 197, 180, 0.72);
 }
 
 .transaction-item:last-child {
@@ -82,22 +67,21 @@ const typeLabel = computed(() => {
 }
 
 .transaction-icon {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  border-radius: 16px;
 }
 
 .transaction-icon.positive {
-  background: rgba(7, 193, 96, 0.16);
+  background: rgba(45, 159, 99, 0.12);
   color: var(--kiosk-success);
 }
 
 .transaction-icon.negative {
-  background: rgba(217, 54, 62, 0.14);
+  background: rgba(216, 85, 64, 0.12);
   color: var(--kiosk-danger);
 }
 
@@ -114,16 +98,17 @@ const typeLabel = computed(() => {
 }
 
 .transaction-date {
+  margin-top: 2px;
   font-size: 0.8rem;
   color: var(--kiosk-text-muted);
-  margin-top: 2px;
 }
 
 .transaction-amount {
-  font-size: 1rem;
-  font-weight: 900;
-  min-width: 80px;
+  min-width: 88px;
   text-align: right;
+  font-family: var(--kiosk-display-font);
+  font-size: 1.25rem;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
@@ -136,19 +121,20 @@ const typeLabel = computed(() => {
 }
 
 .transaction-balance {
+  min-width: 88px;
   text-align: right;
-  min-width: 80px;
 }
 
 .balance-label {
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   color: var(--kiosk-text-muted);
   text-transform: uppercase;
-  font-weight: 700;
+  font-weight: 800;
+  letter-spacing: 0.04em;
 }
 
 .balance-value {
-  font-size: 0.85rem;
+  font-size: 0.86rem;
   font-weight: 800;
   color: var(--kiosk-text);
   font-variant-numeric: tabular-nums;
@@ -156,7 +142,7 @@ const typeLabel = computed(() => {
 
 :global(html.layout-stack) .transaction-item,
 :global(html.viewport-compact) .transaction-item {
-  grid-template-columns: 40px minmax(0, 1fr);
+  grid-template-columns: 46px minmax(0, 1fr);
   align-items: start;
 }
 
@@ -166,20 +152,6 @@ const typeLabel = computed(() => {
 :global(html.viewport-compact) .transaction-balance {
   min-width: 0;
   text-align: left;
-}
-
-:global(html.layout-stack) .transaction-amount,
-:global(html.viewport-compact) .transaction-amount {
   grid-column: 2;
-}
-
-:global(html.layout-stack) .transaction-balance,
-:global(html.viewport-compact) .transaction-balance {
-  grid-column: 2;
-}
-
-:global(html.layout-stack) .transaction-info,
-:global(html.viewport-compact) .transaction-info {
-  padding-top: 2px;
 }
 </style>

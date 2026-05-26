@@ -1,8 +1,12 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { Plus, ShoppingCart } from '@element-plus/icons-vue'
-import { ALLERGEN_LABELS, DIETARY_LABELS } from 'shared/constants/index'
+import { ALLERGEN_LABELS, CATEGORY_LABELS } from 'shared/constants/index'
 import type { Product } from 'shared/types/index'
+import {
+  ALLERGEN_PRESENTATION,
+  CATEGORY_PRESENTATION,
+  DIETARY_PRESENTATION,
+} from '~/constants/kioskPresentation'
 import { formatCurrency } from '~/utils/formatCurrency'
 import { useI18n } from '#imports'
 
@@ -26,6 +30,8 @@ const imageSrc = ref(props.product.image)
 
 const productName = computed(() => props.product.name[locale.value] || props.product.name.en)
 const productDescription = computed(() => props.product.description[locale.value] || props.product.description.en)
+const categoryLabel = computed(() => CATEGORY_LABELS[props.product.category]?.[locale.value] || props.product.category)
+const categoryPresentation = computed(() => CATEGORY_PRESENTATION[props.product.category] || CATEGORY_PRESENTATION.all)
 
 const stockLabel = computed(() => {
   if (props.product.stock === 0) return t('menu.soldOut')
@@ -34,16 +40,28 @@ const stockLabel = computed(() => {
 })
 
 const visibleDietary = computed(() => {
-  return props.product.dietary.slice(0, 2).map(code => DIETARY_LABELS[code]?.[locale.value] || DIETARY_LABELS[code]?.en || code)
+  return props.product.dietary.slice(0, 2).map((code) => ({
+    code,
+    label: t(`menu.filters.${normalizeDietaryKey(code)}`),
+    presentation: DIETARY_PRESENTATION[code] || DIETARY_PRESENTATION[normalizeDietaryKey(code)],
+  }))
 })
 
 const visibleAllergens = computed(() => {
-  return props.product.allergens.slice(0, 2).map(code => ALLERGEN_LABELS[code]?.[locale.value] || ALLERGEN_LABELS[code]?.en || code)
+  return props.product.allergens.slice(0, 2).map((code) => ({
+    code,
+    label: ALLERGEN_LABELS[code]?.[locale.value] || ALLERGEN_LABELS[code]?.en || code,
+    presentation: ALLERGEN_PRESENTATION[code],
+  }))
 })
 
-watch(() => props.product.image, nextImage => {
+watch(() => props.product.image, (nextImage) => {
   imageSrc.value = nextImage
 })
+
+function normalizeDietaryKey(code: string) {
+  return code.replace(/-([a-z])/g, (_, value: string) => value.toUpperCase())
+}
 
 function useFallbackImage() {
   imageSrc.value = '/images/placeholder-product.svg'
@@ -51,273 +69,353 @@ function useFallbackImage() {
 </script>
 
 <template>
-  <div :class="['product-card', { 'product-card--sold-out': product.stock === 0 }]">
-    <div class="product-image">
+  <article
+    class="product-card"
+    :class="{ 'product-card--sold-out': product.stock === 0 }"
+    :style="{
+      '--product-accent': categoryPresentation.accent,
+      '--product-panel': categoryPresentation.panel,
+    }"
+  >
+    <div class="product-card__poster-band">
+      <span class="product-card__category">
+        <KioskIcon
+          :name="categoryPresentation.icon"
+          size="sm"
+          :tone="categoryPresentation.tone"
+          :filled="Boolean(categoryPresentation.filled)"
+        />
+        {{ categoryLabel }}
+      </span>
+      <span v-if="product.isMealOfTheDay" class="product-card__feature">
+        <KioskIcon name="bolt" size="sm" tone="lime" :filled="true" />
+        {{ t('menu.mealOfTheDay') }}
+      </span>
+    </div>
+
+    <div class="product-card__image-frame">
       <NuxtImg
         :src="imageSrc"
         :alt="productName"
-        class="image"
+        class="product-card__image"
         loading="lazy"
-        width="300"
-        height="200"
+        width="320"
+        height="220"
         fit="cover"
         @error="useFallbackImage"
       />
 
-      <div class="badge-row">
-        <div v-if="product.isMealOfTheDay" class="badge-motd">
-          {{ t('menu.mealOfTheDay') }}
-        </div>
-        <div v-if="showStock && stockLabel" :class="['badge-stock', { 'badge-stock--danger': product.stock === 0 }]">
+      <div class="product-card__floating-chips">
+        <span v-if="showStock && stockLabel" :class="['product-card__stock', { 'product-card__stock--danger': product.stock === 0 }]">
           {{ stockLabel }}
-        </div>
+        </span>
       </div>
 
-      <button
+      <KioskButton
         v-if="showQuickAdd && product.stock > 0"
-        class="quick-add"
+        class="product-card__quick-add"
+        variant="secondary"
+        size="small"
+        icon="add"
+        icon-only
         :aria-label="t('menu.quickAdd')"
         @click.stop="emit('quickAdd', product)"
-      >
-        <el-icon :size="24"><Plus /></el-icon>
-      </button>
+      />
     </div>
 
-    <div class="product-info">
-      <div class="product-pricing">
-        <div class="product-copy">
-          <h3 class="product-name">{{ productName }}</h3>
-          <p class="product-description">{{ productDescription }}</p>
+    <div class="product-card__body">
+      <div class="product-card__heading-row">
+        <div class="product-card__copy">
+          <h3 class="product-card__name">{{ productName }}</h3>
+          <p class="product-card__description">{{ productDescription }}</p>
         </div>
-        <div class="product-price">{{ formatCurrency(product.price) }}</div>
+        <div class="product-card__price-block">
+          <span class="product-card__price-label">{{ t('receipt.total') }}</span>
+          <strong class="product-card__price">{{ formatCurrency(product.price) }}</strong>
+        </div>
       </div>
 
-      <div v-if="visibleDietary.length || visibleAllergens.length" class="product-indicators">
+      <div v-if="visibleDietary.length || visibleAllergens.length" class="product-card__meta-row">
         <span
-          v-for="dietary in visibleDietary"
-          :key="dietary"
-          class="indicator-chip indicator-chip--dietary"
+          v-for="item in visibleDietary"
+          :key="item.code"
+          class="product-card__meta-chip product-card__meta-chip--dietary"
         >
-          {{ dietary }}
+          <KioskIcon
+            v-if="item.presentation"
+            :name="item.presentation.icon"
+            size="xs"
+            :tone="item.presentation.tone as any"
+            :filled="Boolean(item.presentation.filled)"
+          />
+          {{ item.label }}
         </span>
         <span
-          v-for="allergen in visibleAllergens"
-          :key="allergen"
-          class="indicator-chip indicator-chip--allergen"
+          v-for="item in visibleAllergens"
+          :key="item.code"
+          class="product-card__meta-chip product-card__meta-chip--allergen"
         >
-          {{ allergen }}
+          <KioskIcon
+            v-if="item.presentation"
+            :name="item.presentation.icon"
+            size="xs"
+            :tone="item.presentation.tone as any"
+          />
+          {{ item.label }}
         </span>
       </div>
 
-      <el-button
-        class="product-add-btn"
-        type="primary"
-        size="large"
-        :icon="ShoppingCart"
-        :disabled="product.stock === 0"
-        @click.stop="emit('addToCart', product)"
-      >
-        {{ t('menu.addToCart') }}
-      </el-button>
+      <div class="product-card__footer">
+        <div class="product-card__prep">
+          <KioskIcon name="schedule" size="sm" tone="steel" :filled="true" />
+          <span>{{ product.preparationTimeMinutes }} min</span>
+        </div>
+
+        <KioskButton
+          variant="primary"
+          size="large"
+          icon="shopping_cart"
+          :disabled="product.stock === 0"
+          @click.stop="emit('addToCart', product)"
+        >
+          {{ t('menu.addToCart') }}
+        </KioskButton>
+      </div>
     </div>
-  </div>
+  </article>
 </template>
 
 <style scoped>
 .product-card {
   display: flex;
   flex-direction: column;
-  min-height: 392px;
-  border-radius: 16px;
+  min-height: 430px;
   overflow: hidden;
-  background: var(--kiosk-surface-strong);
-  border: 1px solid rgba(216, 226, 238, 0.9);
+  border: 1px solid rgba(209, 197, 180, 0.92);
+  border-radius: 28px;
+  background: linear-gradient(180deg, rgba(255, 251, 244, 0.98) 0%, rgba(247, 240, 230, 0.96) 100%);
   box-shadow: var(--kiosk-shadow-soft);
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-  user-select: none;
-  -webkit-user-select: none;
+  transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
 .product-card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(22, 119, 255, 0.2);
-  box-shadow: 0 18px 42px rgba(15, 23, 42, 0.1);
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--product-accent) 38%, white);
+  box-shadow: 0 20px 36px rgba(24, 23, 19, 0.12);
 }
 
 .product-card--sold-out {
   opacity: 0.72;
 }
 
-.product-image {
-  position: relative;
-  height: 174px;
-  min-height: 174px;
-  overflow: hidden;
-  background: var(--kiosk-surface-soft);
+.product-card__poster-band {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px;
+  background: linear-gradient(135deg, var(--product-panel) 0%, rgba(255, 250, 244, 0.96) 100%);
+  border-bottom: 1px solid rgba(209, 197, 180, 0.72);
 }
 
-.product-image .image {
+.product-card__category,
+.product-card__feature {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.product-card__category {
+  background: rgba(255, 255, 255, 0.74);
+  color: var(--kiosk-text);
+}
+
+.product-card__feature {
+  background: rgba(23, 21, 17, 0.9);
+  color: #fbf7ee;
+}
+
+.product-card__image-frame {
+  position: relative;
+  height: 210px;
+  overflow: hidden;
+  background: var(--product-panel);
+}
+
+.product-card__image {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  display: block;
 }
 
-.badge-row {
+.product-card__floating-chips {
   position: absolute;
-  top: 10px;
-  left: 10px;
-  right: 58px;
+  left: 16px;
+  bottom: 16px;
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
 }
 
-.badge-motd,
-.badge-stock {
-  padding: 5px 10px;
-  border-radius: 999px;
-  font-size: 0.72rem;
-  font-weight: 800;
-  color: #fff;
-  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.16);
-}
-
-.badge-motd {
-  background: var(--kiosk-warning);
-}
-
-.badge-stock {
-  background: var(--kiosk-success);
-}
-
-.badge-stock--danger {
-  background: var(--kiosk-danger);
-}
-
-.quick-add {
-  position: absolute;
-  top: 10px;
-  right: 10px;
+.product-card__stock {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border: 1px solid rgba(255, 255, 255, 0.75);
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.94);
-  color: var(--kiosk-primary);
-  cursor: pointer;
-  box-shadow: 0 10px 22px rgba(15, 23, 42, 0.16);
-}
-
-.quick-add:active {
-  transform: scale(0.94);
-}
-
-.product-info {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 12px;
-  padding: 14px;
-}
-
-.product-pricing {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  align-items: flex-start;
-}
-
-.product-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-}
-
-.product-name {
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 900;
-  color: var(--kiosk-text);
-  line-height: 1.25;
-}
-
-.product-description {
-  display: -webkit-box;
-  min-height: 2.5em;
-  margin: 0;
-  overflow: hidden;
-  color: var(--kiosk-text-muted);
-  font-size: 0.76rem;
-  line-height: 1.25;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-}
-
-.product-price {
-  flex-shrink: 0;
-  font-size: 1.55rem;
-  font-weight: 900;
-  color: var(--kiosk-primary-strong);
-  line-height: 1;
-}
-
-.product-indicators {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.indicator-chip {
-  display: inline-flex;
-  align-items: center;
-  min-height: 26px;
-  padding: 0 8px;
+  min-height: 36px;
+  padding: 0 12px;
   border-radius: 999px;
-  font-size: 0.68rem;
-  font-weight: 800;
-}
-
-.indicator-chip--dietary {
-  background: rgba(7, 193, 96, 0.1);
+  background: rgba(255, 250, 244, 0.92);
   color: var(--kiosk-success);
+  font-size: 0.78rem;
+  font-weight: 900;
+  box-shadow: 0 10px 18px rgba(24, 23, 19, 0.12);
 }
 
-.indicator-chip--allergen {
-  background: rgba(217, 54, 62, 0.08);
+.product-card__stock--danger {
   color: var(--kiosk-danger);
 }
 
-.product-add-btn {
-  margin-top: auto;
-  width: 100%;
+.product-card__quick-add {
+  position: absolute;
+  top: 14px;
+  right: 14px;
 }
 
-.product-add-btn :deep(.el-button) {
-  width: 100%;
-}
-
-.product-info :deep(.el-button) {
-  min-height: 54px;
-  width: 100%;
-  font-size: 0.95rem;
-  font-weight: 900;
-}
-
-:global(html.viewport-phone) .product-card {
-  min-height: 360px;
-}
-
-:global(html.viewport-phone) .product-image {
-  height: 150px;
-  min-height: 150px;
-}
-
-:global(html.viewport-phone) .product-pricing {
+.product-card__body {
+  display: flex;
+  flex: 1;
   flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+}
+
+.product-card__heading-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: start;
+}
+
+.product-card__copy {
+  min-width: 0;
+}
+
+.product-card__name {
+  margin: 0;
+  font-family: var(--kiosk-display-font);
+  font-size: 1.48rem;
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--kiosk-text);
+}
+
+.product-card__description {
+  display: -webkit-box;
+  margin: 10px 0 0;
+  overflow: hidden;
+  color: var(--kiosk-text-muted);
+  font-size: 0.86rem;
+  line-height: 1.45;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+.product-card__price-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.product-card__price-label {
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--kiosk-text-subtle);
+}
+
+.product-card__price {
+  font-family: var(--kiosk-display-font);
+  font-size: 2.05rem;
+  line-height: 0.92;
+  color: var(--kiosk-accent);
+}
+
+.product-card__meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.product-card__meta-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(209, 197, 180, 0.86);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.product-card__meta-chip--dietary {
+  background: rgba(45, 159, 99, 0.08);
+  color: var(--kiosk-text);
+}
+
+.product-card__meta-chip--allergen {
+  background: rgba(216, 85, 64, 0.08);
+  color: var(--kiosk-text);
+}
+
+.product-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+}
+
+.product-card__prep {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--kiosk-text-muted);
+}
+
+:global(html.viewport-phone) .product-card,
+:global(html.viewport-compact) .product-card {
+  min-height: 404px;
+}
+
+:global(html.viewport-phone) .product-card__heading-row,
+:global(html.viewport-compact) .product-card__heading-row,
+:global(html.layout-stack) .product-card__heading-row,
+:global(html.layout-stack) .product-card__footer {
+  grid-template-columns: 1fr;
+  align-items: stretch;
+}
+
+:global(html.layout-stack) .product-card__price-block,
+:global(html.viewport-phone) .product-card__price-block,
+:global(html.viewport-compact) .product-card__price-block {
+  align-items: flex-start;
+}
+
+:global(html.layout-stack) .product-card__footer :deep(.kiosk-btn-wrapper),
+:global(html.viewport-phone) .product-card__footer :deep(.kiosk-btn-wrapper),
+:global(html.viewport-compact) .product-card__footer :deep(.kiosk-btn-wrapper) {
+  width: 100%;
 }
 </style>

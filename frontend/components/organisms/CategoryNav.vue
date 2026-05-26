@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import { CATEGORY_PRESENTATION, CATEGORY_TRANSLATION_KEYS } from '~/constants/kioskPresentation'
 import { useI18n } from '#imports'
 
 const props = withDefaults(defineProps<{
@@ -13,94 +15,142 @@ const emit = defineEmits<{
   change: [category: string]
 }>()
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 
-const categoryLabels: Record<string, Record<string, string>> = {
-  all: { en: 'All', es: 'Todos', zh: '全部', fr: 'Tous' },
-  'hot-meals': { en: 'Hot Meals', es: 'Comidas Calientes', zh: '热餐', fr: 'Plats Chauds' },
-  'cold-meals': { en: 'Cold Meals', es: 'Comidas Frías', zh: '冷餐', fr: 'Plats Froids' },
-  snacks: { en: 'Snacks', es: 'Meriendas', zh: '零食', fr: 'Collations' },
-  beverages: { en: 'Beverages', es: 'Bebidas', zh: '饮料', fr: 'Boissons' },
-  desserts: { en: 'Desserts', es: 'Postres', zh: '甜点', fr: 'Desserts' },
-  specials: { en: 'Specials', es: 'Especiales', zh: '特色', fr: 'Spéciaux' },
-}
+const normalizedCategories = computed(() => {
+  return props.categories.length > 0 ? props.categories : ['all']
+})
 
 function getLabel(category: string): string {
-  if (categoryLabels[category]) {
-    return categoryLabels[category][locale.value] || categoryLabels[category].en
-  }
-  return category.replace('-', ' ').replace(/\b\w/g, (c) => c.toUpperCase())
+  return t(CATEGORY_TRANSLATION_KEYS[category] || 'menu.categories.all')
+}
+
+function getPresentation(category: string) {
+  return CATEGORY_PRESENTATION[category] || CATEGORY_PRESENTATION.all
 }
 </script>
 
 <template>
-  <div class="category-nav">
+  <div class="category-nav" role="tablist" :aria-label="t('menu.categories.all')">
     <button
-      v-for="cat in categories"
-      :key="cat"
-      :class="['category-chip', { active: cat === active }]"
-      @click="emit('change', cat)"
+      v-for="category in normalizedCategories"
+      :key="category"
+      type="button"
+      :class="['category-tile', { 'category-tile--active': category === active }]"
+      :style="{
+        '--category-accent': getPresentation(category).accent,
+        '--category-panel': getPresentation(category).panel,
+      }"
+      role="tab"
+      :aria-selected="category === active"
+      @click="emit('change', category)"
     >
-      {{ getLabel(cat) }}
-      <div v-if="cat === active" class="chip-underline" />
+      <span class="category-tile__icon-wrap">
+        <KioskIcon
+          :name="getPresentation(category).icon"
+          size="md"
+          :tone="getPresentation(category).tone"
+          :filled="Boolean(getPresentation(category).filled || category === active)"
+          :weight="category === active ? 700 : 600"
+        />
+      </span>
+      <span class="category-tile__label">{{ getLabel(category) }}</span>
+      <span v-if="category === active" class="category-tile__pulse" />
     </button>
   </div>
 </template>
 
 <style scoped>
 .category-nav {
-  display: flex;
-  gap: 10px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(128px, 1fr);
+  gap: 12px;
   overflow-x: auto;
-  padding: 12px 4px 14px;
+  padding: 6px 2px 12px;
   scrollbar-width: none;
   -ms-overflow-style: none;
-  white-space: nowrap;
 }
 
 .category-nav::-webkit-scrollbar {
   display: none;
 }
 
-.category-chip {
+.category-tile {
   position: relative;
-  flex-shrink: 0;
-  min-height: 52px;
-  padding: 12px 22px;
-  border-radius: 14px;
-  border: 1px solid var(--kiosk-border);
-  background: rgba(255, 255, 255, 0.82);
-  font-size: 0.9rem;
-  font-weight: 700;
-  color: var(--kiosk-text-muted);
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  min-height: 82px;
+  padding: 14px 18px;
+  border: 1px solid rgba(209, 197, 180, 0.92);
+  border-radius: 24px;
+  background: linear-gradient(180deg, rgba(255, 251, 244, 0.98) 0%, var(--category-panel) 100%);
+  color: var(--kiosk-text);
+  box-shadow: var(--kiosk-shadow-soft);
   cursor: pointer;
-  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
-  user-select: none;
-  -webkit-user-select: none;
-  touch-action: manipulation;
-  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+  transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  text-align: left;
 }
 
-.category-chip:hover {
-  background: #fff;
-  border-color: rgba(22, 119, 255, 0.26);
-  color: var(--kiosk-primary-strong);
+.category-tile:hover,
+.category-tile:focus-visible {
+  border-color: color-mix(in srgb, var(--category-accent) 42%, white);
+  box-shadow: 0 16px 30px rgba(24, 23, 19, 0.12);
+  transform: translateY(-2px);
 }
 
-.category-chip.active {
-  background: var(--kiosk-primary);
-  border-color: var(--kiosk-primary);
-  color: #fff;
-  box-shadow: 0 10px 24px rgba(22, 119, 255, 0.22);
+.category-tile--active {
+  border-color: color-mix(in srgb, var(--category-accent) 72%, white);
+  background:
+    linear-gradient(150deg, color-mix(in srgb, var(--category-accent) 22%, white) 0%, var(--category-panel) 100%);
+  box-shadow: 0 18px 34px rgba(24, 23, 19, 0.14);
 }
 
-.chip-underline {
-  position: absolute;
-  bottom: 7px;
-  left: 24%;
-  right: 24%;
-  height: 3px;
+.category-tile__icon-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.42);
+}
+
+.category-tile--active .category-tile__icon-wrap {
   background: rgba(255, 255, 255, 0.9);
+}
+
+.category-tile__label {
+  font-family: var(--kiosk-display-font);
+  font-size: 1.16rem;
+  line-height: 0.96;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.category-tile__pulse {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  width: 10px;
+  height: 10px;
   border-radius: 999px;
+  background: var(--category-accent);
+  box-shadow: 0 0 0 8px color-mix(in srgb, var(--category-accent) 18%, transparent);
+}
+
+:global(html.viewport-phone) .category-nav,
+:global(html.viewport-compact) .category-nav {
+  grid-auto-columns: minmax(142px, 1fr);
+}
+
+:global(html.viewport-phone) .category-tile,
+:global(html.viewport-compact) .category-tile {
+  min-height: 74px;
+  padding: 12px 14px;
+  border-radius: 20px;
 }
 </style>

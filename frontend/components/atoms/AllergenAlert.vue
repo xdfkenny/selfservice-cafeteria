@@ -10,19 +10,16 @@
     role="alert"
     :aria-live="hasMatches ? 'assertive' : 'polite'"
   >
-    <el-icon
+    <KioskIcon
       class="allergen-alert__icon"
-      :size="compact ? 20 : 28"
-    >
-      <WarningFilled v-if="hasMatches" />
-      <InfoFilled v-else />
-    </el-icon>
+      :size="compact ? 'sm' : 'md'"
+      :name="hasMatches ? 'warning' : 'info'"
+      :tone="hasMatches ? 'danger' : 'primary'"
+      :filled="true"
+    />
     <div class="allergen-alert__content">
-      <p v-if="hasMatches" class="allergen-alert__title">
-        {{ t('product.allergens.warning') }}
-      </p>
-      <p v-else class="allergen-alert__title">
-        {{ t('product.allergens.title') }}
+      <p class="allergen-alert__title">
+        {{ hasMatches ? t('product.allergens.warning') : t('product.allergens.title') }}
       </p>
       <div class="allergen-alert__list">
         <span
@@ -37,16 +34,13 @@
     </div>
   </div>
   <div v-else class="allergen-alert allergen-alert--none">
-    <el-icon class="allergen-alert__icon" :size="compact ? 20 : 28">
-      <CircleCheck />
-    </el-icon>
+    <KioskIcon class="allergen-alert__icon" :size="compact ? 'sm' : 'md'" name="check_circle" tone="success" :filled="true" />
     <span class="allergen-alert__none-text">{{ t('product.allergens.title') }}</span>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { WarningFilled, InfoFilled, CircleCheck } from '@element-plus/icons-vue'
 import { useI18n } from '#imports'
 
 const { t } = useI18n()
@@ -61,16 +55,11 @@ const props = withDefaults(defineProps<{
   compact: false,
 })
 
-const matches = computed(() => {
-  const userSet = new Set(props.userAllergies.map(a => a.toLowerCase()))
-  return props.allergens.filter(a => userSet.has(a.toLowerCase()))
-})
-
-const hasMatches = computed(() => matches.value.length > 0)
+const userAllergySet = computed(() => new Set(props.userAllergies.map(allergy => allergy.toLowerCase())))
+const hasMatches = computed(() => props.allergens.some(allergen => userAllergySet.value.has(allergen.toLowerCase())))
 
 function isMatch(allergen: string): boolean {
-  const userSet = new Set(props.userAllergies.map(a => a.toLowerCase()))
-  return userSet.has(allergen.toLowerCase())
+  return userAllergySet.value.has(allergen.toLowerCase())
 }
 </script>
 
@@ -79,51 +68,38 @@ function isMatch(allergen: string): boolean {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  padding: 16px;
-  border-radius: 12px;
-  background: var(--el-fill-color-light, #f7fafc);
-  border: 1px solid var(--el-border-color-light, #e2e8f0);
-  transition: background 0.2s ease, border-color 0.2s ease;
   min-height: 56px;
+  padding: 16px;
+  border: 1px solid rgba(209, 197, 180, 0.84);
+  border-radius: 18px;
+  background: rgba(255, 250, 244, 0.84);
 }
 
 .allergen-alert--warning {
-  background: var(--el-color-danger-light-9, #fff5f5);
-  border-color: var(--el-color-danger-light-5, #feb2b2);
+  background: rgba(216, 85, 64, 0.1);
+  border-color: rgba(216, 85, 64, 0.22);
 }
 
 .allergen-alert--info {
-  background: var(--el-color-primary-light-9, #ebf4ff);
-  border-color: var(--el-color-primary-light-7, #a0b8e8);
+  background: rgba(20, 110, 104, 0.08);
+  border-color: rgba(20, 110, 104, 0.18);
 }
 
 .allergen-alert--compact {
+  min-height: 44px;
   padding: 10px 14px;
   gap: 8px;
-  min-height: 44px;
 }
 
 .allergen-alert--none {
-  background: var(--el-color-success-light-9, #f0fff4);
-  border-color: var(--el-color-success-light-5, #9ae6b4);
   align-items: center;
+  background: rgba(45, 159, 99, 0.1);
+  border-color: rgba(45, 159, 99, 0.2);
 }
 
 .allergen-alert__icon {
   flex-shrink: 0;
   margin-top: 2px;
-}
-
-.allergen-alert--warning .allergen-alert__icon {
-  color: var(--el-color-danger, #e53e3e);
-}
-
-.allergen-alert--info .allergen-alert__icon {
-  color: var(--el-color-primary, #1a365d);
-}
-
-.allergen-alert--none .allergen-alert__icon {
-  color: var(--el-color-success, #48bb78);
 }
 
 .allergen-alert__content {
@@ -132,19 +108,15 @@ function isMatch(allergen: string): boolean {
 }
 
 .allergen-alert__title {
-  font-weight: 700;
-  font-size: 16px;
   margin: 0 0 6px;
-  color: var(--el-text-color-primary, #2d3748);
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--kiosk-text);
 }
 
 .allergen-alert--compact .allergen-alert__title {
-  font-size: 14px;
   margin-bottom: 4px;
-}
-
-.allergen-alert--warning .allergen-alert__title {
-  color: var(--el-color-danger, #e53e3e);
+  font-size: 0.86rem;
 }
 
 .allergen-alert__list {
@@ -157,24 +129,23 @@ function isMatch(allergen: string): boolean {
   display: inline-flex;
   align-items: center;
   padding: 4px 12px;
-  border-radius: 20px;
-  font-size: 14px;
-  font-weight: 500;
-  background: var(--el-fill-color, #edf2f7);
-  color: var(--el-text-color-regular, #4a5568);
-  border: 1px solid var(--el-border-color-light, #e2e8f0);
-}
-
-.allergen-alert--warning .allergen-alert__item--match {
-  background: var(--el-color-danger-light-8, #ffe5e5);
-  color: var(--el-color-danger, #e53e3e);
-  border-color: var(--el-color-danger-light-5, #feb2b2);
+  border: 1px solid rgba(209, 197, 180, 0.8);
+  border-radius: 999px;
+  background: rgba(255, 251, 244, 0.8);
+  color: var(--kiosk-text-muted);
+  font-size: 0.78rem;
   font-weight: 700;
 }
 
+.allergen-alert__item--match {
+  background: rgba(216, 85, 64, 0.18);
+  border-color: rgba(216, 85, 64, 0.3);
+  color: var(--kiosk-danger);
+}
+
 .allergen-alert__none-text {
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--el-text-color-regular, #4a5568);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--kiosk-text-muted);
 }
 </style>

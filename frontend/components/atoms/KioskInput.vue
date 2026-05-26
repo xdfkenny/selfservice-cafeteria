@@ -16,23 +16,17 @@
       @blur="emit('blur', $event)"
     >
       <template v-if="prefixIcon" #prefix>
-        <el-icon class="kiosk-input__icon kiosk-input__prefix-icon">
-          <component :is="prefixIconComponent" />
-        </el-icon>
+        <KioskIcon class="kiosk-input__icon kiosk-input__prefix-icon" :name="prefixIcon" tone="muted" />
       </template>
       <template v-if="suffixIcon" #suffix>
-        <el-icon class="kiosk-input__icon kiosk-input__suffix-icon">
-          <component :is="suffixIconComponent" />
-        </el-icon>
+        <KioskIcon class="kiosk-input__icon kiosk-input__suffix-icon" :name="suffixIcon" tone="muted" />
       </template>
     </el-input>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, useAttrs } from 'vue'
-import * as ElementPlusIconsVue from '@element-plus/icons-vue'
-import type { Component } from 'vue'
+import { ref, useAttrs } from 'vue'
 
 defineOptions({
   inheritAttrs: false,
@@ -65,18 +59,6 @@ const emit = defineEmits<{
 
 const inputRef = ref<InstanceType<typeof import('element-plus')['ElInput']>>()
 
-const prefixIconComponent = computed<Component | null>(() => {
-  if (!props.prefixIcon) return null
-  const icons = ElementPlusIconsVue as Record<string, Component>
-  return icons[props.prefixIcon] || null
-})
-
-const suffixIconComponent = computed<Component | null>(() => {
-  if (!props.suffixIcon) return null
-  const icons = ElementPlusIconsVue as Record<string, Component>
-  return icons[props.suffixIcon] || null
-})
-
 function handleUpdate(value: string | number) {
   emit('update:modelValue', value)
 }
@@ -94,30 +76,31 @@ defineExpose({
 }
 
 .kiosk-input :deep(.el-input--large .el-input__wrapper) {
-  min-height: 60px;
+  min-height: 64px;
   padding: 0 18px;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.96);
+  border-radius: 20px;
+  background: rgba(255, 250, 244, 0.96);
   box-shadow:
-    0 0 0 1px rgba(216, 226, 238, 0.95) inset,
-    0 10px 28px rgba(15, 23, 42, 0.04);
+    0 0 0 1px rgba(209, 197, 180, 0.95) inset,
+    0 16px 30px rgba(24, 23, 19, 0.06);
   transition: box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
 }
 
 .kiosk-input :deep(.el-input--large .el-input__wrapper.is-focus) {
   box-shadow:
-    0 0 0 2px rgba(22, 119, 255, 0.9) inset,
-    0 12px 28px rgba(15, 23, 42, 0.06);
+    0 0 0 2px rgba(183, 255, 69, 0.92) inset,
+    0 16px 30px rgba(20, 110, 104, 0.14);
 }
 
 .kiosk-input :deep(.el-input--large .el-input__inner) {
-  height: 60px;
+  height: 64px;
   font-size: 19px;
+  font-weight: 700;
   color: var(--kiosk-text);
 }
 
 .kiosk-input :deep(.el-input--large .el-input__inner::placeholder) {
-  color: var(--el-text-color-placeholder);
+  color: var(--kiosk-text-subtle);
   font-size: 17px;
 }
 
@@ -136,8 +119,7 @@ defineExpose({
 }
 
 .kiosk-input__icon {
-  font-size: 24px;
-  color: var(--kiosk-text-muted);
+  flex-shrink: 0;
 }
 
 .kiosk-input__prefix-icon {

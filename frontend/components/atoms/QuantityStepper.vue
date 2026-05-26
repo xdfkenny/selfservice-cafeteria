@@ -3,7 +3,7 @@
     <button
       class="quantity-stepper__btn quantity-stepper__btn--minus"
       :disabled="disabled || internalValue <= min"
-      :aria-label="t('common.decrease')"
+      :aria-label="decreaseLabel"
       @mousedown="startLongPress('decrement')"
       @mouseup="stopLongPress"
       @mouseleave="stopLongPress"
@@ -12,9 +12,7 @@
       @touchcancel="stopLongPress"
       @click="decrement"
     >
-      <el-icon :size="28">
-        <Minus />
-      </el-icon>
+      <KioskIcon name="remove" size="sm" tone="default" />
     </button>
 
     <div class="quantity-stepper__value" aria-live="polite">
@@ -24,7 +22,7 @@
     <button
       class="quantity-stepper__btn quantity-stepper__btn--plus"
       :disabled="disabled || internalValue >= max"
-      :aria-label="t('common.increase')"
+      :aria-label="increaseLabel"
       @mousedown="startLongPress('increment')"
       @mouseup="stopLongPress"
       @mouseleave="stopLongPress"
@@ -33,16 +31,13 @@
       @touchcancel="stopLongPress"
       @click="increment"
     >
-      <el-icon :size="28">
-        <Plus />
-      </el-icon>
+      <KioskIcon name="add" size="sm" tone="default" />
     </button>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
-import { Minus, Plus } from '@element-plus/icons-vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from '#imports'
 
 const { t } = useI18n()
@@ -65,6 +60,9 @@ const emit = defineEmits<{
 const internalValue = ref(props.modelValue)
 const longPressTimer = ref<ReturnType<typeof setInterval> | null>(null)
 const longPressAction = ref<'increment' | 'decrement' | null>(null)
+
+const decreaseLabel = computed(() => t('common.decrease'))
+const increaseLabel = computed(() => t('common.increase'))
 
 watch(() => props.modelValue, (val: number) => {
   internalValue.value = val
@@ -92,14 +90,13 @@ function startLongPress(action: 'increment' | 'decrement') {
   if (props.disabled) return
   stopLongPress()
   longPressAction.value = action
-  const repeatDelay = 120
   longPressTimer.value = setInterval(() => {
     if (longPressAction.value === 'increment') {
       increment()
     } else {
       decrement()
     }
-  }, repeatDelay)
+  }, 120)
 }
 
 function stopLongPress() {
@@ -116,76 +113,69 @@ function stopLongPress() {
   display: inline-flex;
   align-items: center;
   gap: 0;
-  border: 2px solid var(--el-border-color, #e2e8f0);
-  border-radius: 16px;
-  background: var(--el-bg-color, #ffffff);
+  min-height: 56px;
   overflow: hidden;
-  transition: border-color 0.2s ease, background 0.2s ease;
-  min-height: 64px;
+  border: 1px solid var(--kiosk-border);
+  border-radius: 18px;
+  background: rgba(255, 251, 244, 0.96);
+  box-shadow: var(--kiosk-shadow-soft);
 }
 
 .quantity-stepper--disabled {
-  opacity: 0.5;
+  opacity: 0.55;
   cursor: not-allowed;
 }
 
 .quantity-stepper__btn {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 64px;
-  height: 64px;
-  min-width: 64px;
-  min-height: 64px;
+  width: 56px;
+  height: 56px;
   border: none;
   background: transparent;
-  color: var(--el-color-primary, #1a365d);
+  color: var(--kiosk-text);
   cursor: pointer;
-  touch-action: manipulation;
-  transition: background 0.15s ease, color 0.15s ease;
-  padding: 0;
-  -webkit-tap-highlight-color: transparent;
-  user-select: none;
+  transition: background 0.15s ease, transform 0.1s ease;
 }
 
 .quantity-stepper__btn:hover:not(:disabled) {
-  background: var(--el-color-primary-light-9, #ebf4ff);
+  background: rgba(20, 110, 104, 0.08);
 }
 
 .quantity-stepper__btn:active:not(:disabled) {
-  background: var(--el-color-primary-light-7, #a0b8e8);
-  transform: scale(0.92);
-  transition: transform 0.05s ease;
+  background: rgba(20, 110, 104, 0.14);
+  transform: scale(0.94);
 }
 
 .quantity-stepper__btn:disabled {
-  color: var(--el-text-color-placeholder, #cbd5e0);
+  color: var(--kiosk-text-subtle);
   cursor: not-allowed;
 }
 
 .quantity-stepper__btn--minus {
-  border-right: 2px solid var(--el-border-color-light, #e2e8f0);
+  border-right: 1px solid var(--kiosk-border);
 }
 
 .quantity-stepper__btn--plus {
-  border-left: 2px solid var(--el-border-color-light, #e2e8f0);
+  border-left: 1px solid var(--kiosk-border);
 }
 
 .quantity-stepper__value {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 64px;
-  height: 64px;
-  padding: 0 20px;
-  font-size: 28px;
-  font-weight: 700;
-  color: var(--el-text-color-primary, #2d3748);
-  font-variant-numeric: tabular-nums;
-  background: var(--el-fill-color-lighter, #f7fafc);
+  min-width: 58px;
+  height: 56px;
+  padding: 0 18px;
+  background: rgba(243, 235, 224, 0.72);
 }
 
 .quantity-stepper__number {
+  font-family: var(--kiosk-display-font);
+  font-size: 1.45rem;
+  font-weight: 700;
   line-height: 1;
+  color: var(--kiosk-text);
 }
 </style>

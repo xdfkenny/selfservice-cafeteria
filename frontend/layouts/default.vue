@@ -1,64 +1,79 @@
 <template>
   <div class="kiosk-layout">
-    <header class="kiosk-header no-print">
-      <div class="header-brand">
-        <NuxtLink to="/" class="header-logo" aria-label="Home">
-          <img src="/logo-school.svg" alt="School Logo" height="40" />
-          <div class="brand-copy">
-            <span class="brand-school">{{ t('receipt.school') }}</span>
-            <span class="brand-cafeteria">{{ t('receipt.cafeteria') }}</span>
-          </div>
-        </NuxtLink>
-      </div>
-      <div class="header-center">
-        <div class="header-status" aria-live="polite">
-          <div class="status-strip">
-            <div class="status-block status-block--primary">
-              <span class="status-label">{{ pageContextLabel }}</span>
-              <span class="status-value">{{ pageContextValue }}</span>
-            </div>
-            <div class="status-block">
-              <span class="status-label">{{ t('cart.total') }}</span>
-              <span class="status-value status-value--mono">{{ cartSummary }}</span>
-            </div>
-            <div v-if="authStore.isAuthenticated" class="status-block">
-              <span class="status-label">{{ t('payment.balance') }}</span>
-              <span class="status-value status-value--mono">{{ formattedBalance }}</span>
-            </div>
-            <div
-              v-if="showSessionTimer"
-              class="status-block"
-              :class="{
-                'status-block--warning': kioskStore.shouldShowSessionWarning,
-                'status-block--danger': kioskStore.isSessionExpired,
-              }"
-            >
-              <span class="status-label">{{ t('session.title') }}</span>
-              <span class="status-value status-value--mono">{{ sessionCountdown }}</span>
-            </div>
-          </div>
-          <p class="header-summary">{{ pageContextHint }}</p>
+    <header class="kiosk-header kiosk-shell no-print">
+      <NuxtLink to="/" class="shell-brand" aria-label="Home">
+        <img src="/logo-school.svg" alt="School Logo" class="shell-brand__logo" >
+        <div class="shell-brand__copy">
+          <span class="shell-brand__eyebrow">{{ t('receipt.cafeteria') }}</span>
+          <strong class="shell-brand__title">{{ t('receipt.school') }}</strong>
         </div>
-      </div>
-      <div class="header-actions">
+      </NuxtLink>
+
+      <section class="shell-context" aria-live="polite">
+        <div class="shell-context__copy">
+          <span class="kiosk-chip kiosk-chip--primary">{{ pageContextLabel }}</span>
+          <h1 class="shell-context__title">{{ pageContextValue }}</h1>
+          <p class="shell-context__hint">{{ pageContextHint }}</p>
+        </div>
+
+        <div class="shell-metrics">
+          <div class="shell-metric shell-metric--teal">
+            <KioskIcon name="shopping_cart" size="sm" tone="default" :filled="true" />
+            <div>
+              <span class="shell-metric__label">{{ t('cart.total') }}</span>
+              <strong class="shell-metric__value">{{ cartSummary }}</strong>
+            </div>
+          </div>
+          <div v-if="authStore.isAuthenticated" class="shell-metric shell-metric--cream">
+            <KioskIcon name="account_balance_wallet" size="sm" tone="primary" :filled="true" />
+            <div>
+              <span class="shell-metric__label">{{ t('payment.balance') }}</span>
+              <strong class="shell-metric__value">{{ formattedBalance }}</strong>
+            </div>
+          </div>
+          <div
+            v-if="showSessionTimer"
+            class="shell-metric"
+            :class="{
+              'shell-metric--warning': kioskStore.shouldShowSessionWarning,
+              'shell-metric--danger': kioskStore.isSessionExpired,
+            }"
+          >
+            <KioskIcon
+              :name="kioskStore.isSessionExpired ? 'warning' : 'timer'"
+              size="sm"
+              :tone="kioskStore.isSessionExpired ? 'danger' : kioskStore.shouldShowSessionWarning ? 'warning' : 'steel'"
+              :filled="true"
+            />
+            <div>
+              <span class="shell-metric__label">{{ t('session.title') }}</span>
+              <strong class="shell-metric__value">{{ sessionCountdown }}</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="shell-actions">
         <button
-          class="header-btn"
+          class="shell-chip"
           :aria-label="uiStore.isAudioEnabled ? t('accessibility.mute') : t('accessibility.unmute')"
           @click="uiStore.toggleAudio"
         >
-          <el-icon>
-            <Bell v-if="uiStore.isAudioEnabled" />
-            <Mute v-else />
-          </el-icon>
+          <KioskIcon :name="uiStore.isAudioEnabled ? 'volume_up' : 'volume_off'" size="sm" :tone="uiStore.isAudioEnabled ? 'primary' : 'muted'" :filled="uiStore.isAudioEnabled" />
+          <span>{{ uiStore.isAudioEnabled ? t('accessibility.mute') : t('accessibility.unmute') }}</span>
         </button>
-        <button class="header-btn" @click="openHelp" aria-label="Help">
-          <el-icon><QuestionFilled /></el-icon>
+
+        <button class="shell-chip shell-chip--help" :aria-label="t('help.title')" @click="openHelp">
+          <KioskIcon name="support_agent" size="sm" tone="lime" :filled="true" />
+          <span>{{ t('help.title') }}</span>
         </button>
+
         <ClientOnly>
           <el-dropdown trigger="click" @command="changeLanguage">
-            <button class="header-language" :aria-label="`Language: ${activeLanguage.nativeName}`">
-              <FlagIcon :country-code="activeLanguage.flag" :size="32" />
+            <button class="shell-chip shell-chip--language" :aria-label="`Language: ${activeLanguage.nativeName}`">
+              <FlagIcon :country-code="activeLanguage.flag" :size="22" />
               <span>{{ activeLanguage.nativeName }}</span>
+              <KioskIcon name="expand_more" size="sm" tone="steel" />
             </button>
             <template #dropdown>
               <el-dropdown-menu>
@@ -76,27 +91,31 @@
             </template>
           </el-dropdown>
           <template #fallback>
-            <button class="header-language" :aria-label="`Language: ${activeLanguage.nativeName}`">
-              <FlagIcon :country-code="activeLanguage.flag" :size="32" />
+            <button class="shell-chip shell-chip--language" :aria-label="`Language: ${activeLanguage.nativeName}`">
+              <FlagIcon :country-code="activeLanguage.flag" :size="22" />
               <span>{{ activeLanguage.nativeName }}</span>
             </button>
           </template>
         </ClientOnly>
+
         <button
           v-if="authStore.isAuthenticated"
-          class="header-btn"
+          class="shell-chip shell-chip--cart"
           data-cart-icon
           :aria-label="t('nav.cart')"
           @click="openCartContext"
         >
-          <el-icon><ShoppingCart /></el-icon>
-          <el-badge :value="cartStore.itemCount" :hidden="cartStore.isCartEmpty" class="cart-badge" />
+          <KioskIcon name="shopping_cart" size="sm" tone="default" :filled="true" />
+          <span>{{ t('nav.cart') }}</span>
+          <span v-if="!cartStore.isCartEmpty" class="shell-chip__count">{{ cartStore.itemCount }}</span>
         </button>
       </div>
     </header>
+
     <main class="kiosk-main">
       <slot />
     </main>
+
     <ClientOnly>
       <HelpModal
         :visible="helpVisible"
@@ -109,7 +128,6 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { Bell, Mute, QuestionFilled, ShoppingCart } from '@element-plus/icons-vue'
 import { SUPPORTED_LANGUAGES } from 'shared/constants/index'
 import { useAuthStore } from '~/stores/auth.store'
 import { useCartStore } from '~/stores/cart.store'
@@ -137,10 +155,12 @@ const i18n = $i18n as {
   setLocale?: (locale: string) => Promise<void> | void
 }
 
-function openHelp() { helpVisible.value = true }
+function openHelp() {
+  helpVisible.value = true
+}
 
 const activeLanguage = computed(() => {
-  return SUPPORTED_LANGUAGES.find(lang => lang.code === uiStore.activeLanguage) ?? SUPPORTED_LANGUAGES[0]
+  return SUPPORTED_LANGUAGES.find((lang) => lang.code === uiStore.activeLanguage) ?? SUPPORTED_LANGUAGES[0]
 })
 
 const activeOrderItemCount = computed(() => {
@@ -150,9 +170,9 @@ const activeOrderItemCount = computed(() => {
 
 const cartSummary = computed(() => {
   if ((route.path.startsWith('/checkout') || route.path.startsWith('/confirmation')) && orderStore.currentOrder) {
-    return `${activeOrderItemCount.value.toString().padStart(2, '0')} · ${formatCurrency(orderStore.currentOrder.total)}`
+    return `${activeOrderItemCount.value.toString().padStart(2, '0')} � ${formatCurrency(orderStore.currentOrder.total)}`
   }
-  return `${cartStore.itemCount.toString().padStart(2, '0')} · ${formatCurrency(cartStore.total)}`
+  return `${cartStore.itemCount.toString().padStart(2, '0')} � ${formatCurrency(cartStore.total)}`
 })
 
 const pageContext = computed(() => {
@@ -204,9 +224,7 @@ const formattedBalance = computed(() => {
   return formatCurrency(balance)
 })
 
-const showSessionTimer = computed(() => {
-  return authStore.isAuthenticated && kioskStore.sessionRemaining > 0
-})
+const showSessionTimer = computed(() => authStore.isAuthenticated && kioskStore.sessionRemaining > 0)
 
 const sessionCountdown = computed(() => {
   const totalSeconds = Math.max(0, kioskStore.sessionRemaining)
@@ -241,241 +259,221 @@ function openCartContext() {
 </script>
 
 <style scoped>
-.header-brand {
-  display: flex;
-  align-items: center;
+.kiosk-shell {
+  gap: 18px;
+  align-items: stretch;
+  padding: 14px 22px;
 }
-.header-logo {
+
+.shell-brand {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
+  min-width: 0;
   text-decoration: none;
   color: inherit;
 }
 
-.header-logo img {
-  width: 52px;
-  height: 52px;
+.shell-brand__logo {
+  width: 62px;
+  height: 62px;
   object-fit: contain;
   flex-shrink: 0;
 }
 
-.brand-copy {
+.shell-brand__copy {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-}
-.brand-school {
-  font-size: 0.95rem;
-  font-weight: 800;
-  color: var(--kiosk-text);
-  line-height: 1.1;
-}
-.brand-cafeteria {
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--kiosk-text-muted);
-  line-height: 1.1;
-}
-.header-center {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: 1;
+  gap: 3px;
   min-width: 0;
 }
-.header-status {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: min(100%, 860px);
-}
-.header-summary {
-  color: var(--kiosk-text-muted);
-  font-size: 0.82rem;
-  font-weight: 700;
-  margin: 0;
-  padding-inline: 4px;
-}
-.status-strip {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 10px;
-  width: 100%;
-}
-.status-block {
-  display: flex;
-  min-height: 60px;
-  min-width: 0;
-  flex-direction: column;
-  justify-content: center;
-  gap: 4px;
-  padding: 10px 14px;
-  border: 1px solid rgba(216, 226, 238, 0.94);
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.94);
-  box-shadow: var(--kiosk-shadow-soft);
-}
-.status-block--primary {
-  background: rgba(22, 119, 255, 0.08);
-  border-color: rgba(22, 119, 255, 0.18);
-}
-.status-block--warning {
-  background: rgba(250, 140, 22, 0.08);
-  border-color: rgba(250, 140, 22, 0.24);
-}
-.status-block--danger {
-  background: rgba(217, 54, 62, 0.08);
-  border-color: rgba(217, 54, 62, 0.24);
-}
-.status-label {
-  color: var(--kiosk-text-muted);
+
+.shell-brand__eyebrow {
+  color: var(--kiosk-primary-strong);
   font-size: 0.72rem;
-  font-weight: 800;
-  line-height: 1;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.shell-brand__title {
+  color: var(--kiosk-text);
+  font-family: var(--kiosk-display-font);
+  font-size: 1.24rem;
+  line-height: 0.94;
   text-transform: uppercase;
 }
-.status-value {
-  color: var(--kiosk-text);
-  font-size: 0.98rem;
-  font-weight: 900;
-  line-height: 1.15;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.status-value--mono {
-  font-variant-numeric: tabular-nums;
-}
-.header-actions {
-  display: flex;
+
+.shell-context {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
   align-items: center;
-  gap: 10px;
-}
-.header-btn {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 52px;
-  height: 52px;
-  border: 1px solid var(--kiosk-border);
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.9);
-  color: var(--kiosk-text-muted);
-  font-size: 1.4rem;
-  cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease, border-color 0.2s ease;
-  box-shadow: var(--kiosk-shadow-soft);
-}
-.header-btn:hover {
-  background: #fff;
-  border-color: rgba(22, 119, 255, 0.28);
-  color: var(--kiosk-primary);
-}
-.header-btn:active {
-  transform: scale(0.96);
-}
-.header-language {
-  display: flex;
-  align-items: center;
-  gap: 8px;
   min-width: 0;
-  max-width: 100%;
-  min-height: 52px;
-  padding: 8px 12px;
-  border: 1px solid var(--kiosk-border);
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.9);
+}
+
+.shell-context__copy {
+  min-width: 0;
+}
+
+.shell-context__title {
+  margin: 10px 0 0;
+  font-family: var(--kiosk-display-font);
+  font-size: clamp(1.6rem, 2.2vw, 2.6rem);
+  line-height: 0.92;
+  text-transform: uppercase;
   color: var(--kiosk-text);
+}
+
+.shell-context__hint {
+  margin: 6px 0 0;
+  color: var(--kiosk-text-muted);
   font-size: 0.9rem;
   font-weight: 700;
-  cursor: pointer;
+}
+
+.shell-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.shell-metric {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 58px;
+  min-width: 150px;
+  padding: 10px 14px;
+  border: 1px solid rgba(209, 197, 180, 0.92);
+  border-radius: 20px;
+  background: rgba(255, 251, 244, 0.96);
   box-shadow: var(--kiosk-shadow-soft);
 }
-.header-language:hover,
-.header-language:focus-visible {
-  background: #fff;
-  border-color: rgba(22, 119, 255, 0.28);
+
+.shell-metric--teal {
+  background: color-mix(in srgb, var(--kiosk-panel) 10%, white);
 }
-.header-language:focus-visible {
-  outline: 3px solid rgba(22, 119, 255, 0.3);
-  outline-offset: 2px;
+
+.shell-metric--cream {
+  background: rgba(255, 253, 248, 0.96);
 }
-.header-language span:last-child {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+
+.shell-metric--warning {
+  background: rgba(211, 138, 27, 0.14);
 }
+
+.shell-metric--danger {
+  background: rgba(216, 85, 64, 0.14);
+}
+
+.shell-metric__label,
+.shell-metric__value {
+  display: block;
+}
+
+.shell-metric__label {
+  color: var(--kiosk-text-subtle);
+  font-size: 0.68rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.shell-metric__value {
+  margin-top: 3px;
+  color: var(--kiosk-text);
+  font-family: var(--kiosk-display-font);
+  font-size: 1.2rem;
+  line-height: 0.94;
+}
+
+.shell-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.shell-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid rgba(209, 197, 180, 0.92);
+  border-radius: 999px;
+  background: rgba(255, 251, 244, 0.96);
+  color: var(--kiosk-text);
+  font-size: 0.84rem;
+  font-weight: 800;
+  box-shadow: var(--kiosk-shadow-soft);
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.shell-chip:hover {
+  transform: translateY(-1px);
+  border-color: rgba(20, 110, 104, 0.28);
+}
+
+.shell-chip--help {
+  background: rgba(183, 255, 69, 0.18);
+}
+
+.shell-chip__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--kiosk-panel);
+  color: #fff9ef;
+  font-family: var(--kiosk-display-font);
+  font-size: 0.9rem;
+  line-height: 1;
+}
+
 .language-dropdown-item {
   display: inline-flex;
   align-items: center;
   gap: 8px;
 }
-.cart-badge {
-  position: absolute;
-  top: 4px;
-  right: 4px;
+
+:global(html.layout-stack) .kiosk-shell,
+:global(html.viewport-tablet-portrait) .kiosk-shell {
+  flex-direction: column;
 }
 
-:global(html.viewport-tablet-portrait) .kiosk-header {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: start;
-  gap: 14px;
+:global(html.layout-stack) .shell-context,
+:global(html.viewport-phone) .shell-context,
+:global(html.viewport-compact) .shell-context {
+  grid-template-columns: 1fr;
 }
 
-:global(html.layout-stack) .header-status {
-  width: 100%;
-}
-
-:global(html.viewport-tablet-portrait) .header-logo {
-  align-items: flex-start;
-}
-
-:global(html.layout-stack) .header-center {
-  align-items: flex-start;
+:global(html.layout-stack) .shell-metrics,
+:global(html.viewport-phone) .shell-metrics,
+:global(html.viewport-compact) .shell-metrics {
   justify-content: flex-start;
 }
 
-:global(html.viewport-tablet-portrait) .header-actions {
-  max-width: min(100%, 320px);
-  min-width: 0;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-}
-
-:global(html.layout-stack) .header-language {
-  justify-content: center;
-}
-
-:global(html.viewport-phone) .kiosk-header {
-  flex-wrap: wrap;
-  min-height: auto;
-}
-
-:global(html.viewport-phone) .header-center {
-  order: 3;
-  width: 100%;
-}
-
-:global(html.viewport-phone) .header-actions {
-  width: 100%;
-  margin-left: 0;
-  flex-wrap: wrap;
+:global(html.layout-stack) .shell-actions,
+:global(html.viewport-phone) .shell-actions,
+:global(html.viewport-compact) .shell-actions {
   justify-content: flex-start;
 }
 
-:global(html.viewport-phone) .brand-copy {
+:global(html.viewport-phone) .shell-brand__copy,
+:global(html.viewport-compact) .shell-brand__copy {
   display: none;
 }
 
-:global(html.viewport-phone) .header-language {
-  flex: 1 1 180px;
-}
-
-:global(html.viewport-compact) .status-strip {
-  grid-template-columns: 1fr;
+:global(html.viewport-compact) .shell-chip span:not(.shell-chip__count) {
+  display: none;
 }
 </style>

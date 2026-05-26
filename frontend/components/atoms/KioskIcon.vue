@@ -1,34 +1,58 @@
 <template>
-  <el-icon :size="iconSize" :color="color || undefined" class="kiosk-icon">
-    <component :is="resolvedIcon" v-if="resolvedIcon" />
-  </el-icon>
+  <span
+    class="kiosk-icon material-symbols-rounded"
+    :class="[`kiosk-icon--${tone}`]"
+    :style="iconStyle"
+    aria-hidden="true"
+  >
+    {{ name }}
+  </span>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import * as ElementPlusIconsVue from '@element-plus/icons-vue'
-import type { Component } from 'vue'
+import type { KioskTone } from '~/constants/kioskPresentation'
 
 const props = withDefaults(defineProps<{
   name: string
-  size?: 'sm' | 'md' | 'lg' | 'xl'
+  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | number
+  tone?: KioskTone
   color?: string
+  filled?: boolean
+  weight?: number
+  grade?: number
+  opticalSize?: number
 }>(), {
   size: 'md',
+  tone: 'default',
+  filled: false,
+  weight: 500,
+  grade: 0,
+  opticalSize: 24,
 })
 
 const sizeMap: Record<string, number> = {
+  xs: 16,
   sm: 20,
-  md: 28,
-  lg: 36,
-  xl: 48,
+  md: 24,
+  lg: 32,
+  xl: 44,
 }
 
-const iconSize = computed(() => sizeMap[props.size] || 28)
+const resolvedSize = computed(() => {
+  if (typeof props.size === 'number') return props.size
+  return sizeMap[props.size] || 24
+})
 
-const resolvedIcon = computed<Component | null>(() => {
-  const icons = ElementPlusIconsVue as Record<string, Component>
-  return icons[props.name] || null
+const iconStyle = computed(() => {
+  return {
+    '--kiosk-icon-fill': String(props.filled ? 1 : 0),
+    '--kiosk-icon-weight': String(props.weight),
+    '--kiosk-icon-grade': String(props.grade),
+    '--kiosk-icon-opsz': String(props.opticalSize),
+    '--kiosk-icon-size': `${resolvedSize.value}px`,
+    color: props.color || undefined,
+  }
 })
 </script>
 
@@ -38,6 +62,27 @@ const resolvedIcon = computed<Component | null>(() => {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: color 0.2s ease;
+  width: var(--kiosk-icon-size);
+  height: var(--kiosk-icon-size);
+  font-size: var(--kiosk-icon-size);
+  line-height: 1;
+  text-transform: none;
+  letter-spacing: 0;
+  font-variation-settings:
+    'FILL' var(--kiosk-icon-fill),
+    'wght' var(--kiosk-icon-weight),
+    'GRAD' var(--kiosk-icon-grade),
+    'opsz' var(--kiosk-icon-opsz);
+  transition: color 0.2s ease, transform 0.2s ease;
 }
+
+.kiosk-icon--default { color: var(--kiosk-text); }
+.kiosk-icon--muted { color: var(--kiosk-text-muted); }
+.kiosk-icon--primary { color: var(--kiosk-primary); }
+.kiosk-icon--accent { color: var(--kiosk-accent); }
+.kiosk-icon--success { color: var(--kiosk-success); }
+.kiosk-icon--warning { color: var(--kiosk-warning); }
+.kiosk-icon--danger { color: var(--kiosk-danger); }
+.kiosk-icon--lime { color: var(--kiosk-lime); }
+.kiosk-icon--steel { color: var(--kiosk-steel); }
 </style>

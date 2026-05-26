@@ -1,68 +1,87 @@
 :root {
-  --el-color-primary: #1677ff;
-  --el-color-primary-light-3: #2f86ff;
-  --el-color-primary-light-5: #5ca0ff;
-  --el-color-primary-light-7: #8bbcff;
-  --el-color-primary-light-8: #b8d5ff;
-  --el-color-primary-light-9: #e8f1ff;
-  --el-color-primary-dark-2: #0958d9;
-  --el-color-success: #07c160;
-  --el-color-success-light-3: #2fd27e;
-  --el-color-success-light-5: #66e09f;
-  --el-color-success-light-7: #9cecc0;
-  --el-color-success-light-8: #c9f7de;
-  --el-color-success-light-9: #eefcf5;
-  --el-color-success-dark-2: #04924a;
-  --el-color-warning: #fa8c16;
-  --el-color-warning-light-3: #ffab4d;
-  --el-color-warning-light-5: #ffc57a;
-  --el-color-warning-light-7: #ffe0b3;
-  --el-color-warning-light-8: #fff0d9;
-  --el-color-warning-light-9: #fff8ed;
-  --el-color-warning-dark-2: #d46b08;
-  --el-color-danger: #d9363e;
-  --el-color-danger-light-3: #e86167;
-  --el-color-danger-light-5: #f08d90;
-  --el-color-danger-light-7: #f6b8bb;
-  --el-color-danger-light-8: #fbdee0;
-  --el-color-danger-light-9: #fff2f3;
-  --el-color-danger-dark-2: #b42328;
-  --el-bg-color: #ffffff;
-  --el-bg-color-page: #eef3f8;
-  --el-bg-color-overlay: rgba(15, 23, 42, 0.7);
-  --el-text-color-primary: #102033;
-  --el-text-color-regular: #334155;
-  --el-text-color-secondary: #5b6b7f;
-  --el-text-color-placeholder: #94a3b8;
-  --el-border-color: #d8e2ee;
-  --el-border-color-light: #e6edf5;
-  --el-border-color-lighter: #edf3f8;
-  --el-fill-color: #f3f7fb;
-  --el-fill-color-light: #f8fbff;
-  --el-fill-color-lighter: #eef3f8;
-  --el-disabled-bg-color: #f1f5f9;
-  --el-disabled-text-color: #c4cfdb;
-  --el-border-radius-base: 14px;
-  --el-border-radius-small: 10px;
+  --el-color-primary: #146e68;
+  --el-color-primary-light-3: #1e8f87;
+  --el-color-primary-light-5: #4aa8a1;
+  --el-color-primary-light-7: #7cbfba;
+  --el-color-primary-light-8: #a9d7d3;
+  --el-color-primary-light-9: #e8f5f3;
+  --el-color-primary-dark-2: #0f5b56;
+  --el-color-success: #2d9f63;
+  --el-color-success-light-3: #48b376;
+  --el-color-success-light-5: #75c596;
+  --el-color-success-light-7: #a2d8b7;
+  --el-color-success-light-8: #c8ead5;
+  --el-color-success-light-9: #edf7f1;
+  --el-color-success-dark-2: #25784a;
+  --el-color-warning: #d38a1b;
+  --el-color-warning-light-3: #de9d38;
+  --el-color-warning-light-5: #e9b869;
+  --el-color-warning-light-7: #f1d09a;
+  --el-color-warning-light-8: #f7e4c2;
+  --el-color-warning-light-9: #fbf2e5;
+  --el-color-warning-dark-2: #b46f0f;
+  --el-color-danger: #d85540;
+  --el-color-danger-light-3: #e06f5d;
+  --el-color-danger-light-5: #e99688;
+  --el-color-danger-light-7: #f0bbb2;
+  --el-color-danger-light-8: #f6dad4;
+  --el-color-danger-light-9: #fcf0ee;
+  --el-color-danger-dark-2: #b53c29;
+  --el-bg-color: #fffbf4;
+  --el-bg-color-page: #f4ede1;
+  --el-bg-color-overlay: rgba(23, 21, 17, 0.7);
+  --el-text-color-primary: #171511;
+  --el-text-color-regular: #35312b;
+  --el-text-color-secondary: #66635c;
+  --el-text-color-placeholder: #9a958c;
+  --el-border-color: #d1c5b4;
+  --el-border-color-light: #ddd3c5;
+  --el-border-color-lighter: #ebe2d7;
+  --el-fill-color: #f5efe7;
+  --el-fill-color-light: #faf4eb;
+  --el-fill-color-lighter: #fffaf2;
+  --el-disabled-bg-color: #ece6da;
+  --el-disabled-text-color: #bab0a2;
+  --el-border-radius-base: 18px;
+  --el-border-radius-small: 12px;
   --el-border-radius-round: 999px;
   --el-font-size-base: 18px;
   --el-font-size-large: 22px;
   --el-font-size-extra-large: 28px;
-  --el-component-size-large: 60px;
-  --el-component-size: 48px;
+  --el-component-size-large: 62px;
+  --el-component-size: 50px;
+}
+
+.el-button {
+  font-family: var(--kiosk-ui-font);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  border-width: 1px;
 }
 
 .el-button--primary {
   --el-button-bg-color: var(--el-color-primary);
+  --el-button-border-color: var(--el-color-primary);
   --el-button-hover-bg-color: var(--el-color-primary-light-3);
+  --el-button-hover-border-color: var(--el-color-primary-light-3);
   --el-button-active-bg-color: var(--el-color-primary-dark-2);
+  --el-button-active-border-color: var(--el-color-primary-dark-2);
+  color: #f9f6ef;
+  box-shadow: 0 14px 28px rgba(20, 110, 104, 0.2);
+}
+
+.el-button--default {
+  background: rgba(255, 250, 244, 0.92);
+  border-color: rgba(209, 197, 180, 0.9);
+  color: var(--kiosk-text);
 }
 
 .el-button.el-button--large {
-  min-height: 60px;
-  min-width: 60px;
-  font-size: 19px;
+  min-height: 62px;
+  min-width: 62px;
+  font-size: 18px;
   padding: 16px 28px;
+  border-radius: 20px;
 }
 
 .el-button--round.el-button--large {
@@ -70,119 +89,81 @@
 }
 
 .el-input.el-input--large {
-  --el-input-height: 60px;
+  --el-input-height: 64px;
   font-size: 19px;
 }
 
-.el-input.el-input--large .el-input__inner {
-  height: 60px;
-  font-size: 19px;
+.el-input.el-input--large .el-input__inner,
+.el-textarea__inner,
+.el-select__wrapper {
+  font-family: var(--kiosk-ui-font);
 }
 
 .el-dialog {
-  --el-dialog-border-radius: 16px;
+  --el-dialog-border-radius: 26px;
+  background: var(--kiosk-surface-strong);
+}
+
+.el-dialog__header {
+  padding: 26px 28px 10px;
 }
 
 .el-dialog__body {
-  padding: 24px;
+  padding: 22px 28px 28px;
 }
 
 .el-drawer {
   --el-drawer-padding-primary: 24px;
+  background: var(--kiosk-paper-strong);
 }
 
 .el-card {
-  --el-card-border-radius: 16px;
-  --el-card-padding: 18px;
+  --el-card-border-radius: 20px;
+  --el-card-padding: 20px;
+  background: var(--kiosk-surface-strong);
 }
 
 .el-tag {
-  --el-tag-font-size: 15px;
+  --el-tag-font-size: 14px;
   --el-tag-padding: 8px 14px;
   --el-tag-border-radius: 999px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
 }
 
-.el-statistic {
-  --el-statistic-title-font-size: 18px;
-  --el-statistic-content-font-size: 48px;
-}
-
-.el-table {
-  --el-table-font-size: 18px;
-}
-
-.el-steps {
-  --el-step-font-size: 18px;
-}
-
-.el-progress {
-  --el-progress-font-size: 16px;
-}
-
-.el-skeleton {
-  --el-skeleton-circle-size: 64px;
-}
-
-.el-empty {
-  --el-empty-padding: 40px;
+.el-message,
+.el-notification {
+  font-family: var(--kiosk-ui-font);
+  font-size: 17px;
+  border-radius: 22px;
 }
 
 .el-message {
-  --el-message-min-width: min(400px, calc(100vw - 32px));
-  --el-message-padding: 20px 24px;
-  font-size: 18px;
-  border-radius: 18px;
+  --el-message-min-width: min(420px, calc(100vw - 32px));
+  --el-message-padding: 18px 22px;
 }
 
 .el-notification {
-  --el-notification-width: min(400px, calc(100vw - 32px));
-  --el-notification-padding: 20px 24px;
-  font-size: 18px;
-  border-radius: 18px;
-}
-
-.el-segmented {
-  --el-segmented-item-height: 56px;
-  font-size: 18px;
+  --el-notification-width: min(420px, calc(100vw - 32px));
+  --el-notification-padding: 18px 22px;
 }
 
 .el-switch {
-  --el-switch-on-color: var(--el-color-success);
-  --el-switch-off-color: #cbd5e0;
-  --el-switch-font-size: 18px;
+  --el-switch-on-color: var(--kiosk-lime);
+  --el-switch-off-color: #d1c5b4;
 }
 
-.el-radio-button--large {
-  --el-radio-button-font-size: 18px;
-  --el-radio-button-padding-horizontal: 20px;
-  --el-radio-button-padding-vertical: 14px;
+.el-rate {
+  --el-rate-fill-color: var(--kiosk-accent);
 }
 
-.el-checkbox-button--large {
-  --el-checkbox-button-font-size: 18px;
-  --el-checkbox-button-padding-horizontal: 20px;
-  --el-checkbox-button-padding-vertical: 14px;
-}
-
-.el-slider__button {
-  width: 24px;
-  height: 24px;
-  border: 3px solid var(--el-color-primary);
-}
-
-.el-carousel__arrow {
-  font-size: 32px;
-  width: 56px;
-  height: 56px;
-}
-
-.el-badge__content {
-  font-size: 16px;
-  border-width: 3px;
+.el-divider {
+  border-color: rgba(209, 197, 180, 0.86);
 }
 
 .el-overlay {
-  background-color: rgba(15, 23, 42, 0.58);
+  background-color: rgba(23, 21, 17, 0.56);
+  backdrop-filter: blur(4px);
 }
 
 html.viewport-phone .el-dialog,
@@ -193,7 +174,7 @@ html.viewport-compact .el-dialog {
 
 html.viewport-phone .el-dialog__body,
 html.viewport-compact .el-dialog__body {
-  padding: 20px 18px;
+  padding: 18px;
 }
 
 html.viewport-phone .el-message,
@@ -201,17 +182,5 @@ html.viewport-phone .el-notification,
 html.viewport-compact .el-message,
 html.viewport-compact .el-notification {
   font-size: 16px;
-  border-radius: 16px;
-}
-
-html.viewport-phone .el-message,
-html.viewport-compact .el-message {
-  --el-message-min-width: min(100vw - 24px, 360px);
-  --el-message-padding: 16px 18px;
-}
-
-html.viewport-phone .el-notification,
-html.viewport-compact .el-notification {
-  --el-notification-width: min(100vw - 24px, 360px);
-  --el-notification-padding: 16px 18px;
+  border-radius: 18px;
 }

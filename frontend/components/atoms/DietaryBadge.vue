@@ -1,24 +1,26 @@
 <template>
-  <el-tag
-    :type="label?.color"
-    :size="small ? 'small' : 'default'"
+  <span
     class="dietary-badge"
-    :class="{ 'dietary-badge--small': small }"
-    effect="light"
-    round
+    :class="[
+      { 'dietary-badge--small': small },
+      `dietary-badge--${label?.color || 'primary'}`,
+    ]"
   >
-    <el-icon v-if="showIcon && label" :size="small ? 14 : 18" class="dietary-badge__icon">
-      <component :is="iconComponent" />
-    </el-icon>
+    <KioskIcon
+      v-if="showIcon && label"
+      :name="label.icon"
+      :size="small ? 'xs' : 'sm'"
+      class="dietary-badge__icon"
+      :tone="(label.tone as any) || 'primary'"
+      :filled="true"
+    />
     <span class="dietary-badge__label">{{ labelText }}</span>
-  </el-tag>
+  </span>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import * as ElementPlusIconsVue from '@element-plus/icons-vue'
 import { DIETARY_LABELS } from '~/constants/dietary'
-import type { Component } from 'vue'
 import { useI18n } from '#imports'
 
 const props = withDefaults(defineProps<{
@@ -31,13 +33,6 @@ const props = withDefaults(defineProps<{
 })
 
 const label = computed(() => DIETARY_LABELS[props.type])
-
-const iconComponent = computed<Component | null>(() => {
-  if (!label.value?.icon) return null
-  const icons = ElementPlusIconsVue as Record<string, Component>
-  return icons[label.value.icon] || null
-})
-
 const { t } = useI18n()
 
 const labelText = computed(() => {
@@ -50,33 +45,58 @@ const labelText = computed(() => {
 .dietary-badge {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 6px 14px;
-  font-weight: 500;
-  border: none;
-  min-height: 32px;
-  touch-action: manipulation;
+  gap: 6px;
+  min-height: 34px;
+  padding: 8px 14px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .dietary-badge--small {
-  padding: 4px 10px;
-  min-height: 24px;
-  font-size: 13px;
+  min-height: 26px;
+  padding: 5px 10px;
+  font-size: 0.64rem;
 }
 
 .dietary-badge__icon {
   flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
 }
 
 .dietary-badge__label {
-  line-height: 1.2;
+  line-height: 1.1;
 }
 
-.dietary-badge :deep(.el-tag__content) {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
+.dietary-badge--success {
+  background: rgba(45, 159, 99, 0.1);
+  border-color: rgba(45, 159, 99, 0.22);
+  color: var(--kiosk-success);
+}
+
+.dietary-badge--warning {
+  background: rgba(211, 138, 27, 0.12);
+  border-color: rgba(211, 138, 27, 0.24);
+  color: var(--kiosk-warning);
+}
+
+.dietary-badge--primary {
+  background: rgba(20, 110, 104, 0.1);
+  border-color: rgba(20, 110, 104, 0.22);
+  color: var(--kiosk-primary);
+}
+
+.dietary-badge--info {
+  background: rgba(96, 115, 124, 0.12);
+  border-color: rgba(96, 115, 124, 0.24);
+  color: var(--kiosk-steel);
+}
+
+.dietary-badge--danger {
+  background: rgba(216, 85, 64, 0.12);
+  border-color: rgba(216, 85, 64, 0.24);
+  color: var(--kiosk-danger);
 }
 </style>
