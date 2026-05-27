@@ -70,24 +70,26 @@
               />
             </div>
 
-            <div class="mcd-cart__totals">
-              <div class="mcd-cart__row">
-                <span>{{ t('cart.subtotal') }}</span>
-                <strong>{{ formatCurrency(cartStore.subtotal) }}</strong>
+            <div class="mcd-cart__footer">
+              <div class="mcd-cart__totals">
+                <div class="mcd-cart__row">
+                  <span>{{ t('cart.subtotal') }}</span>
+                  <strong>{{ formatCurrency(cartStore.subtotal) }}</strong>
+                </div>
+                <div v-for="discount in cartStore.discounts" :key="discount.label" class="mcd-cart__row mcd-cart__row--discount">
+                  <span>{{ discount.label }}</span>
+                  <strong>-{{ formatCurrency(discount.amount) }}</strong>
+                </div>
+                <div class="mcd-cart__row mcd-cart__row--total">
+                  <span>{{ t('cart.total') }}</span>
+                  <strong>{{ formatCurrency(cartStore.total) }}</strong>
+                </div>
               </div>
-              <div v-for="discount in cartStore.discounts" :key="discount.label" class="mcd-cart__row mcd-cart__row--discount">
-                <span>{{ discount.label }}</span>
-                <strong>-{{ formatCurrency(discount.amount) }}</strong>
-              </div>
-              <div class="mcd-cart__row mcd-cart__row--total">
-                <span>{{ t('cart.total') }}</span>
-                <strong>{{ formatCurrency(cartStore.total) }}</strong>
-              </div>
-            </div>
 
-            <KioskButton variant="primary" size="xlarge" icon="shopping_cart_checkout" block @click="router.push('/checkout')">
-              {{ t('cart.checkout') }}
-            </KioskButton>
+              <KioskButton variant="primary" size="xlarge" icon="shopping_cart_checkout" block @click="router.push('/checkout')">
+                {{ t('cart.checkout') }}
+              </KioskButton>
+            </div>
           </template>
         </aside>
       </transition>
@@ -199,7 +201,8 @@ onMounted(() => {
 .mcd-menu {
   display: flex;
   flex-direction: column;
-  min-height: 100%;
+  height: 100%;
+  min-height: 0;
   background:
     linear-gradient(180deg, rgba(255, 250, 244, 0.9), rgba(244, 237, 225, 0.94));
 }
@@ -269,6 +272,7 @@ onMounted(() => {
   display: flex;
   flex: 1;
   min-height: 0;
+  overflow: hidden;
   padding: 0;
 }
 
@@ -320,13 +324,15 @@ onMounted(() => {
 
 .mcd-cart {
   width: 380px;
+  height: 100%;
+  max-height: 100%;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
   gap: 14px;
   padding: 0 20px 20px 0;
   min-height: 0;
-  overflow-y: auto;
+  overflow: hidden;
   border-left: 1px solid rgba(209, 197, 180, 0.92);
 }
 
@@ -365,6 +371,16 @@ onMounted(() => {
   flex: 1;
   overflow-y: auto;
   min-height: 0;
+}
+
+.mcd-cart__footer {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex-shrink: 0;
+  padding-top: 8px;
+  background: linear-gradient(180deg, rgba(255, 251, 244, 0), rgba(255, 251, 244, 0.98) 28%);
 }
 
 .mcd-cart__items :deep(.cart-item) {

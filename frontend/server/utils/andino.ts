@@ -1,0 +1,238 @@
+import type { Category, Product, User } from 'shared/types'
+
+interface AndinoCategory {
+  id?: number
+  name?: string | null
+}
+
+interface AndinoInventory {
+  status?: number
+  stock?: number
+  price?: string | number
+}
+
+interface AndinoProduct {
+  id: number
+  name?: string | null
+  description?: string | null
+  status?: number
+  image?: string | null
+  price?: string | number | null
+  stock?: number | null
+  created_at?: string
+  updated_at?: string
+  category?: AndinoCategory | null
+  inventories?: AndinoInventory[] | null
+}
+
+interface AndinoWallet {
+  balance?: string | number | null
+}
+
+interface AndinoUserResponse {
+  id: number
+  name?: string | null
+  last_name?: string | null
+  avatar?: string | null
+  typeUser?: string | null
+  created_at?: string
+  updated_at?: string
+  wallet?: AndinoWallet | null
+}
+
+interface AndinoPaginatedProducts {
+  data: AndinoProduct[]
+  current_page: number
+  last_page: number
+}
+
+const PRODUCT_CACHE_TTL_MS = 60_000
+const PLACEHOLDER_PRODUCT_IMAGE = '/images/placeholder-product.svg'
+const PLACEHOLDER_AVATAR = '/images/avatar-placeholder.svg'
+
+let productsCache: { expiresAt: number, data: Product[] } | null = null
+let productsInFlight: Promise<Product[]> | null = null
+
+function parseNumber(input: unknown, fallback = 0): number {
+  if (typeof input === 'number' && Number.isFinite(input)) return input
+  if (typeof input === 'string') {
+    const parsed = Number.parseFloat(input)
+    if (Number.isFinite(parsed)) return parsed
+  }
+  return fallback
+}
+
+function toCategory(andinoCategoryName?: string | null): Category {
+  const normalized = (andinoCategoryName || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+
+  if (normalized.includes('bebida')) return 'beverages'
+  if (normalized.includes('postre')) return 'desserts'
+  if (normalized.includes('chucheria') || normalized.includes('snack')) return 'snacks'
+  if (normalized.includes('almuerzo') || normalized.includes('desayuno') || normalized.includes('comida')) return 'hot-meals'
+  if (normalized.includes('racion') || normalized.includes('ensalada') || normalized.includes('sandwich')) return 'cold-meals'
+  return 'snacks'
+}
+
+function buildLabels(source: string): Record<string, string> {
+  const label = source.trim()
+  return {
+    en: label,
+    es: label,
+    zh: label,
+    fr: label,
+  }
+}
+
+function mapAndinoProduct(product: AndinoProduct): Product | null {
+  const name = (product.name || '').trim()
+  if (!name) return null
+
+  const inventory = Array.isArray(product.inventories) ? product.inventories[0] : undefined
+  const inventoryStatus = typeof inventory?.status === 'number' ? inventory.status : 1
+  const productStatus = typeof product.status === 'number' ? product.status : 1
+  const isActive = productStatus === 1 && inventoryStatus === 1
+  if (!isActive) return null
+
+  const price = parseNumber(inventory?.price ?? product.price, 0)
+  const stock = Math.max(0, Math.floor(parseNumber(inventory?.stock ?? product.stock, 0)))
+  const description = (product.description || '').trim() || name
+  const now = new Date().toISOString()
+
+  return {
+    id: String(product.id),
+    name: buildLabels(name),
+    description: buildLabels(description),
+    price,
+    category: toCategory(product.category?.name),
+    image: (product.image || '').trim() || PLACEHOLDER_PRODUCT_IMAGE,
+    stock,
+    portionSizes: [
+      {
+        key: 'regular',
+        label: { en: 'Regular', es: 'Regular', zh: 'Regular', fr: 'Regular' },
+        priceModifier: 0,
+      },
+    ],
+    allergens: [],
+    dietary: [],
+    nutrition: { calories: 0, protein: 0, carbs: 0, fat: 0, sodium: 0, sugar: 0 },
+    isMealOfTheDay: false,
+    isCombo: false,
+    preparationTimeMinutes: 5,
+    createdAt: product.created_at || now,
+    updatedAt: product.updated_at || product.created_at || now,
+  }
+}
+
+export function getAndinoPrototypeUserId(event: any): string {
+  const config = useRuntimeConfig(event)
+  return String(config.andinoPrototypeUserId || '').trim()
+}
+
+export function isAndinoPrototypeUser(event: any, userId?: string): boolean {
+  if (!userId) return false
+  const prototypeId = getAndinoPrototypeUserId(event)
+  return Boolean(prototypeId) && String(userId).trim() === prototypeId
+}
+
+export async function andinoFetch<T>(event: any, path: string): Promise<T> {
+  const config = useRuntimeConfig(event)
+  const baseURL = String(config.andinoBaseUrl || '').trim().replace(/\/+$/, '')
+  const token = String(config.andinoAccessToken || '').trim()
+
+  if (!baseURL) {
+    throw createError({ statusCode: 500, statusMessage: 'ANDINO_BASE_URL is not configured' })
+  }
+
+  if (!token) {
+    throw createError({ statusCode: 500, statusMessage: 'ANDINO_ACCESS_TOKEN is not configured' })
+  }
+
+  try {
+    return await $fetch<T>(path, {
+      baseURL,
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/json',
+      },
+    })
+  } catch (error) {
+    throw createError({
+      statusCode: 502,
+      statusMessage: `Andino request failed for ${path}`,
+      data: error,
+    })
+  }
+}
+
+async function fetchAllAndinoProducts(event: any): Promise<Product[]> {
+  const firstPage = await andinoFetch<AndinoPaginatedProducts>(event, '/api/pos/products?page=1')
+  const rawProducts: AndinoProduct[] = [...firstPage.data]
+
+  for (let page = 2; page <= firstPage.last_page; page++) {
+    const response = await andinoFetch<AndinoPaginatedProducts>(event, `/api/pos/products?page=${page}`)
+    rawProducts.push(...response.data)
+  }
+
+  const mapped = rawProducts
+    .map(mapAndinoProduct)
+    .filter((product): product is Product => Boolean(product))
+
+  const seen = new Set<string>()
+  return mapped.filter((product) => {
+    if (seen.has(product.id)) return false
+    seen.add(product.id)
+    return true
+  })
+}
+
+export async function getAndinoProducts(event: any): Promise<Product[]> {
+  const now = Date.now()
+  if (productsCache && productsCache.expiresAt > now) {
+    return productsCache.data
+  }
+
+  if (!productsInFlight) {
+    productsInFlight = fetchAllAndinoProducts(event)
+      .then((data) => {
+        productsCache = { data, expiresAt: Date.now() + PRODUCT_CACHE_TTL_MS }
+        return data
+      })
+      .finally(() => {
+        productsInFlight = null
+      })
+  }
+
+  return productsInFlight
+}
+
+export async function getAndinoPrototypeUser(event: any): Promise<User> {
+  const andinoUser = await andinoFetch<AndinoUserResponse>(event, '/api/auth/user')
+  const fullName = `${andinoUser.name || ''} ${andinoUser.last_name || ''}`.trim() || 'Andino User'
+  const role = andinoUser.typeUser ? String(andinoUser.typeUser) : 'representative'
+  const now = new Date().toISOString()
+
+  return {
+    id: String(andinoUser.id),
+    name: fullName,
+    grade: role.charAt(0).toUpperCase() + role.slice(1),
+    photo: (andinoUser.avatar || '').trim() || PLACEHOLDER_AVATAR,
+    faceDescriptor: [],
+    pinHash: '',
+    balance: parseNumber(andinoUser.wallet?.balance, 0),
+    isSubsidized: false,
+    dietaryRestrictions: [],
+    allergies: [],
+    createdAt: andinoUser.created_at || now,
+    updatedAt: andinoUser.updated_at || andinoUser.created_at || now,
+  }
+}
+
+export function getAndinoPrototypePin(event: any): string {
+  const config = useRuntimeConfig(event)
+  return String(config.andinoPrototypePin || '').trim()
+}

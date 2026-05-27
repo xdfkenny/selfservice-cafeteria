@@ -9,14 +9,7 @@
         </div>
       </NuxtLink>
 
-      <section class="shell-context" aria-live="polite">
-        <div class="shell-context__copy">
-            <el-tag>{{ pageContextLabel }}</el-tag>
-          <h1 class="shell-context__title">{{ pageContextValue }}</h1>
-          <p class="shell-context__hint">{{ pageContextHint }}</p>
-        </div>
-
-        <div class="shell-metrics">
+      <div class="shell-metrics">
           <div class="shell-metric shell-metric--teal">
             <KioskIcon name="shopping_cart" size="sm" tone="default" :filled="true" />
             <div>
@@ -51,8 +44,6 @@
             </div>
           </div>
         </div>
-      </section>
-
       <div class="shell-actions">
         <button
           class="shell-chip"
@@ -175,50 +166,6 @@ const cartSummary = computed(() => {
   return `${cartStore.itemCount.toString().padStart(2, '0')} � ${formatCurrency(cartStore.total)}`
 })
 
-const pageContext = computed(() => {
-  if (route.path.startsWith('/checkout')) {
-    return {
-      label: t('checkout.steps.verify'),
-      value: t('checkout.title'),
-      hint: authStore.isAuthenticated ? t('checkout.verifyPin') : t('checkout.verifyFace'),
-    }
-  }
-
-  if (route.path.startsWith('/confirmation')) {
-    return {
-      label: t('checkout.steps.done'),
-      value: t('receipt.title'),
-      hint: t('checkout.printReceipt'),
-    }
-  }
-
-  if (route.path.startsWith('/account')) {
-    return {
-      label: t('account.title'),
-      value: t('nav.account'),
-      hint: t('account.history'),
-    }
-  }
-
-  if (route.path.startsWith('/menu')) {
-    return {
-      label: t('nav.menu'),
-      value: t('menu.title'),
-      hint: cartStore.isCartEmpty ? t('menu.search.placeholder') : t('cart.checkout'),
-    }
-  }
-
-  return {
-    label: t('nav.home'),
-    value: t('receipt.cafeteria'),
-    hint: t('idle.tapToStart'),
-  }
-})
-
-const pageContextLabel = computed(() => pageContext.value.label)
-const pageContextValue = computed(() => pageContext.value.value)
-const pageContextHint = computed(() => pageContext.value.hint)
-
 const formattedBalance = computed(() => {
   const balance = userStore.profile?.balance ?? userStore.balance ?? authStore.currentUser?.balance ?? 0
   return formatCurrency(balance)
@@ -303,34 +250,6 @@ function openCartContext() {
   font-size: 1.24rem;
   line-height: 0.94;
   text-transform: uppercase;
-}
-
-.shell-context {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 16px;
-  align-items: center;
-  min-width: 0;
-}
-
-.shell-context__copy {
-  min-width: 0;
-}
-
-.shell-context__title {
-  margin: 10px 0 0;
-  font-family: var(--kiosk-display-font);
-  font-size: clamp(1.6rem, 2.2vw, 2.6rem);
-  line-height: 0.92;
-  text-transform: uppercase;
-  color: var(--kiosk-text);
-}
-
-.shell-context__hint {
-  margin: 6px 0 0;
-  color: var(--kiosk-text-muted);
-  font-size: 0.9rem;
-  font-weight: 700;
 }
 
 .shell-metrics {
@@ -462,11 +381,6 @@ function openCartContext() {
   flex-direction: column;
 }
 
-:global(html.layout-stack) .shell-context,
-:global(html.viewport-phone) .shell-context,
-:global(html.viewport-compact) .shell-context {
-  grid-template-columns: 1fr;
-}
 
 :global(html.layout-stack) .shell-metrics,
 :global(html.viewport-phone) .shell-metrics,

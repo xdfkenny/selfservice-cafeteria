@@ -4,6 +4,17 @@ import { defineNuxtConfig } from 'nuxt/config'
 export default defineNuxtConfig({
   devtools: { enabled: true },
 
+  runtimeConfig: {
+    andinoBaseUrl: process.env.ANDINO_BASE_URL || 'https://andinoapp.com',
+    andinoAccessToken: process.env.ANDINO_ACCESS_TOKEN || '',
+    andinoSchoolId: process.env.ANDINO_SCHOOL_ID || '',
+    andinoPrototypeUserId: process.env.ANDINO_PROTOTYPE_USER_ID || '',
+    andinoPrototypePin: process.env.ANDINO_PROTOTYPE_PIN || '',
+    public: {
+      productServiceMode: process.env.NUXT_PUBLIC_PRODUCT_SERVICE_MODE || 'local',
+    },
+  },
+
   modules: [
     '@pinia/nuxt',
     '@nuxtjs/i18n',

@@ -222,13 +222,56 @@ const mockProducts: Product[] = [
 ]
 
 export const useProductService = () => {
-  const MODE = 'local' as 'local' | 'api'
+  const config = useRuntimeConfig()
+  const MODE = (config.public.productServiceMode === 'api' ? 'api' : 'local') as 'local' | 'api'
 
   const simulateDelay = (ms = 300) => new Promise(resolve => setTimeout(resolve, ms))
+  const apiCacheTtlMs = 30_000
+  let apiCache: { expiresAt: number, data: Product[] } | null = null
+  let apiInflight: Promise<Product[]> | null = null
+
+  const getApiProducts = async (): Promise<Product[]> => {
+    const now = Date.now()
+    if (apiCache && apiCache.expiresAt > now) {
+      return apiCache.data
+    }
+
+    if (!apiInflight) {
+      apiInflight = $fetch<Product[]>('/api/products')
+        .then((products) => {
+          apiCache = {
+            data: products,
+            expiresAt: Date.now() + apiCacheTtlMs,
+          }
+          return products
+        })
+        .finally(() => {
+          apiInflight = null
+        })
+    }
+
+    return apiInflight
+  }
 
   const getProducts = async (filters?: ProductFilters): Promise<Product[]> => {
     if ((MODE as string) === 'api') {
-      throw new Error('API mode not implemented')
+      let result = [...await getApiProducts()]
+
+      if (filters?.category) {
+        result = result.filter(p => p.category === filters.category)
+      }
+
+      if (filters?.dietary && filters.dietary.length > 0) {
+        result = result.filter((p: Product) =>
+          filters.dietary!.every((d: string) => p.dietary.includes(d as any))
+        )
+      }
+
+      if (filters?.inStockOnly) {
+        result = result.filter((p: Product) => p.stock > 0)
+      }
+
+      return result
     }
 
     await simulateDelay()
@@ -254,7 +297,9 @@ export const useProductService = () => {
 
   const getCategories = async (): Promise<string[]> => {
     if ((MODE as string) === 'api') {
-      throw new Error('API mode not implemented')
+      const products = await getApiProducts()
+      const cats = new Set(products.map(p => p.category))
+      return Array.from(cats)
     }
 
     await simulateDelay()
@@ -265,7 +310,13 @@ export const useProductService = () => {
 
   const searchProducts = async (query: string): Promise<Product[]> => {
     if ((MODE as string) === 'api') {
-      throw new Error('API mode not implemented')
+      const products = await getApiProducts()
+      const q = query.toLowerCase()
+      return products.filter(p => {
+        const nameMatch = Object.values(p.name).some((v: string) => v.toLowerCase().includes(q))
+        const descMatch = Object.values(p.description).some((v: string) => v.toLowerCase().includes(q))
+        return nameMatch || descMatch
+      })
     }
 
     await simulateDelay()
@@ -280,7 +331,9 @@ export const useProductService = () => {
 
   const getProduct = async (id: string): Promise<Product | null> => {
     if ((MODE as string) === 'api') {
-      throw new Error('API mode not implemented')
+      const products = await getApiProducts()
+      const product = products.find(p => p.id === id)
+      return product ? { ...product } : null
     }
 
     await simulateDelay()
@@ -291,7 +344,11 @@ export const useProductService = () => {
 
   const getMealOfTheDay = async (): Promise<Product | null> => {
     if ((MODE as string) === 'api') {
-      throw new Error('API mode not implemented')
+      const products = await getApiProducts()
+      const featured = products.find(p => p.stock > 0 && p.category === 'hot-meals')
+        ?? products.find(p => p.stock > 0)
+        ?? products[0]
+      return featured ? { ...featured, isMealOfTheDay: true } : null
     }
 
     await simulateDelay()
@@ -302,7 +359,10 @@ export const useProductService = () => {
 
   const getLowStockProducts = async (): Promise<Product[]> => {
     if ((MODE as string) === 'api') {
-      throw new Error('API mode not implemented')
+      const products = await getApiProducts()
+      return products
+        .filter((p: Product) => p.stock > 0 && p.stock <= 5)
+        .map((p: Product) => ({ ...p }))
     }
 
     await simulateDelay()
