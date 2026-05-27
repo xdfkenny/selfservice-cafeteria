@@ -1,6 +1,6 @@
 <template>
   <div class="kiosk-layout" :class="{ 'kiosk-layout--menu': isMenuRoute }">
-    <header class="kiosk-header kiosk-shell no-print">
+    <header v-if="route.path !== '/' && !route.path.startsWith('/menu')" class="kiosk-header kiosk-shell no-print">
       <NuxtLink to="/" class="shell-brand" aria-label="Home">
         <img src="/logo-school.svg" alt="School Logo" class="shell-brand__logo" >
         <div class="shell-brand__copy">

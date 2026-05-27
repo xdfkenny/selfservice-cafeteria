@@ -42,6 +42,9 @@ async function handleLanguageSelect(code: string) {
 
   uiStore.setLanguage(code)
   languageCookie.value = code
+
+  kioskStore.heartbeat()
+  router.push('/menu')
 }
 
 function handleStart() {

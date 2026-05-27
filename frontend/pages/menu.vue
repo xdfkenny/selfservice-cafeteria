@@ -1,144 +1,211 @@
 <template>
-  <div class="mcd-menu" @click="kioskStore.heartbeat()">
+  <div class="h-screen w-screen flex flex-col overflow-hidden bg-[#FBF7F0]" @click="kioskStore.heartbeat()">
 
-    <div class="mcd-toolbar no-print">
-      <div class="mcd-toolbar__search">
-        <KioskInput
-          v-model="searchText"
-          :placeholder="t('menu.search.placeholder')"
-          prefix-icon="search"
-          clearable
-          @update:model-value="onSearchChange"
-        />
-      </div>
+    <!-- ═══════════ HEADER ═══════════ -->
+    <header class="h-20 flex-shrink-0 flex items-center justify-between px-6 border-b border-[#d1c5b4]/60 bg-white/95">
+      <NuxtImg
+        src="/LOGO.png"
+        alt="Logo"
+        class="h-14 w-auto object-contain"
+      />
 
-      <button class="mcd-toolbar__cart-btn" @click="cartOpen = !cartOpen">
-        <KioskIcon name="shopping_cart" size="md" tone="white" />
-        <span v-if="!cartStore.isCartEmpty" class="mcd-toolbar__cart-badge">{{ cartStore.itemCount }}</span>
-      </button>
-    </div>
-
-    <div class="mcd-body" :class="{ 'mcd-body--cart-open': cartOpen }">
-      <div class="mcd-browse">
-        <CategoryNav
-          :categories="categoryList"
-          :active="activeCategory"
-          @change="onCategoryChange"
-        />
-
-        <div v-if="productStore.products.length === 0 && !error" class="mcd-loading">
-          <SkeletonCard v-for="i in 6" :key="i" />
-        </div>
-
-        <div v-else-if="error" class="mcd-error">
-          <KioskIcon name="warning" size="xl" tone="danger" :filled="true" />
-          <p>{{ t('common.error') }}</p>
-          <KioskButton variant="primary" size="large" icon="refresh" @click="loadProducts">
-            {{ t('common.retry') }}
-          </KioskButton>
-        </div>
-
-        <ProductGrid
-          v-else
-          :products="productStore.filteredProducts"
-          @add-to-cart="onAddToCart"
-          @quick-add="onQuickAdd"
-        />
-      </div>
-
-      <transition name="mcd-cart-slide">
-        <aside v-if="cartOpen" class="mcd-cart no-print">
-          <div class="mcd-cart__header">
-            <h2 class="mcd-cart__title">{{ t('cart.title') }}</h2>
-            <button class="mcd-cart__close" @click="cartOpen = false">
-              <KioskIcon name="close" size="sm" tone="steel" />
-            </button>
-          </div>
-
-          <el-empty v-if="cartStore.isCartEmpty" :description="t('cart.empty')" :image-size="80" />
-
-          <template v-else>
-            <div class="mcd-cart__items">
-              <CartItem
-                v-for="(item, index) in cartStore.items"
-                :key="`${item.productId}-${index}`"
-                :item="item"
-                editable
-                stacked
-                @update-quantity="(item: any, qty: number) => cartStore.updateQuantity(item.productId, qty)"
-                @remove="(item: any) => cartStore.removeItem(item.productId)"
-              />
-            </div>
-
-            <div class="mcd-cart__footer">
-              <div class="mcd-cart__totals">
-                <div class="mcd-cart__row">
-                  <span>{{ t('cart.subtotal') }}</span>
-                  <strong>{{ formatCurrency(cartStore.subtotal) }}</strong>
-                </div>
-                <div v-for="discount in cartStore.discounts" :key="discount.label" class="mcd-cart__row mcd-cart__row--discount">
-                  <span>{{ discount.label }}</span>
-                  <strong>-{{ formatCurrency(discount.amount) }}</strong>
-                </div>
-                <div class="mcd-cart__row mcd-cart__row--total">
-                  <span>{{ t('cart.total') }}</span>
-                  <strong>{{ formatCurrency(cartStore.total) }}</strong>
-                </div>
-              </div>
-
-              <KioskButton variant="primary" size="xlarge" icon="shopping_cart_checkout" block @click="router.push('/checkout')">
-                {{ t('cart.checkout') }}
-              </KioskButton>
-            </div>
+      <ClientOnly>
+        <el-dropdown trigger="click" @command="changeLanguage">
+          <button
+            type="button"
+            class="flex items-center gap-2 pl-3 pr-2 py-2 rounded-full bg-white/90 border border-[#d1c5b4]/80 shadow-sm
+                   transition-colors hover:border-[#146e68]/30"
+          >
+            <FlagIcon :country-code="activeLanguage.flag" :size="26" />
+            <KioskIcon name="expand_more" size="sm" tone="steel" />
+          </button>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item
+                v-for="lang in SUPPORTED_LANGUAGES"
+                :key="lang.code"
+                :command="lang.code"
+              >
+                <span class="flex items-center gap-2">
+                  <FlagIcon :country-code="lang.flag" :size="20" />
+                  <span>{{ lang.nativeName }}</span>
+                </span>
+              </el-dropdown-item>
+            </el-dropdown-menu>
           </template>
-        </aside>
-      </transition>
+        </el-dropdown>
+        <template #fallback>
+          <div class="w-12 h-12" />
+        </template>
+      </ClientOnly>
+    </header>
+
+    <!-- ═══════════ MIDDLE: SIDEBAR + PRODUCTS ═══════════ -->
+    <div class="flex-1 flex overflow-hidden">
+      <!-- Left: Category Sidebar -->
+      <aside class="w-64 flex-shrink-0 bg-white/90 flex flex-col gap-1 overflow-y-auto px-3 py-4 border-r border-[#d1c5b4]/60">
+        <button
+          v-for="cat in categoryList"
+          :key="cat"
+          type="button"
+          class="flex items-center gap-3 px-4 py-4 rounded-2xl text-left font-bold text-base
+                 transition-all duration-200 flex-shrink-0
+                 focus-visible:outline-2 focus-visible:outline-[#146e68] focus-visible:outline-offset-2"
+          :class="cat === activeCategory
+            ? 'bg-[#146e68] text-white shadow-md'
+            : 'text-[#1a202c] hover:bg-[#e8e2d8]'"
+          @click="onCategoryChange(cat)"
+        >
+          <span
+            class="w-10 h-10 flex items-center justify-center rounded-xl flex-shrink-0"
+            :class="cat === activeCategory ? 'bg-white/20' : 'bg-[#f0ebe3]'"
+          >
+            <KioskIcon
+              :name="getCatPresentation(cat).icon"
+              size="md"
+              :tone="cat === activeCategory ? 'white' : getCatPresentation(cat).tone"
+              :filled="cat === activeCategory || Boolean(getCatPresentation(cat).filled)"
+            />
+          </span>
+          <span class="leading-tight">{{ getCatLabel(cat) }}</span>
+        </button>
+      </aside>
+
+      <!-- Right: Product Grid -->
+      <main class="flex-1 overflow-y-auto p-6">
+        <!-- Loading -->
+        <div
+          v-if="productStore.products.length === 0 && !error"
+          class="grid grid-cols-2 gap-5"
+        >
+          <div v-for="i in 6" :key="i" class="bg-white/90 rounded-3xl p-4 animate-pulse border border-[#d1c5b4]/70">
+            <div class="bg-gray-200/70 rounded-2xl aspect-[4/3] mb-4" />
+            <div class="bg-gray-200/70 rounded-lg h-5 w-3/4 mb-3" />
+            <div class="bg-gray-200/70 rounded-lg h-8 w-1/3" />
+          </div>
+        </div>
+
+        <!-- Error -->
+        <div
+          v-else-if="error"
+          class="flex flex-col items-center justify-center gap-5 bg-white/90 rounded-3xl border border-[#d1c5b4]/70 min-h-[400px]"
+        >
+          <KioskIcon name="warning" size="xl" tone="danger" :filled="true" />
+          <p class="font-bold text-lg text-[#1a202c]">{{ t('common.error') }}</p>
+          <button
+            class="bg-[#146e68] text-white px-8 py-3 rounded-2xl font-bold text-base shadow-md
+                   hover:bg-[#0f5a55] transition-colors"
+            @click="loadProducts"
+          >
+            {{ t('common.retry') }}
+          </button>
+        </div>
+
+        <!-- Products -->
+        <div
+          v-else-if="productStore.filteredProducts.length"
+          class="grid grid-cols-2 gap-5"
+        >
+          <MenuProductCard
+            v-for="product in productStore.filteredProducts"
+            :key="product.id"
+            :product="product"
+            @add-to-cart="onAddToCart"
+          />
+        </div>
+
+        <!-- No results -->
+        <div
+          v-else
+          class="flex flex-col items-center justify-center gap-3 bg-white/90 rounded-3xl border border-[#d1c5b4]/70 min-h-[400px]"
+        >
+          <KioskIcon name="search_off" size="xl" tone="steel" />
+          <p class="font-bold text-lg text-[#1a202c]">{{ t('menu.search.noResults') }}</p>
+        </div>
+      </main>
     </div>
 
-    <footer v-if="!cartStore.isCartEmpty && !cartOpen" class="mcd-cart-bar no-print">
-      <div class="mcd-cart-bar__info">
-        <span class="mcd-cart-bar__count">{{ cartStore.itemCount }} {{ t('cart.itemCount', { count: cartStore.itemCount }) }}</span>
-        <strong class="mcd-cart-bar__total">{{ formatCurrency(cartStore.total) }}</strong>
+    <!-- ═══════════ STICKY BOTTOM BAR ═══════════ -->
+    <footer
+      v-if="!cartStore.isCartEmpty"
+      class="h-24 flex-shrink-0 bg-white/98 border-t border-[#d1c5b4]/80 shadow-[0_-8px_30px_rgba(24,23,19,0.1)]
+             flex items-center justify-between px-8"
+    >
+      <div class="flex items-center gap-4">
+        <span
+          class="inline-flex items-center justify-center min-w-[44px] h-11 px-3 rounded-full bg-[#da291c] text-white font-black text-base shadow-sm"
+        >
+          {{ cartStore.itemCount }}
+        </span>
+        <strong class="text-3xl font-black text-[#ffbc0d] drop-shadow-sm">
+          {{ formatCurrency(cartStore.total) }}
+        </strong>
       </div>
-      <KioskButton variant="primary" size="large" icon="shopping_cart_checkout" @click="router.push('/checkout')">
+
+      <button
+        class="bg-[#da291c] hover:bg-[#b82216] active:bg-[#a31e13] text-white text-xl font-bold px-10 py-4 rounded-2xl
+               shadow-lg transition-colors duration-200 flex items-center gap-3"
+        @click="router.push('/checkout')"
+      >
+        <KioskIcon name="shopping_cart_checkout" size="md" tone="white" />
         {{ t('cart.checkout') }}
-      </KioskButton>
+      </button>
     </footer>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import type { Product } from 'shared/types/index'
+import type { Product, Category } from 'shared/types/index'
+import { SUPPORTED_LANGUAGES } from 'shared/constants/index'
+import { CATEGORY_PRESENTATION, CATEGORY_TRANSLATION_KEYS } from '~/constants/kioskPresentation'
 import { useCartAnimation } from '~/composables/useCartAnimation'
 import { useKioskAudio } from '~/composables/useKioskAudio'
 import { useKioskToast } from '~/composables/useKioskToast'
 import { useCartStore } from '~/stores/cart.store'
 import { useKioskStore } from '~/stores/kiosk.store'
 import { useProductStore } from '~/stores/product.store'
+import { useUiStore } from '~/stores/ui.store'
 import { formatCurrency } from '~/utils/formatCurrency'
-import { useI18n, useRouter } from '#imports'
+import { useCookie, useI18n, useNuxtApp, useRouter } from '#imports'
 
 const router = useRouter()
+const { $i18n } = useNuxtApp()
+const i18n = $i18n as {
+  locale: { value: string }
+  setLocale?: (locale: string) => Promise<void> | void
+}
+
 const productStore = useProductStore()
 const cartStore = useCartStore()
 const kioskStore = useKioskStore()
+const uiStore = useUiStore()
 const { t, locale } = useI18n()
+
 const toast = useKioskToast()
 const audio = useKioskAudio()
 const cartAnimation = useCartAnimation()
+const languageCookie = useCookie<string>('kiosk-lang')
 
-const searchText = ref('')
 const activeCategory = ref('all')
 const error = ref(false)
-const cartOpen = ref(false)
+
+const activeLanguage = computed(() => {
+  return SUPPORTED_LANGUAGES.find((lang) => lang.code === uiStore.activeLanguage) ?? SUPPORTED_LANGUAGES[0]
+})
 
 const categoryList = computed(() => ['all', ...productStore.categories])
 
-function onSearchChange(value: string | number) {
-  const nextValue = String(value)
-  searchText.value = nextValue
-  productStore.search(nextValue)
+function getCatPresentation(category: string) {
+  return CATEGORY_PRESENTATION[category] || CATEGORY_PRESENTATION.all
+}
+
+function getCatLabel(category: string): string {
+  return t(CATEGORY_TRANSLATION_KEYS[category] || 'menu.categories.all')
+}
+
+function productName(product: Product) {
+  return product.name[locale.value] || product.name.en
 }
 
 function onCategoryChange(category: string) {
@@ -146,20 +213,10 @@ function onCategoryChange(category: string) {
 
   if (category === 'all') {
     productStore.clearFilters()
-    if (searchText.value) {
-      productStore.search(searchText.value)
-    }
     return
   }
 
-  productStore.setFilter('category', category as any)
-  if (searchText.value) {
-    productStore.search(searchText.value)
-  }
-}
-
-function productName(product: Product) {
-  return product.name[locale.value] || product.name.en
+  productStore.setFilter('category', category as Category)
 }
 
 async function addProduct(product: Product) {
@@ -171,11 +228,17 @@ async function addProduct(product: Product) {
 
 function onAddToCart(product: Product) {
   addProduct(product)
-  cartOpen.value = true
 }
 
-function onQuickAdd(product: Product) {
-  addProduct(product)
+async function changeLanguage(code: string) {
+  if (i18n.setLocale) {
+    await i18n.setLocale(code)
+  } else {
+    i18n.locale.value = code
+  }
+
+  uiStore.setLanguage(code)
+  languageCookie.value = code
 }
 
 async function loadProducts() {
@@ -196,327 +259,3 @@ onMounted(() => {
   loadProducts()
 })
 </script>
-
-<style scoped>
-.mcd-menu {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  min-height: 0;
-  background:
-    linear-gradient(180deg, rgba(255, 250, 244, 0.9), rgba(244, 237, 225, 0.94));
-}
-
-.mcd-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 14px;
-  padding: 18px 20px 12px;
-  background: transparent;
-  flex-shrink: 0;
-}
-
-.mcd-toolbar__search {
-  width: min(100%, 460px);
-  margin-left: auto;
-}
-
-.mcd-toolbar__search :deep(.kiosk-input) {
-  background: rgba(255, 251, 244, 0.96);
-  border-color: rgba(209, 197, 180, 0.92);
-  color: var(--kiosk-text);
-  border-radius: 999px;
-  box-shadow: var(--kiosk-shadow-soft);
-}
-
-.mcd-toolbar__search :deep(.kiosk-input::placeholder) {
-  color: var(--kiosk-text-subtle);
-}
-
-.mcd-toolbar__cart-btn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 48px;
-  border: 1px solid rgba(209, 197, 180, 0.92);
-  border-radius: 999px;
-  background: rgba(255, 251, 244, 0.96);
-  color: var(--kiosk-text);
-  box-shadow: var(--kiosk-shadow-soft);
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-.mcd-toolbar__cart-badge {
-  position: absolute;
-  top: -4px;
-  right: -4px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 22px;
-  height: 22px;
-  padding: 0 5px;
-  border-radius: 999px;
-  background: #da291c;
-  color: #fff;
-  font-size: 0.7rem;
-  font-weight: 900;
-  line-height: 1;
-}
-
-.mcd-body {
-  display: flex;
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
-  padding: 0;
-}
-
-.mcd-body--cart-open {
-  gap: 20px;
-}
-
-.mcd-browse {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 0 20px 20px;
-  min-height: 0;
-  overflow-y: auto;
-}
-
-.mcd-body--cart-open .mcd-browse {
-  padding-right: 0;
-}
-
-.mcd-loading {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 14px;
-}
-
-.mcd-error {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  min-height: 300px;
-  padding: 24px;
-  background: rgba(255, 251, 244, 0.94);
-  border: 1px solid rgba(209, 197, 180, 0.92);
-  border-radius: 16px;
-  color: var(--kiosk-text);
-  box-shadow: var(--kiosk-shadow-soft);
-}
-
-.mcd-error p {
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 800;
-}
-
-.mcd-cart {
-  width: 380px;
-  height: 100%;
-  max-height: 100%;
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 0 20px 20px 0;
-  min-height: 0;
-  overflow: hidden;
-  border-left: 1px solid rgba(209, 197, 180, 0.92);
-}
-
-.mcd-cart__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-shrink: 0;
-}
-
-.mcd-cart__title {
-  margin: 0;
-  font-family: var(--kiosk-display-font);
-  font-size: 1.2rem;
-  line-height: 1;
-  text-transform: uppercase;
-  color: var(--kiosk-text);
-}
-
-.mcd-cart__close {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border: 1px solid rgba(209, 197, 180, 0.92);
-  border-radius: 999px;
-  background: rgba(255, 251, 244, 0.96);
-  cursor: pointer;
-}
-
-.mcd-cart__items {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  flex: 1;
-  overflow-y: auto;
-  min-height: 0;
-}
-
-.mcd-cart__footer {
-  margin-top: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  flex-shrink: 0;
-  padding-top: 8px;
-  background: linear-gradient(180deg, rgba(255, 251, 244, 0), rgba(255, 251, 244, 0.98) 28%);
-}
-
-.mcd-cart__items :deep(.cart-item) {
-  background: rgba(255, 251, 244, 0.98);
-  border-color: rgba(209, 197, 180, 0.92);
-  color: var(--kiosk-text);
-  flex-shrink: 0;
-}
-
-.mcd-cart__totals {
-  padding: 14px;
-  border-radius: 14px;
-  border: 1px solid rgba(209, 197, 180, 0.92);
-  background: rgba(255, 251, 244, 0.96);
-  box-shadow: var(--kiosk-shadow-soft);
-  flex-shrink: 0;
-}
-
-.mcd-cart__row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  color: var(--kiosk-text-muted);
-  font-size: 0.88rem;
-  font-weight: 700;
-}
-
-.mcd-cart__row + .mcd-cart__row {
-  margin-top: 8px;
-}
-
-.mcd-cart__row strong {
-  color: var(--kiosk-text);
-}
-
-.mcd-cart__row--discount,
-.mcd-cart__row--discount strong {
-  color: #4caf50;
-}
-
-.mcd-cart__row--total {
-  padding-top: 10px;
-  border-top: 1px solid rgba(209, 197, 180, 0.92);
-  font-size: 1rem;
-}
-
-.mcd-cart__row--total strong {
-  font-family: var(--kiosk-display-font);
-  font-size: 1.4rem;
-  line-height: 1;
-  color: #ffbc0d;
-}
-
-.mcd-cart-slide-enter-active,
-.mcd-cart-slide-leave-active {
-  transition: transform 0.2s ease, opacity 0.2s ease;
-}
-
-.mcd-cart-slide-enter-from,
-.mcd-cart-slide-leave-to {
-  transform: translateX(20px);
-  opacity: 0;
-}
-
-.mcd-cart-bar {
-  display: none;
-  position: sticky;
-  bottom: 0;
-  z-index: 15;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 20px;
-  background: rgba(255, 251, 244, 0.98);
-  border-top: 1px solid rgba(209, 197, 180, 0.92);
-  box-shadow: 0 -10px 28px rgba(24, 23, 19, 0.08);
-  flex-shrink: 0;
-}
-
-.mcd-cart-bar__info {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.mcd-cart-bar__count {
-  font-size: 0.76rem;
-  font-weight: 800;
-  color: var(--kiosk-text-muted);
-}
-
-.mcd-cart-bar__total {
-  font-family: var(--kiosk-display-font);
-  font-size: 1.5rem;
-  line-height: 1;
-  color: #ffbc0d;
-}
-
-:global(html.layout-stack) .mcd-cart,
-:global(html.viewport-phone) .mcd-cart,
-:global(html.viewport-compact) .mcd-cart {
-  position: fixed;
-  right: 0;
-  top: 0;
-  bottom: 0;
-  z-index: 900;
-  width: min(92vw, 380px);
-  padding: 20px;
-  background: rgba(255, 251, 244, 0.99);
-  box-shadow: -8px 0 40px rgba(0, 0, 0, 0.5);
-}
-
-:global(html.layout-stack) .mcd-cart-bar,
-:global(html.viewport-phone) .mcd-cart-bar,
-:global(html.viewport-compact) .mcd-cart-bar {
-  display: flex;
-}
-
-:global(html.layout-stack) .mcd-body,
-:global(html.viewport-phone) .mcd-body,
-:global(html.viewport-compact) .mcd-body {
-  flex-direction: column;
-}
-
-:global(html.layout-stack) .mcd-toolbar,
-:global(html.viewport-phone) .mcd-toolbar,
-:global(html.viewport-compact) .mcd-toolbar {
-  flex-wrap: wrap;
-}
-
-:global(html.layout-stack) .mcd-toolbar__search,
-:global(html.viewport-phone) .mcd-toolbar__search,
-:global(html.viewport-compact) .mcd-toolbar__search {
-  order: 1;
-  width: 100%;
-  flex-basis: 100%;
-}
-</style>
