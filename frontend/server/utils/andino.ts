@@ -1,4 +1,5 @@
 import type { Category, Product, User } from 'shared/types'
+import { getOrFetch } from './p2pCache'
 
 interface AndinoCategory {
   id?: number
@@ -46,12 +47,8 @@ interface AndinoPaginatedProducts {
   last_page: number
 }
 
-const PRODUCT_CACHE_TTL_MS = 60_000
 const PLACEHOLDER_PRODUCT_IMAGE = '/images/placeholder-product.svg'
 const PLACEHOLDER_AVATAR = '/images/avatar-placeholder.svg'
-
-let productsCache: { expiresAt: number, data: Product[] } | null = null
-let productsInFlight: Promise<Product[]> | null = null
 
 function parseNumber(input: unknown, fallback = 0): number {
   if (typeof input === 'number' && Number.isFinite(input)) return input
@@ -200,23 +197,59 @@ async function fetchAllAndinoProducts(event: any): Promise<Product[]> {
 }
 
 export async function getAndinoProducts(event: any): Promise<Product[]> {
-  const now = Date.now()
-  if (productsCache && productsCache.expiresAt > now) {
-    return productsCache.data
-  }
+  const config = useRuntimeConfig(event)
+  const sharedSecret = String(config.p2pSecret || '')
 
-  if (!productsInFlight) {
-    productsInFlight = fetchAllAndinoProducts(event)
-      .then((data) => {
-        productsCache = { data, expiresAt: Date.now() + PRODUCT_CACHE_TTL_MS }
-        return data
-      })
-      .finally(() => {
-        productsInFlight = null
-      })
-  }
+  const result = await getOrFetch<Product[]>(
+    'products',
+    async () => {
+      return fetchAllAndinoProducts(event)
+    },
+    60,
+    {
+      broadcastCacheNeed: (resource, requestId) => {
+        const manager = (globalThis as any).__p2pSocketManager
+        if (manager?.broadcast) {
+          manager.broadcast({
+            type: 'cache:need',
+            resource,
+            requestId,
+            nodeId: '',
+            timestamp: Date.now(),
+          })
+        }
+      },
+      broadcastCacheReady: (resource, requestId, versionHash) => {
+        const manager = (globalThis as any).__p2pSocketManager
+        if (manager?.broadcast) {
+          manager.broadcast({
+            type: 'cache:ready',
+            resource,
+            requestId,
+            versionHash,
+            timestamp: Date.now(),
+          })
+        }
+      },
+      waitForCacheReady: async (requestId, timeoutMs) => {
+        const globalHandler = (globalThis as any).__p2pCacheReadyHandler
+        if (typeof globalHandler?.registerWaiter === 'function') {
+          return globalHandler.registerWaiter(requestId, timeoutMs)
+        }
+        return null
+      },
+      requestFromPeer: async (resource, nodeId) => {
+        const { usePeerState } = await import('./p2pPeerState')
+        const { requestFromPeer: doRequest } = await import('./p2pClient')
+        const peerState = usePeerState()
+        const peer = peerState.get(nodeId)
+        if (!peer) return null
+        return doRequest(resource, peer, sharedSecret)
+      },
+    }
+  )
 
-  return productsInFlight
+  return result.data
 }
 
 export async function getAndinoPrototypeUser(event: any): Promise<User> {

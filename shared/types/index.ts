@@ -32,3 +32,26 @@ export type {
 export type {
   SalesAnalytics,
 } from './analytics'
+
+export type {
+  PeerInfo,
+  P2PCacheEntry,
+  P2PMessage,
+  P2PServiceConfig,
+} from './p2p'
+
+export type {
+  AdminNetworkPeerStatus,
+  AdminNetworkUptimeSource,
+  AdminNetworkCacheFreshness,
+  AdminNetworkCacheResource,
+} from './adminNetwork'
+
+export type {
+  AdminNetworkPeer,
+  AdminNetworkCacheStatus,
+  AdminNetworkClusterSummary,
+  AdminNetworkInvalidationState,
+  AdminNetworkOverview,
+  AdminNetworkInvalidationResult,
+} from './adminNetwork'

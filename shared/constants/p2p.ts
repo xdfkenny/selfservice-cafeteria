@@ -1,0 +1,14 @@
+export const P2P_PORT = 3001
+export const MDNS_SERVICE = '_kiosk._tcp.local'
+export const MDNS_TTL = 120
+export const PEER_TIMEOUT_MS = 800
+export const PEER_RACE_TIMEOUT_MS = 3000
+export const HEARTBEAT_INTERVAL_MS = 10000
+export const PEER_STALE_MS = 30000
+export const PEER_DEAD_MS = 120000
+export const JITTER_MIN_MS = 200
+export const JITTER_MAX_MS = 2000
+export const CACHE_NEED_WAIT_MS = 1500
+export const SEMAPHORE_MAX = 3
+export const SOCKET_IO_RETRY_INTERVALS = [1000, 2000, 4000]
+export const TOKEN_WINDOW_SECONDS = 30
