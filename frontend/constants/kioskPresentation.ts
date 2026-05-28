@@ -28,6 +28,8 @@ export interface StatusPresentation extends IconPresentation {
 
 export const CATEGORY_TRANSLATION_KEYS: Record<string, string> = {
   all: 'menu.categories.all',
+  breakfast: 'menu.categories.breakfast',
+  lunch: 'menu.categories.lunch',
   'hot-meals': 'menu.categories.hotMeals',
   'cold-meals': 'menu.categories.coldMeals',
   snacks: 'menu.categories.snacks',
@@ -42,6 +44,20 @@ export const CATEGORY_PRESENTATION: Record<string, CategoryPresentation> = {
     tone: 'default',
     accent: 'var(--kiosk-text)',
     panel: 'var(--kiosk-surface-strong)',
+  },
+  breakfast: {
+    icon: 'breakfast_dining',
+    tone: 'warning',
+    filled: true,
+    accent: 'var(--kiosk-accent)',
+    panel: 'color-mix(in srgb, var(--kiosk-accent) 18%, white)',
+  },
+  lunch: {
+    icon: 'restaurant_menu',
+    tone: 'primary',
+    filled: true,
+    accent: 'var(--kiosk-primary)',
+    panel: 'color-mix(in srgb, var(--kiosk-primary) 18%, white)',
   },
   'hot-meals': {
     icon: 'local_fire_department',

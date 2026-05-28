@@ -145,7 +145,7 @@ export const useOrderService = () => {
   const simulateDelay = (ms = 300) => new Promise(resolve => setTimeout(resolve, ms))
 
   const createOrder = async (userId: string, cart: Cart): Promise<Order> => {
-    if ((MODE as string) === 'api') {
+    if (MODE === 'api') {
       throw new Error('API mode not implemented')
     }
 
@@ -174,7 +174,7 @@ export const useOrderService = () => {
   }
 
   const getOrder = async (orderId: string): Promise<Order | null> => {
-    if ((MODE as string) === 'api') {
+    if (MODE === 'api') {
       throw new Error('API mode not implemented')
     }
 
@@ -185,7 +185,7 @@ export const useOrderService = () => {
   }
 
   const getReceipts = async (userId: string): Promise<Order[]> => {
-    if ((MODE as string) === 'api') {
+    if (MODE === 'api') {
       throw new Error('API mode not implemented')
     }
 
@@ -198,7 +198,7 @@ export const useOrderService = () => {
   }
 
   const rateOrder = async (orderId: string, rating: number): Promise<boolean> => {
-    if ((MODE as string) === 'api') {
+    if (MODE === 'api') {
       throw new Error('API mode not implemented')
     }
 
@@ -218,7 +218,7 @@ export const useOrderService = () => {
   }
 
   const getOrderStatus = async (orderNumber: string): Promise<string> => {
-    if ((MODE as string) === 'api') {
+    if (MODE === 'api') {
       throw new Error('API mode not implemented')
     }
 

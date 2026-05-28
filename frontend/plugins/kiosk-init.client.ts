@@ -48,13 +48,6 @@ export default defineNuxtPlugin({
       sessionTimer = setInterval(syncSessionTimer, 1000)
     }
 
-    function preventBackNavigation() {
-      history.pushState(null, '', location.href)
-      window.addEventListener('popstate', () => {
-        history.pushState(null, '', location.href)
-      })
-    }
-
     async function enterKioskFullscreen() {
       try {
         if (document.fullscreenEnabled && !document.fullscreenElement) {
@@ -100,7 +93,6 @@ export default defineNuxtPlugin({
     }
 
     if (import.meta.client) {
-      preventBackNavigation()
       enterKioskFullscreen()
       resetIdleTimer()
       startSessionTimer()

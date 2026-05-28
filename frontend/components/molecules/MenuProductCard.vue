@@ -15,6 +15,7 @@ const emit = defineEmits<{
 const { t, locale } = useI18n()
 
 const productName = computed(() => props.product.name[locale.value] || props.product.name.en)
+const productDescription = computed(() => props.product.description[locale.value] || props.product.description.en)
 </script>
 
 <template>
@@ -50,25 +51,30 @@ const productName = computed(() => props.product.name[locale.value] || props.pro
     </div>
 
     <div class="flex flex-col gap-3 p-4 flex-1">
-      <h3 class="text-lg font-bold text-[#1a202c] leading-tight line-clamp-2">
-        {{ productName }}
-      </h3>
+      <div class="space-y-2">
+        <h3 class="text-lg font-bold text-[#1a202c] leading-tight line-clamp-2">
+          {{ productName }}
+        </h3>
+        <p class="text-sm leading-5 text-[#746b60] line-clamp-2 min-h-10">
+          {{ productDescription }}
+        </p>
+      </div>
 
-      <div class="flex items-end justify-between mt-auto gap-2">
+      <div class="mt-auto flex flex-col gap-3">
         <strong class="text-2xl font-black text-[#ffbc0d] drop-shadow-sm">
           {{ formatCurrency(product.price) }}
         </strong>
 
-        <button
-          class="bg-[#da291c] hover:bg-[#b82216] active:bg-[#a31e13] text-white font-bold px-5 py-3 rounded-2xl
-                 transition-colors duration-200 text-sm flex items-center gap-2 shadow-md
-                 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#da291c]"
+        <KioskButton
+          variant="danger"
+          size="large"
+          icon="add_shopping_cart"
+          block
           :disabled="product.stock === 0"
-          @click="emit('addToCart', product)"
+          @click.stop="emit('addToCart', product)"
         >
-          <span class="text-lg leading-none mr-1">+</span>
           {{ t('menu.addToCart') }}
-        </button>
+        </KioskButton>
       </div>
     </div>
   </article>

@@ -85,6 +85,8 @@
     },
     "categories": {
       "all": "全部",
+      "breakfast": "早餐",
+      "lunch": "午餐",
       "hotMeals": "热餐",
       "coldMeals": "冷餐",
       "snacks": "零食",
@@ -178,6 +180,7 @@
     "reviewHint": "输入PIN前，请先核对金额和账户余额。",
     "amountDue": "应付金额",
     "projectedBalance": "支付后余额",
+    "confirmAndPay": "确认并支付",
     "verifyHint": "确认付款时，金额会始终保持可见。",
     "processingHint": "正在从食堂余额中扣除 {amount}。",
     "retryHint": "请检查PIN码，或返回菜单调整订单。",
@@ -270,6 +273,110 @@
     "exit": "退出员工模式"
   },
   "admin": {
+    "sidebar": {
+      "dashboard": "仪表盘",
+      "faces": "人脸",
+      "products": "商品",
+      "orders": "订单",
+      "users": "用户",
+      "settings": "设置"
+    },
+    "dashboard": {
+      "enrolled": "已注册",
+      "todayRevenue": "今日收入",
+      "transactions": "笔交易",
+      "farRate": "误识率",
+      "kiosks": "自助机",
+      "online": "在线",
+      "liveLogs": "实时扫描记录",
+      "hourlyVolume": "小时交易量",
+      "topProducts": "热门商品",
+      "rejected": "拒绝"
+    },
+    "products": {
+      "title": "商品管理",
+      "image": "图片",
+      "name": "名称",
+      "price": "价格",
+      "category": "分类",
+      "stock": "库存",
+      "status": "状态",
+      "actions": "操作",
+      "search": "搜索商品...",
+      "empty": "暂无商品。",
+      "active": "上架",
+      "inactive": "下架",
+      "edit": "编辑商品",
+      "create": "新增商品",
+      "save": "保存商品",
+      "saved": "商品已保存。",
+      "updated": "商品已更新。",
+      "deleted": "商品已删除。",
+      "totalProducts": "{count} 个商品",
+      "activeProducts": "{count} 个上架",
+      "inactiveProducts": "{count} 个下架"
+    },
+    "orders": {
+      "title": "订单管理",
+      "orderNumber": "订单号",
+      "userName": "学生",
+      "items": "商品",
+      "total": "合计",
+      "status": "状态",
+      "date": "日期",
+      "paymentMethod": "支付",
+      "actions": "操作",
+      "search": "搜索订单...",
+      "empty": "暂无订单。",
+      "pending": "待处理",
+      "preparing": "准备中",
+      "ready": "已就绪",
+      "pickedUp": "已取走",
+      "cancelled": "已取消",
+      "totalOrders": "{count} 个订单",
+      "activeOrders": "{count} 个处理中",
+      "recentOrders": "最近订单"
+    },
+    "users": {
+      "title": "用户管理",
+      "studentId": "学号",
+      "name": "姓名",
+      "grade": "年级",
+      "balance": "余额",
+      "status": "状态",
+      "faceStatus": "人脸",
+      "actions": "操作",
+      "search": "搜索用户...",
+      "empty": "暂无用户。",
+      "active": "活跃",
+      "inactive": "停用",
+      "totalUsers": "{count} 个用户",
+      "arcface": "ArcFace",
+      "legacy": "旧版",
+      "none": "无"
+    },
+    "settings": {
+      "title": "系统设置",
+      "kioskName": "自助机名称",
+      "language": "语言",
+      "timezone": "时区",
+      "save": "保存设置",
+      "saved": "设置已保存。",
+      "restartRequired": "需重启生效。"
+    },
+    "login": {
+      "title": "管理员登录",
+      "subtitle": "登录以管理系统",
+      "username": "用户名",
+      "usernamePlaceholder": "输入管理员用户名",
+      "pin": "PIN 码",
+      "pinPlaceholder": "输入您的 PIN",
+      "enter": "进入管理面板",
+      "success": "欢迎回来，管理员！",
+      "invalid": "用户名或 PIN 无效",
+      "required": "请输入用户名和 PIN",
+      "backToKiosk": "返回自助机"
+    },
     "faces": {
       "kicker": "管理",
       "title": "人脸注册",
@@ -305,7 +412,14 @@
       "updated": "{name} 已更新。",
       "updateFailed": "人脸更新失败。",
       "deleted": "人脸已删除。",
-      "deleteFailed": "人脸删除失败。"
+      "deleteFailed": "人脸删除失败。",
+      "migrateAll": "全部迁移至ArcFace",
+      "migrationBannerTitle": "{count} 张人脸待迁移",
+      "migrationDesc": "这些人脸仍在使用旧版描述符，需要重新编码为512D ArcFace。",
+      "migrationDone": "迁移完成。",
+      "migrationFailed": "迁移失败。服务器可能不可用。",
+      "migrationReconnecting": "连接断开。正在重连 ({attempt}/{max})...",
+      "migratingStudent": "正在编码 {name}..."
     }
   },
   "help": {
@@ -327,6 +441,14 @@
   "confirmation": {
     "emptyTitle": "没有活动订单",
     "emptyBody": "从菜单开始下单，然后在这里查看收据。"
+  },
+  "success": {
+    "title": "支付成功！",
+    "subtitle": "感谢您的购买！",
+    "orderNumber": "订单 #{number}",
+    "remainingBalance": "剩余余额：{balance}",
+    "finish": "完成",
+    "autoReturn": "将在 {seconds} 秒后返回首页..."
   },
   "validation": {
     "pinFormat": "PIN码必须为4-6位数字",

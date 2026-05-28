@@ -34,7 +34,7 @@ const languages = SUPPORTED_LANGUAGES
             src="/LOGO.png"
             alt="School Logo"
             class="h-auto max-h-20 w-auto max-w-[72px] object-contain"
-          />
+          >
           <div class="flex flex-col">
             <span class="text-xs font-black uppercase tracking-[0.08em] text-[#146e68]">
               CAFETINES ESCOLARES MERIANDES

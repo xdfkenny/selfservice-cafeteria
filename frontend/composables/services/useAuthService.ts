@@ -10,13 +10,32 @@ function hashPin(pin: string): string {
   return hash.toString(16)
 }
 
-function euclideanDistance(a: number[], b: number[]): number {
+function cosineSimilarity(a: number[], b: number[]): number {
   const minLen = Math.min(a.length, b.length)
-  let sum = 0
+  let dot = 0
+  let na = 0
+  let nb = 0
   for (let i = 0; i < minLen; i++) {
-    sum += (a[i] - b[i]) ** 2
+    dot += a[i] * b[i]
+    na += a[i] * a[i]
+    nb += b[i] * b[i]
   }
-  return Math.sqrt(sum)
+  const norm = Math.sqrt(na) * Math.sqrt(nb)
+  return norm === 0 ? 0 : dot / norm
+}
+
+// Deterministic 512D unit-vector generator for mock users
+function makeMockDescriptor(seed: number): number[] {
+  const desc = new Array(512)
+  let sq = 0
+  for (let i = 0; i < 512; i++) {
+    const val = Math.sin(seed * (i + 1) * 13.7) * Math.cos(seed * (i + 1) * 7.3 + 1.2)
+    desc[i] = val
+    sq += val * val
+  }
+  const norm = Math.sqrt(sq)
+  for (let i = 0; i < 512; i++) desc[i] /= norm
+  return desc
 }
 
 const mockUsers: User[] = [
@@ -25,7 +44,7 @@ const mockUsers: User[] = [
     name: 'Alex Chen',
     grade: '10',
     photo: '/photos/alex.jpg',
-    faceDescriptor: [0.12, 0.34, 0.56, 0.78, 0.91, 0.23, 0.45, 0.67],
+    faceDescriptor: makeMockDescriptor(1),
     pinHash: hashPin('1234'),
     balance: 45.50,
     isSubsidized: true,
@@ -39,7 +58,7 @@ const mockUsers: User[] = [
     name: 'Jamie Smith',
     grade: '11',
     photo: '/photos/jamie.jpg',
-    faceDescriptor: [0.22, 0.44, 0.66, 0.88, 0.11, 0.33, 0.55, 0.77],
+    faceDescriptor: makeMockDescriptor(2),
     pinHash: hashPin('5678'),
     balance: 32.00,
     isSubsidized: false,
@@ -53,7 +72,7 @@ const mockUsers: User[] = [
     name: 'Taylor Kim',
     grade: '9',
     photo: '/photos/taylor.jpg',
-    faceDescriptor: [0.32, 0.54, 0.76, 0.98, 0.21, 0.43, 0.65, 0.87],
+    faceDescriptor: makeMockDescriptor(3),
     pinHash: hashPin('9012'),
     balance: 67.25,
     isSubsidized: true,
@@ -67,7 +86,7 @@ const mockUsers: User[] = [
     name: 'Jordan Lee',
     grade: '12',
     photo: '/photos/jordan.jpg',
-    faceDescriptor: [0.42, 0.64, 0.86, 0.08, 0.31, 0.53, 0.75, 0.97],
+    faceDescriptor: makeMockDescriptor(4),
     pinHash: hashPin('3456'),
     balance: 12.75,
     isSubsidized: false,
@@ -103,20 +122,20 @@ export const useAuthService = () => {
   const simulateDelay = (ms = 300) => new Promise(resolve => setTimeout(resolve, ms))
 
   const login = async (faceDescriptor: number[], pin: string): Promise<Session> => {
-    if ((MODE as string) === 'api') {
+    if (MODE === 'api') {
       throw new Error('API mode not implemented')
     }
 
     await simulateDelay()
 
     const fd = faceDescriptor instanceof Float32Array ? Array.from(faceDescriptor) : faceDescriptor
-    const THRESHOLD = 0.5
+    const THRESHOLD = 0.40
 
     const matched = mockUsers.find(user => {
       const userFd = user.faceDescriptor instanceof Float32Array
         ? Array.from(user.faceDescriptor)
         : user.faceDescriptor
-      return euclideanDistance(fd, userFd) < THRESHOLD
+      return cosineSimilarity(fd, userFd) >= THRESHOLD
     })
 
     if (!matched) {
@@ -131,7 +150,7 @@ export const useAuthService = () => {
   }
 
   const verifyPin = async (userId: string, pin: string): Promise<boolean> => {
-    if ((MODE as string) === 'api') {
+    if (MODE === 'api') {
       throw new Error('API mode not implemented')
     }
 
@@ -146,7 +165,7 @@ export const useAuthService = () => {
   }
 
   const logout = async (token: string): Promise<void> => {
-    if ((MODE as string) === 'api') {
+    if (MODE === 'api') {
       throw new Error('API mode not implemented')
     }
 
@@ -154,7 +173,7 @@ export const useAuthService = () => {
   }
 
   const refreshSession = async (token: string): Promise<Session> => {
-    if ((MODE as string) === 'api') {
+    if (MODE === 'api') {
       throw new Error('API mode not implemented')
     }
 

@@ -108,6 +108,7 @@ function mapAndinoProduct(product: AndinoProduct): Product | null {
     description: buildLabels(description),
     price,
     category: toCategory(product.category?.name),
+    sourceCategoryName: (product.category?.name || '').trim() || undefined,
     image: (product.image || '').trim() || PLACEHOLDER_PRODUCT_IMAGE,
     stock,
     portionSizes: [
@@ -172,10 +173,18 @@ export async function andinoFetch<T>(event: any, path: string): Promise<T> {
 async function fetchAllAndinoProducts(event: any): Promise<Product[]> {
   const firstPage = await andinoFetch<AndinoPaginatedProducts>(event, '/api/pos/products?page=1')
   const rawProducts: AndinoProduct[] = [...firstPage.data]
+  const totalPages = firstPage.last_page
+  const CONCURRENCY = 5
 
-  for (let page = 2; page <= firstPage.last_page; page++) {
-    const response = await andinoFetch<AndinoPaginatedProducts>(event, `/api/pos/products?page=${page}`)
-    rawProducts.push(...response.data)
+  for (let batchStart = 2; batchStart <= totalPages; batchStart += CONCURRENCY) {
+    const batch: Promise<AndinoPaginatedProducts>[] = []
+    for (let page = batchStart; page < batchStart + CONCURRENCY && page <= totalPages; page++) {
+      batch.push(andinoFetch<AndinoPaginatedProducts>(event, `/api/pos/products?page=${page}`))
+    }
+    const responses = await Promise.all(batch)
+    for (const response of responses) {
+      rawProducts.push(...response.data)
+    }
   }
 
   const mapped = rawProducts

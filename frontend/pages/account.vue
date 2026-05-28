@@ -1,5 +1,55 @@
 <template>
   <div class="account-page" @click="kioskStore.heartbeat()">
+    <header class="account-header no-print">
+      <NuxtLink to="/" class="account-header__brand">
+        <img src="/logo-school.svg" alt="School Logo" class="account-header__logo">
+        <div>
+          <span class="account-header__eyebrow">{{ t('receipt.cafeteria') }}</span>
+          <strong class="account-header__title">{{ t('receipt.school') }}</strong>
+        </div>
+      </NuxtLink>
+
+      <div class="account-header__actions">
+        <button class="account-header__chip" :aria-label="uiStore.isAudioEnabled ? t('accessibility.mute') : t('accessibility.unmute')" @click="uiStore.toggleAudio">
+          <KioskIcon :name="uiStore.isAudioEnabled ? 'volume_up' : 'volume_off'" size="sm" :tone="uiStore.isAudioEnabled ? 'primary' : 'muted'" :filled="uiStore.isAudioEnabled" />
+        </button>
+
+        <button
+          v-if="authStore.isAuthenticated"
+          class="account-header__chip account-header__chip--cart"
+          :aria-label="t('nav.cart')"
+          @click="gotoCart"
+        >
+          <KioskIcon name="shopping_cart" size="sm" tone="default" :filled="true" />
+          <span v-if="!cartStore.isCartEmpty" class="account-header__count">{{ cartStore.itemCount }}</span>
+        </button>
+
+        <ClientOnly>
+          <el-dropdown trigger="click" @command="onLanguageChange">
+            <button class="account-header__chip account-header__chip--language">
+              <FlagIcon :country-code="activeLanguage.flag" :size="22" />
+              <span>{{ activeLanguage.nativeName }}</span>
+              <KioskIcon name="expand_more" size="sm" tone="steel" />
+            </button>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item v-for="lang in SUPPORTED_LANGUAGES" :key="lang.code" :command="lang.code">
+                  <span class="account-header__lang-option">
+                    <FlagIcon :country-code="lang.flag" :size="20" />
+                    <span>{{ lang.nativeName }}</span>
+                  </span>
+                </el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
+        </ClientOnly>
+
+        <button class="account-header__chip account-header__chip--help" @click="helpVisible = true">
+          <KioskIcon name="support_agent" size="sm" tone="lime" :filled="true" />
+          <span>{{ t('help.title') }}</span>
+        </button>
+      </div>
+    </header>
 
     <div v-if="loading" class="account-loading kiosk-surface">
       <el-skeleton :rows="6" animated />
@@ -168,6 +218,14 @@
         </div>
       </template>
     </el-dialog>
+
+    <ClientOnly>
+      <HelpModal
+        :visible="helpVisible"
+        @close="helpVisible = false"
+        @return-home="returnHomeFromHelp"
+      />
+    </ClientOnly>
   </div>
 </template>
 
@@ -204,6 +262,7 @@ const i18n = $i18n as {
   setLocale?: (locale: string) => Promise<void> | void
 }
 
+const helpVisible = ref(false)
 const loading = ref(true)
 const animatedBalance = ref(0)
 const balanceAmountRef = ref<HTMLElement | null>(null)
@@ -222,6 +281,10 @@ const favoriteProducts = computed(() => {
 })
 const canUpdatePin = computed(() => currentPin.value.length >= 4 && newPin.value.length >= 4 && newPin.value === confirmPin.value)
 
+const activeLanguage = computed(() => {
+  return SUPPORTED_LANGUAGES.find((lang) => lang.code === uiStore.activeLanguage) ?? SUPPORTED_LANGUAGES[0]
+})
+
 async function onLanguageChange(code: string) {
   if (i18n.setLocale) {
     await i18n.setLocale(code)
@@ -230,6 +293,15 @@ async function onLanguageChange(code: string) {
   }
   uiStore.setLanguage(code)
   languageCookie.value = code
+}
+
+function gotoCart() {
+  router.push('/menu')
+}
+
+function returnHomeFromHelp() {
+  helpVisible.value = false
+  router.push('/')
 }
 
 function addToCartAndGo(product: Product) {
@@ -540,5 +612,112 @@ onMounted(async () => {
 :global(html.viewport-phone) .favorites-grid,
 :global(html.viewport-compact) .favorites-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.account-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 14px 22px;
+  min-height: 74px;
+  background: rgba(255, 251, 244, 0.74);
+  border-bottom: 1px solid rgba(209, 197, 180, 0.82);
+  backdrop-filter: blur(18px);
+  flex-shrink: 0;
+  z-index: 20;
+}
+
+.account-header__brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  text-decoration: none;
+  color: inherit;
+}
+
+.account-header__logo {
+  width: 62px;
+  height: 62px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.account-header__brand div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.account-header__eyebrow {
+  color: var(--kiosk-primary-strong);
+  font-size: 0.72rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.account-header__title {
+  color: var(--kiosk-text);
+  font-family: var(--kiosk-display-font);
+  font-size: 1.24rem;
+  line-height: 0.94;
+  text-transform: uppercase;
+}
+
+.account-header__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.account-header__chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid rgba(209, 197, 180, 0.92);
+  border-radius: 999px;
+  background: rgba(255, 251, 244, 0.96);
+  color: var(--kiosk-text);
+  font-size: 0.84rem;
+  font-weight: 800;
+  box-shadow: var(--kiosk-shadow-soft);
+  cursor: pointer;
+}
+
+.account-header__chip:hover {
+  border-color: rgba(20, 110, 104, 0.28);
+}
+
+.account-header__chip--help {
+  background: rgba(183, 255, 69, 0.18);
+}
+
+.account-header__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--kiosk-panel);
+  color: #fff9ef;
+  font-family: var(--kiosk-display-font);
+  font-size: 0.9rem;
+  line-height: 1;
+}
+
+.account-header__lang-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 </style>

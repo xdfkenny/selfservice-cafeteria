@@ -10,6 +10,8 @@ export default defineNuxtConfig({
     andinoSchoolId: process.env.ANDINO_SCHOOL_ID || '',
     andinoPrototypeUserId: process.env.ANDINO_PROTOTYPE_USER_ID || '',
     andinoPrototypePin: process.env.ANDINO_PROTOTYPE_PIN || '',
+    adminCredentials: process.env.NUXT_ADMIN_CREDENTIALS || 'admin:751868',
+    adminSessionSecret: process.env.NUXT_ADMIN_SESSION_SECRET || 'kiosk-admin-secret-change-in-production',
     public: {
       productServiceMode: process.env.NUXT_PUBLIC_PRODUCT_SERVICE_MODE || 'local',
     },

@@ -254,7 +254,7 @@ export const useProductService = () => {
   }
 
   const getProducts = async (filters?: ProductFilters): Promise<Product[]> => {
-    if ((MODE as string) === 'api') {
+    if (MODE === 'api') {
       let result = [...await getApiProducts()]
 
       if (filters?.category) {
@@ -296,7 +296,7 @@ export const useProductService = () => {
   }
 
   const getCategories = async (): Promise<string[]> => {
-    if ((MODE as string) === 'api') {
+    if (MODE === 'api') {
       const products = await getApiProducts()
       const cats = new Set(products.map(p => p.category))
       return Array.from(cats)
@@ -309,7 +309,7 @@ export const useProductService = () => {
   }
 
   const searchProducts = async (query: string): Promise<Product[]> => {
-    if ((MODE as string) === 'api') {
+    if (MODE === 'api') {
       const products = await getApiProducts()
       const q = query.toLowerCase()
       return products.filter(p => {
@@ -330,7 +330,7 @@ export const useProductService = () => {
   }
 
   const getProduct = async (id: string): Promise<Product | null> => {
-    if ((MODE as string) === 'api') {
+    if (MODE === 'api') {
       const products = await getApiProducts()
       const product = products.find(p => p.id === id)
       return product ? { ...product } : null
@@ -343,7 +343,7 @@ export const useProductService = () => {
   }
 
   const getMealOfTheDay = async (): Promise<Product | null> => {
-    if ((MODE as string) === 'api') {
+    if (MODE === 'api') {
       const products = await getApiProducts()
       const featured = products.find(p => p.stock > 0 && p.category === 'hot-meals')
         ?? products.find(p => p.stock > 0)
@@ -358,7 +358,7 @@ export const useProductService = () => {
   }
 
   const getLowStockProducts = async (): Promise<Product[]> => {
-    if ((MODE as string) === 'api') {
+    if (MODE === 'api') {
       const products = await getApiProducts()
       return products
         .filter((p: Product) => p.stock > 0 && p.stock <= 5)

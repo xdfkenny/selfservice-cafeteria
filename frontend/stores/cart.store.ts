@@ -52,6 +52,21 @@ export const useCartStore = defineStore('cart', () => {
   }
 
   function applyDiscount(code: string) {
+    const discountMap: Record<string, { type: Discount['type']; label: string; rate: number }> = {
+      'STUDENT10': { type: 'promo', label: 'Student Discount 10%', rate: 0.10 },
+      'LUNCH20': { type: 'promo', label: 'Lunch Special 20%', rate: 0.20 },
+    }
+    const entry = discountMap[code.toUpperCase()]
+    if (!entry) {
+      throw new Error('Invalid discount code')
+    }
+    const amount = Math.round(subtotal.value * entry.rate * 100) / 100
+    discounts.value.push({
+      type: entry.type,
+      label: entry.label,
+      amount,
+      code: code.toUpperCase(),
+    })
   }
 
   function removeDiscount(index: number) {

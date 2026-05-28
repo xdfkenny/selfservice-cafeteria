@@ -50,15 +50,13 @@ function returnHomeFromHelp() {
 <style scoped>
 .auth-layout {
   position: relative;
-  min-height: 100vh;
-  min-height: 100dvh;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  padding:
-    calc(var(--kiosk-safe-top) + 18px)
-    calc(var(--kiosk-safe-right) + 18px)
-    calc(var(--kiosk-safe-bottom) + 18px)
-    calc(var(--kiosk-safe-left) + 18px);
   overflow: hidden;
 }
 
@@ -81,7 +79,11 @@ function returnHomeFromHelp() {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 18px;
+  padding: 14px 18px;
+  background: rgba(255, 251, 244, 0.74);
+  border-bottom: 1px solid rgba(209, 197, 180, 0.82);
+  backdrop-filter: blur(18px);
+  flex-shrink: 0;
 }
 
 .auth-layout__brand {
@@ -133,12 +135,12 @@ function returnHomeFromHelp() {
 }
 
 .auth-layout__container {
-  width: min(100%, 1180px);
-  margin: 0 auto;
   flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow-y: auto;
+  padding: 0;
 }
 
 :global(html.layout-stack) .auth-layout__container {
@@ -154,11 +156,7 @@ function returnHomeFromHelp() {
 
 :global(html.viewport-phone) .auth-layout,
 :global(html.viewport-compact) .auth-layout {
-  padding:
-    calc(var(--kiosk-safe-top) + 14px)
-    calc(var(--kiosk-safe-right) + 14px)
-    calc(var(--kiosk-safe-bottom) + 14px)
-    calc(var(--kiosk-safe-left) + 14px);
+  padding: 0;
 }
 
 :global(html.viewport-compact) .auth-layout__help span {

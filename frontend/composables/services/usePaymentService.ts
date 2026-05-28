@@ -91,7 +91,7 @@ export const usePaymentService = () => {
   const simulateDelay = (ms = 300) => new Promise(resolve => setTimeout(resolve, ms))
 
   const processPayment = async (userId: string, cart: Cart): Promise<Order> => {
-    if ((MODE as string) === 'api') {
+    if (MODE === 'api') {
       throw new Error('API mode not implemented')
     }
 
@@ -149,7 +149,7 @@ export const usePaymentService = () => {
   }
 
   const verifyPinForPayment = async (userId: string, pin: string): Promise<boolean> => {
-    if ((MODE as string) === 'api') {
+    if (MODE === 'api') {
       throw new Error('API mode not implemented')
     }
 
@@ -164,7 +164,7 @@ export const usePaymentService = () => {
   }
 
   const getRemainingBalance = async (userId: string): Promise<number> => {
-    if ((MODE as string) === 'api') {
+    if (MODE === 'api') {
       throw new Error('API mode not implemented')
     }
 
@@ -179,7 +179,7 @@ export const usePaymentService = () => {
   }
 
   const applyDiscountCode = async (code: string, cart: Cart): Promise<Discount | null> => {
-    if ((MODE as string) === 'api') {
+    if (MODE === 'api') {
       throw new Error('API mode not implemented')
     }
 

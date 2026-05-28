@@ -11,6 +11,7 @@
     "lint": "eslint . --ext .vue,.js,.ts --fix"
   },
   "dependencies": {
+    "@element-plus/icons-vue": "^2.3.2",
     "@faker-js/faker": "^9.0.0",
     "@nuxt/image": "^1.9.0",
     "@nuxtjs/color-mode": "^3.5.0",

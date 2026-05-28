@@ -23,6 +23,10 @@ export const useOrderStore = defineStore('order', () => {
   }
 
   async function rateOrder(orderId: string, rating: number) {
+    const success = await orderService.rateOrder(orderId, rating)
+    if (!success) {
+      throw new Error('Failed to rate order')
+    }
     const order = orderHistory.value.find((o: Order) => o.id === orderId)
     if (order) {
       order.rated = rating

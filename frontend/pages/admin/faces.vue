@@ -1,149 +1,302 @@
 <template>
   <div class="faces-admin">
+    <!-- ── Migration Banner ──────────────────────────────────────────── -->
+    <el-alert
+      v-if="migrationCount > 0"
+      :title="migrationBannerTitle"
+      type="warning"
+      :closable="false"
+      show-icon
+      class="migration-banner"
+    >
+      <template #default>
+        <p class="migration-banner__desc">
+          {{ migrationDescription }}
+        </p>
+        <div class="migration-banner__actions">
+          <KioskButton
+            variant="primary"
+            size="large"
+            icon="upgrade"
+            :loading="migrating"
+            :disabled="migrating"
+            @click="runMigration"
+          >
+            {{ t('admin.faces.migrateAll') }}
+          </KioskButton>
+          <KioskButton
+            variant="ghost"
+            size="large"
+            icon="close"
+            @click="dismissMigration"
+          >
+            {{ t('common.dismiss') }}
+          </KioskButton>
+        </div>
+        <template v-if="migrating">
+          <div class="migration-status">
+            <span class="migration-status__student">{{ migratingStudentName }}</span>
+            <span class="migration-status__counts">
+              <span class="migration-status__ok">✓ {{ migrateSuccessCount }}</span>
+              <span class="migration-status__fail">✗ {{ migrateFailCount }}</span>
+            </span>
+          </div>
+          <el-progress
+            :percentage="migrationProgress"
+            :stroke-width="16"
+            :text-inside="true"
+            status="success"
+            class="migration-progress"
+          />
+          <span v-if="migrateReconnecting" class="migration-reconnect">
+            {{ t('admin.faces.migrationReconnecting', { attempt: reconnectAttempt, max: MAX_RECONNECT }) }}
+          </span>
+        </template>
+      </template>
+    </el-alert>
+
+    <!-- ── Main workspace ────────────────────────────────────────────── -->
     <main class="faces-workspace kiosk-split-layout kiosk-split-layout--side-last">
-      <section class="faces-enroll kiosk-split-main">
-        <div class="faces-enroll__top">
-          <div class="faces-mode-toggle no-print">
-            <el-segmented v-model="mode" :options="modeOptions" size="large" />
-          </div>
-          <div class="faces-form">
-            <label class="faces-field">
-              <span>{{ t('admin.faces.studentId') }}</span>
-              <KioskInput v-model="form.userId" prefix-icon="badge" placeholder="user-001" :disabled="mode === 'read' || isEditing" />
-            </label>
-            <label class="faces-field">
-              <span>{{ t('admin.faces.name') }}</span>
-              <KioskInput v-model="form.name" prefix-icon="person" placeholder="Student name" :disabled="mode === 'read'" />
-            </label>
-            <label class="faces-field">
-              <span>{{ t('admin.faces.grade') }}</span>
-              <KioskInput v-model="form.grade" prefix-icon="school" placeholder="10th Grade" :disabled="mode === 'read'" />
-            </label>
-            <label class="faces-field">
-              <span>{{ t('admin.faces.pin') }}</span>
-              <KioskInput v-model="form.pin" prefix-icon="pin" type="password" :placeholder="isEditing ? t('admin.faces.pinKeep') : '123456'" :disabled="mode === 'read'" />
-            </label>
-            <label class="faces-field faces-field--number">
-              <span>{{ t('admin.faces.balance') }}</span>
-              <el-input-number v-model="form.balance" size="large" :min="0" :step="100" :disabled="mode === 'read'" />
-            </label>
-          </div>
-          <div v-if="mode === 'write'" class="faces-actions">
-            <KioskButton v-if="isEditing" variant="ghost" size="large" icon="close" @click="resetForm">
-              {{ t('common.cancel') }}
-            </KioskButton>
-            <KioskButton variant="primary" size="xlarge" icon="save" :loading="saving" :disabled="!canSave" @click="saveFace">
-              {{ isEditing ? t('admin.faces.updateFace') : t('admin.faces.saveFace') }}
-            </KioskButton>
-            <KioskButton v-if="isEditing" variant="danger" size="large" icon="delete" :loading="deleting" @click="deleteFace">
-              {{ t('admin.faces.deleteFace') }}
-            </KioskButton>
-          </div>
+      <!-- left: table + enroll panel -->
+      <section class="faces-main kiosk-split-main">
+        <div class="faces-table-wrap">
+          <el-table
+            ref="tableRef"
+            :data="faces"
+            style="width: 100%"
+            height="100%"
+            @row-click="handleRowClick"
+          >
+          <el-table-column label="" width="64">
+            <template #default="{ row }">
+              <el-avatar
+                :size="48"
+                :src="row.imagePreview || row.photo"
+                shape="square"
+              />
+            </template>
+          </el-table-column>
+          <el-table-column prop="name" :label="t('admin.faces.name')" min-width="160" />
+          <el-table-column prop="userId" :label="t('admin.faces.studentId')" width="140" />
+          <el-table-column :label="t('admin.faces.status')" width="160">
+            <template #default="{ row }">
+              <el-tag
+                :type="descriptorTagType(row)"
+                :effect="descriptorTagEffect(row)"
+                size="large"
+              >
+                {{ descriptorTagLabel(row) }}
+              </el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column :label="t('admin.faces.actions')" width="240" fixed="right">
+            <template #default="{ row }">
+              <div class="table-actions">
+                <KioskButton
+                  variant="ghost"
+                  size="small"
+                  icon="photo_camera"
+                  @click.stop="openRecapture(row)"
+                />
+                <KioskButton
+                  variant="ghost"
+                  size="small"
+                  icon="science"
+                  @click.stop="testRecognition(row)"
+                />
+                <KioskButton
+                  variant="ghost"
+                  size="small"
+                  icon="delete"
+                  tone="danger"
+                  @click.stop="confirmDelete(row)"
+                />
+              </div>
+            </template>
+          </el-table-column>
+        </el-table>
         </div>
 
-        <div v-if="mode === 'write'" class="faces-media">
-          <aside class="faces-tools">
-            <input
-              ref="fileInputRef"
-              class="hidden-file-input"
-              type="file"
-              accept="image/*"
-              @change="handleUpload"
-            >
-            <KioskButton variant="secondary" size="large" icon="photo_camera" block @click="startCamera">
-              {{ t('admin.faces.startCamera') }}
-            </KioskButton>
-            <KioskButton variant="secondary" size="large" icon="camera" block :disabled="!isCameraReady" @click="captureFromCamera">
-              {{ t('admin.faces.capture') }}
-            </KioskButton>
-            <KioskButton variant="secondary" size="large" icon="upload" block @click="fileInputRef?.click()">
-              {{ t('admin.faces.uploadPhoto') }}
-            </KioskButton>
-            <KioskButton variant="secondary" size="large" icon="science" block @click="generateMockDescriptor">
-              {{ t('admin.faces.generateMock') }}
-            </KioskButton>
-          </aside>
-
-          <section class="camera-card">
-            <div class="camera-card__preview">
-              <video ref="videoRef" autoplay muted playsinline class="camera-card__video" />
-              <img v-if="imagePreview" :src="imagePreview" alt="Captured face" class="camera-card__image" >
-              <canvas ref="canvasRef" class="hidden-canvas" />
-              <div v-if="!imagePreview" class="camera-card__overlay">
-                <KioskIcon :name="isCameraReady ? 'photo_camera' : 'videocam_off'" size="xl" :tone="isCameraReady ? 'lime' : 'steel'" :filled="true" />
-                <span>{{ isCameraReady ? t('admin.faces.capture') : t('admin.faces.startCamera') }}</span>
+        <!-- enroll/edit panel (collapsible) -->
+        <Transition name="slide-up">
+          <section v-if="showForm" class="faces-enroll">
+            <div class="faces-enroll__head">
+              <h3>{{ isEditing ? t('admin.faces.editFace') : t('admin.faces.enrollNew') }}</h3>
+              <KioskButton variant="ghost" size="small" icon="close" @click="closeForm" />
+            </div>
+            <div class="faces-enroll__body">
+              <div class="faces-form">
+                <label class="faces-field">
+                  <span>{{ t('admin.faces.studentId') }}</span>
+                  <KioskInput v-model="form.userId" prefix-icon="badge" placeholder="user-001" :disabled="isEditing" />
+                </label>
+                <label class="faces-field">
+                  <span>{{ t('admin.faces.name') }}</span>
+                  <KioskInput v-model="form.name" prefix-icon="person" placeholder="Student name" />
+                </label>
+                <label class="faces-field">
+                  <span>{{ t('admin.faces.grade') }}</span>
+                  <KioskInput v-model="form.grade" prefix-icon="school" placeholder="10th Grade" />
+                </label>
+                <label class="faces-field">
+                  <span>{{ t('admin.faces.pin') }}</span>
+                  <KioskInput v-model="form.pin" prefix-icon="pin" type="password" :placeholder="isEditing ? t('admin.faces.pinKeep') : '123456'" />
+                </label>
+                <label class="faces-field faces-field--number">
+                  <span>{{ t('admin.faces.balance') }}</span>
+                  <el-input-number v-model="form.balance" size="large" :min="0" :step="100" />
+                </label>
+              </div>
+              <div class="faces-media">
+                <aside class="faces-tools">
+                  <input ref="fileInputRef" class="hidden-file-input" type="file" accept="image/*" @change="handleUpload">
+                  <KioskButton variant="secondary" size="large" icon="photo_camera" block @click="startCamera">
+                    {{ t('admin.faces.startCamera') }}
+                  </KioskButton>
+                  <KioskButton variant="secondary" size="large" icon="camera" block :disabled="!isCameraReady" @click="captureFromCamera">
+                    {{ t('admin.faces.capture') }}
+                  </KioskButton>
+                  <KioskButton variant="secondary" size="large" icon="upload" block @click="fileInputRef?.click()">
+                    {{ t('admin.faces.uploadPhoto') }}
+                  </KioskButton>
+                  <KioskButton variant="secondary" size="large" icon="science" block @click="generateMockDescriptor">
+                    {{ t('admin.faces.generateMock') }}
+                  </KioskButton>
+                </aside>
+                <section class="camera-card">
+                  <div class="camera-card__preview">
+                    <video ref="videoRef" autoplay muted playsinline class="camera-card__video" />
+                    <img v-if="imagePreview" :src="imagePreview" alt="Captured" class="camera-card__image">
+                    <canvas ref="canvasRef" class="hidden-canvas" />
+                    <div v-if="!imagePreview && !isCameraReady" class="camera-card__overlay">
+                      <KioskIcon name="photo_camera" size="xl" tone="steel" :filled="true" />
+                      <span>{{ t('admin.faces.sourceMissing') }}</span>
+                    </div>
+                  </div>
+                  <div class="camera-card__status" :class="sourceClass">
+                    <KioskIcon :name="sourceIcon" size="sm" :tone="sourceTone" :filled="true" />
+                    <span>{{ sourceStatus }}</span>
+                    <span v-if="descriptorDim" class="camera-card__dim">{{ descriptorDim }}d</span>
+                  </div>
+                </section>
               </div>
             </div>
-            <div class="camera-card__status" :class="sourceClass">
-              <KioskIcon :name="sourceIcon" size="sm" :tone="sourceTone" :filled="true" />
-              <span>{{ sourceStatus }}</span>
+            <div class="faces-enroll__foot">
+              <KioskButton variant="ghost" size="large" icon="close" @click="closeForm">
+                {{ t('common.cancel') }}
+              </KioskButton>
+              <KioskButton variant="primary" size="xlarge" icon="save" :loading="saving" :disabled="!canSave" @click="saveFace">
+                {{ isEditing ? t('admin.faces.updateFace') : t('admin.faces.saveFace') }}
+              </KioskButton>
+              <KioskButton v-if="isEditing" variant="danger" size="large" icon="delete" :loading="deleting" @click="deleteFace">
+                {{ t('admin.faces.deleteFace') }}
+              </KioskButton>
             </div>
           </section>
-        </div>
-
-        <el-alert
-          v-if="message"
-          class="faces-message"
-          :title="message"
-          :type="messageType"
-          :closable="false"
-        />
+        </Transition>
       </section>
 
-      <aside class="faces-list kiosk-split-side">
-        <div class="faces-list__panel kiosk-sticky-panel">
-          <div class="faces-list__header">
+      <!-- right: sticky list (sidebar) -->
+      <aside class="faces-sidebar kiosk-split-side">
+        <div class="faces-sidebar__panel kiosk-sticky-panel">
+          <div class="faces-sidebar__header">
             <div>
               <el-tag>{{ t('admin.faces.mockDb') }}</el-tag>
               <h2>{{ t('admin.faces.enrolled', { count: faces.length }) }}</h2>
             </div>
             <KioskIcon name="database" size="lg" tone="steel" :filled="true" />
           </div>
-
-          <el-empty v-if="faces.length === 0" :description="t('admin.faces.empty')" :image-size="120" />
-
-          <div v-else class="faces-scroll kiosk-scroll-panel">
+          <div class="faces-sidebar__stats">
+            <div class="stat-chip stat-chip--ready">
+              <span>{{ readyCount }}</span>
+              <small>{{ t('admin.faces.ready512') }}</small>
+            </div>
+            <div class="stat-chip stat-chip--pending">
+              <span>{{ pendingCount }}</span>
+              <small>{{ t('admin.faces.pending128') }}</small>
+            </div>
+            <div class="stat-chip stat-chip--empty">
+              <span>{{ unregisteredCount }}</span>
+              <small>{{ t('admin.faces.unregistered') }}</small>
+            </div>
+          </div>
+          <div class="faces-sidebar__actions">
+            <KioskButton variant="secondary" size="large" icon="add" block @click="openNewForm">
+              {{ t('admin.faces.enrollNew') }}
+            </KioskButton>
+            <KioskButton variant="ghost" size="large" icon="refresh" block :loading="loadingFaces" @click="loadFaces(true)">
+              {{ t('common.refresh') }}
+            </KioskButton>
+          </div>
+          <el-empty v-if="faces.length === 0" :description="t('admin.faces.empty')" :image-size="80" />
+          <TransitionGroup v-else name="list" tag="div" class="faces-sidebar__scroll kiosk-scroll-panel">
             <article
               v-for="face in faces"
               :key="face.id"
-              class="face-row"
-              :class="{
-                'face-row--selected': mode === 'write' && editingId === face.id,
-                'face-row--clickable': mode === 'write',
-              }"
-              @click="mode === 'write' && selectFace(face)"
+              class="face-card"
+              :class="{ 'face-card--selected': editingId === face.id }"
+              @click="selectFace(face)"
             >
-              <img :src="face.imagePreview || face.photo" :alt="face.name" class="face-row__thumb" >
-              <div class="face-row__meta">
+              <img :src="face.imagePreview || face.photo" :alt="face.name" class="face-card__thumb">
+              <div class="face-card__meta">
                 <strong>{{ face.name }}</strong>
                 <span>{{ face.userId }} &middot; {{ face.grade }}</span>
-                <small>{{ face.engine }} &middot; {{ face.descriptorLength }}d</small>
+                <el-tag :type="descriptorTagType(face)" :effect="descriptorTagEffect(face)" size="small">
+                  {{ descriptorTagLabel(face) }}
+                </el-tag>
               </div>
-              <div class="face-row__right">
-                <span v-if="face.balance !== undefined" class="face-row__balance">{{ formatCurrency(face.balance) }}</span>
-                <span class="face-row__pin" :class="{ 'face-row__pin--muted': !face.hasPin }">
+              <div class="face-card__right">
+                <span v-if="face.balance !== undefined" class="face-card__balance">{{ formatCurrency(face.balance) }}</span>
+                <span class="face-card__pin" :class="{ 'face-card__pin--muted': !face.hasPin }">
                   <KioskIcon :name="face.hasPin ? 'lock' : 'lock_open'" size="xs" :tone="face.hasPin ? 'success' : 'steel'" :filled="true" />
                 </span>
               </div>
             </article>
-          </div>
+          </TransitionGroup>
         </div>
       </aside>
     </main>
+
+    <!-- ── Recapture dialog ───────────────────────────────────────────── -->
+    <el-dialog
+      v-model="recaptureVisible"
+      :title="t('admin.faces.recapture')"
+      width="min(92vw, 520px)"
+      top="8vh"
+      destroy-on-close
+      @closed="closeRecaptureDialog"
+    >
+      <div class="recapture-dialog">
+        <video ref="recaptureVideoRef" autoplay muted playsinline class="recapture-video" />
+        <img v-if="recapturePreview" :src="recapturePreview" alt="Captured" class="recapture-preview">
+        <canvas ref="recaptureCanvasRef" class="hidden-canvas" />
+      </div>
+      <template #footer>
+        <div class="recapture-dialog__actions">
+          <KioskButton variant="secondary" size="large" icon="close"       @click="closeRecaptureDialog">
+            {{ t('common.cancel') }}
+          </KioskButton>
+          <KioskButton variant="primary" size="large" icon="camera" :disabled="!recaptureReady" @click="doRecapture">
+            {{ t('admin.faces.capture') }}
+          </KioskButton>
+          <KioskButton variant="success" size="large" icon="save" :disabled="!recapturePreview" :loading="recaptureSaving" @click="saveRecapture">
+            {{ t('common.save') }}
+          </KioskButton>
+        </div>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+import { ElNotification } from 'element-plus'
 import type { KioskTone } from '~/constants/kioskPresentation'
 import { useKioskToast } from '~/composables/useKioskToast'
 import { formatCurrency } from '~/utils/formatCurrency'
 import { definePageMeta, useI18n } from '#imports'
 
-definePageMeta({
-  layout: 'admin',
-  ssr: false,
-})
+definePageMeta({ layout: 'admin', ssr: false, middleware: 'admin-auth' })
 
 interface FaceListItem {
   id: string
@@ -160,26 +313,15 @@ interface FaceListItem {
 
 const { t } = useI18n()
 const toast = useKioskToast()
-const videoRef = ref<HTMLVideoElement | null>(null)
-const canvasRef = ref<HTMLCanvasElement | null>(null)
-const fileInputRef = ref<HTMLInputElement | null>(null)
-const stream = ref<MediaStream | null>(null)
-const isCameraReady = ref(false)
-const imagePreview = ref('')
-const mockDescriptor = ref<number[] | null>(null)
+
+const tableRef = ref<any>(null)
 const faces = ref<FaceListItem[]>([])
 const loadingFaces = ref(false)
-const saving = ref(false)
-const deleting = ref(false)
-const message = ref('')
-const messageType = ref<'success' | 'warning' | 'info' | 'error'>('info')
-const editingId = ref<string | null>(null)
 
-const mode = ref<'read' | 'write'>('read')
-const modeOptions = computed(() => [
-  { label: t('admin.faces.readOnly'), value: 'read' },
-  { label: t('admin.faces.writeAccess'), value: 'write' },
-])
+// ── form state ────────────────────────────────────────────────────────
+const showForm = ref(false)
+const editingId = ref<string | null>(null)
+const isEditing = computed(() => editingId.value !== null)
 
 const form = reactive({
   userId: '',
@@ -189,15 +331,77 @@ const form = reactive({
   balance: 2500,
 })
 
-const isEditing = computed(() => mode.value === 'write' && editingId.value !== null)
+const videoRef = ref<HTMLVideoElement | null>(null)
+const canvasRef = ref<HTMLCanvasElement | null>(null)
+const fileInputRef = ref<HTMLInputElement | null>(null)
+const stream = ref<MediaStream | null>(null)
+const isCameraReady = ref(false)
+const imagePreview = ref('')
+const mockDescriptor = ref<number[] | null>(null)
+const descriptorDim = computed(() => {
+  if (mockDescriptor.value) return mockDescriptor.value.length
+  return 0
+})
+
+// ── migration banner ──────────────────────────────────────────────────
+const migrationDismissed = ref(false)
+const migrating = ref(false)
+const migrationProgress = ref(0)
+const migratingStudentName = ref('')
+const migrateSuccessCount = ref(0)
+const migrateFailCount = ref(0)
+const migrateReconnecting = ref(false)
+const reconnectAttempt = ref(0)
+const MAX_RECONNECT = 3
+
+const migrationCount = computed(() =>
+  faces.value.filter(f => f.engine !== 'arcface_buffalo_l').length
+)
+
+const migrationBannerTitle = computed(() =>
+  t('admin.faces.migrationBannerTitle', { count: migrationCount.value })
+)
+
+const migrationDescription = computed(() =>
+  t('admin.faces.migrationDesc', { count: migrationCount.value })
+)
+
+// ── status helpers ────────────────────────────────────────────────────
+const readyCount = computed(() =>
+  faces.value.filter(f => f.engine === 'arcface_buffalo_l').length
+)
+
+const pendingCount = computed(() =>
+  faces.value.filter(f => f.engine !== 'arcface_buffalo_l' && f.engine !== 'mock-seed' && f.engine !== 'numpy-fallback').length
+)
+
+const unregisteredCount = computed(() =>
+  faces.value.filter(f => f.engine === 'mock-seed' || f.engine === 'numpy-fallback').length
+)
+
+function descriptorTagType(row: FaceListItem): 'success' | 'warning' | 'info' {
+  if (row.engine === 'arcface_buffalo_l') return 'success'
+  if (row.engine === 'mock-seed' || row.engine === 'numpy-fallback') return 'info'
+  return 'warning'
+}
+
+function descriptorTagEffect(row: FaceListItem): 'dark' | 'plain' {
+  return row.engine === 'arcface_buffalo_l' ? 'dark' : 'plain'
+}
+
+function descriptorTagLabel(row: FaceListItem): string {
+  if (row.engine === 'arcface_buffalo_l') return `512D ${t('admin.faces.ready')}`
+  if (row.descriptorLength === 128) return `128D ${t('admin.faces.pending')}`
+  if (row.engine === 'mock-seed' || row.engine === 'numpy-fallback') return t('admin.faces.unregistered')
+  return `${row.descriptorLength}D ${t('admin.faces.legacy')}`
+}
 
 const canSave = computed(() => {
-  if (isEditing.value) {
-    return Boolean(form.userId && form.name && form.grade)
-  }
+  if (isEditing.value) return Boolean(form.userId && form.name && form.grade)
   return Boolean(form.userId && form.name && form.grade && form.pin && (imagePreview.value || mockDescriptor.value))
 })
 
+// ── source status ─────────────────────────────────────────────────────
 const sourceStatus = computed(() => {
   if (imagePreview.value) return t('admin.faces.sourcePhoto')
   if (mockDescriptor.value) return t('admin.faces.sourceMock')
@@ -222,11 +426,10 @@ const sourceClass = computed(() => {
   return 'is-empty'
 })
 
+// ── lifecycle ─────────────────────────────────────────────────────────
 onMounted(() => loadFaces())
 
-onBeforeUnmount(() => {
-  stopCamera()
-})
+onBeforeUnmount(() => stopCamera())
 
 async function loadFaces(notify = false) {
   loadingFaces.value = true
@@ -239,14 +442,29 @@ async function loadFaces(notify = false) {
   }
 }
 
+// ── table interactions ────────────────────────────────────────────────
+function handleRowClick(row: FaceListItem) {
+  selectFace(row)
+}
+
+function openNewForm() {
+  resetForm()
+  showForm.value = true
+}
+
+function closeForm() {
+  showForm.value = false
+  resetForm()
+}
+
 function selectFace(face: FaceListItem) {
-  resetMedia()
   editingId.value = face.id
   form.userId = face.userId
   form.name = face.name
   form.grade = face.grade
   form.pin = ''
   form.balance = face.balance ?? 2500
+  showForm.value = true
 }
 
 function resetForm() {
@@ -265,6 +483,7 @@ function resetMedia() {
   stopCamera()
 }
 
+// ── camera ────────────────────────────────────────────────────────────
 async function startCamera() {
   try {
     stopCamera()
@@ -295,42 +514,48 @@ function captureFromCamera() {
   if (!video || !canvas) return
   canvas.width = video.videoWidth || 640
   canvas.height = video.videoHeight || 480
-  const context = canvas.getContext('2d')
-  if (!context) return
-  context.drawImage(video, 0, 0, canvas.width, canvas.height)
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return
+  ctx.drawImage(video, 0, 0, canvas.width, canvas.height)
   imagePreview.value = canvas.toDataURL('image/jpeg', 0.88)
   mockDescriptor.value = null
 }
 
 function handleUpload(event: Event) {
   const input = event.target as HTMLInputElement
-  const raw = input.files?.[0]
-  if (!raw) return
+  const file = input.files?.[0]
+  if (!file) return
   const reader = new FileReader()
   reader.onload = () => {
     imagePreview.value = String(reader.result || '')
     mockDescriptor.value = null
     input.value = ''
   }
-  reader.readAsDataURL(raw)
+  reader.readAsDataURL(file)
 }
 
 function generateMockDescriptor() {
   const seed = `${form.userId}:${form.name}:${Date.now()}`
-  mockDescriptor.value = Array.from({ length: 128 }, (_, index) => {
-    const code = seed.charCodeAt(index % seed.length) || 17
-    return Number((Math.sin(code * (index + 1)) * 0.75).toFixed(6))
+  mockDescriptor.value = Array.from({ length: 512 }, (_, idx) => {
+    const code = seed.charCodeAt(idx % seed.length) || 17
+    return Number((Math.sin(code * (idx + 1)) * 0.75).toFixed(6))
   })
   imagePreview.value = ''
   showMessage(t('admin.faces.mockReady'), 'info')
 }
+
+// ── CRUD ──────────────────────────────────────────────────────────────
+const saving = ref(false)
+const deleting = ref(false)
+const message = ref('')
+const messageType = ref<'success' | 'warning' | 'info' | 'error'>('info')
 
 async function saveFace() {
   saving.value = true
   message.value = ''
   try {
     if (isEditing.value) {
-      const result = await $fetch<{ face: FaceListItem }>(`/api/admin/faces/${editingId.value}`, {
+      await $fetch<{ face: FaceListItem }>(`/api/admin/faces/${editingId.value}`, {
         method: 'PUT',
         body: {
           name: form.name,
@@ -341,10 +566,9 @@ async function saveFace() {
           descriptor: mockDescriptor.value || undefined,
         },
       })
-      showMessage(t('admin.faces.updated', { name: result.face.name }), 'success')
-      toast.showSuccess(t('admin.faces.updated', { name: result.face.name }))
+      toast.showSuccess(t('admin.faces.updated', { name: form.name }))
     } else {
-      const result = await $fetch<{ face: FaceListItem }>('/api/admin/faces', {
+      await $fetch<{ face: FaceListItem }>('/api/admin/faces', {
         method: 'POST',
         body: {
           ...form,
@@ -352,15 +576,12 @@ async function saveFace() {
           descriptor: mockDescriptor.value || undefined,
         },
       })
-      showMessage(t('admin.faces.saved', { name: result.face.name, engine: result.face.engine }), 'success')
-      toast.showSuccess(t('admin.faces.saved', { name: result.face.name, engine: result.face.engine }))
+      toast.showSuccess(t('admin.faces.saved', { name: form.name, engine: 'arcface_buffalo_l' }))
     }
-    resetForm()
+    closeForm()
     await loadFaces()
-  } catch (error) {
-    const fallback = isEditing.value ? t('admin.faces.updateFailed') : t('admin.faces.saveFailed')
-    showMessage(error instanceof Error ? error.message : fallback, 'error')
-    toast.showError(fallback)
+  } catch {
+    toast.showError(t('admin.faces.saveFailed'))
   } finally {
     saving.value = false
   }
@@ -369,19 +590,188 @@ async function saveFace() {
 async function deleteFace() {
   if (!editingId.value) return
   deleting.value = true
-  message.value = ''
   try {
     await $fetch(`/api/admin/faces/${editingId.value}`, { method: 'DELETE' })
-    showMessage(t('admin.faces.deleted'), 'success')
     toast.showSuccess(t('admin.faces.deleted'))
-    resetForm()
+    closeForm()
     await loadFaces()
-  } catch (error) {
-    const fallback = t('admin.faces.deleteFailed')
-    showMessage(error instanceof Error ? error.message : fallback, 'error')
-    toast.showError(fallback)
+  } catch {
+    toast.showError(t('admin.faces.deleteFailed'))
   } finally {
     deleting.value = false
+  }
+}
+
+function confirmDelete(row: FaceListItem) {
+  selectFace(row)
+  // immediately trigger delete
+  editingId.value = row.id
+  form.userId = row.userId
+  form.name = row.name
+  form.grade = row.grade
+  deleteFace()
+}
+
+// ── migration logic ───────────────────────────────────────────────────
+function dismissMigration() {
+  migrationDismissed.value = true
+}
+
+function runMigration() {
+  migrating.value = true
+  migrationProgress.value = 0
+  migratingStudentName.value = ''
+  migrateSuccessCount.value = 0
+  migrateFailCount.value = 0
+  migrateReconnecting.value = false
+  reconnectAttempt.value = 0
+
+  let eventSource: EventSource | null = null
+  let closedByUs = false
+
+  function connect(): void {
+    if (closedByUs) return
+    eventSource?.close()
+    eventSource = new EventSource('/api/admin/faces/migrate/sse')
+
+    eventSource.addEventListener('progress', (e: MessageEvent) => {
+      migrateReconnecting.value = false
+      const data = JSON.parse(e.data)
+      migrationProgress.value = data.percent
+      migratingStudentName.value = data.currentStudent || ''
+      migrateSuccessCount.value = data.successCount ?? 0
+      migrateFailCount.value = data.failCount ?? 0
+    })
+
+    eventSource.addEventListener('complete', () => {
+      closedByUs = true
+      eventSource?.close()
+      eventSource = null
+      migrating.value = false
+      migrationDismissed.value = true
+      loadFaces()
+      toast.showSuccess(t('admin.faces.migrationDone'))
+    })
+
+    eventSource.addEventListener('error', () => {
+      if (closedByUs) return
+
+      eventSource?.close()
+      eventSource = null
+
+      if (reconnectAttempt.value < MAX_RECONNECT) {
+        reconnectAttempt.value++
+        migrateReconnecting.value = true
+        setTimeout(connect, 2000 * reconnectAttempt.value)
+      } else {
+        closedByUs = true
+        migrating.value = false
+        ElNotification({
+          title: t('admin.faces.migrationFailed'),
+          message: t('admin.faces.migrationReconnecting', { attempt: MAX_RECONNECT, max: MAX_RECONNECT }),
+          type: 'error',
+          duration: 0,
+        })
+      }
+    })
+  }
+
+  connect()
+}
+
+// ── recapture dialog ──────────────────────────────────────────────────
+const recaptureVisible = ref(false)
+const recaptureTarget = ref<FaceListItem | null>(null)
+const recaptureStream = ref<MediaStream | null>(null)
+const recaptureReady = ref(false)
+const recapturePreview = ref('')
+const recaptureSaving = ref(false)
+const recaptureVideoRef = ref<HTMLVideoElement | null>(null)
+const recaptureCanvasRef = ref<HTMLCanvasElement | null>(null)
+
+async function openRecapture(row: FaceListItem) {
+  recaptureTarget.value = row
+  recapturePreview.value = ''
+  recaptureVisible.value = true
+  recaptureReady.value = false
+  await nextTick()
+  try {
+    recaptureStream.value = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+      audio: false,
+    })
+    if (recaptureVideoRef.value) {
+      recaptureVideoRef.value.srcObject = recaptureStream.value
+      await recaptureVideoRef.value.play()
+      recaptureReady.value = true
+    }
+  } catch {
+    toast.showError(t('admin.faces.cameraDenied'))
+  }
+}
+
+function closeRecaptureDialog() {
+  recaptureStream.value?.getTracks().forEach(t => t.stop())
+  recaptureStream.value = null
+  recaptureReady.value = false
+  recapturePreview.value = ''
+  recaptureTarget.value = null
+}
+
+function doRecapture() {
+  const video = recaptureVideoRef.value
+  const canvas = recaptureCanvasRef.value
+  if (!video || !canvas) return
+  canvas.width = video.videoWidth || 640
+  canvas.height = video.videoHeight || 480
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return
+  ctx.drawImage(video, 0, 0, canvas.width, canvas.height)
+  recapturePreview.value = canvas.toDataURL('image/jpeg', 0.88)
+}
+
+async function saveRecapture() {
+  if (!recaptureTarget.value || !recapturePreview.value) return
+  recaptureSaving.value = true
+  try {
+    await $fetch(`/api/admin/faces/${recaptureTarget.value.id}`, {
+      method: 'PUT',
+      body: {
+        name: recaptureTarget.value.name,
+        grade: recaptureTarget.value.grade,
+        imageData: recapturePreview.value,
+      },
+    })
+    recaptureVisible.value = false
+    toast.showSuccess(t('admin.faces.updated', { name: recaptureTarget.value.name }))
+    await loadFaces()
+  } catch {
+    toast.showError(t('admin.faces.saveFailed'))
+  } finally {
+    recaptureStream.value?.getTracks().forEach(t => t.stop())
+    recaptureStream.value = null
+    recaptureSaving.value = false
+    recapturePreview.value = ''
+    recaptureReady.value = false
+  }
+}
+
+// ── test recognition ──────────────────────────────────────────────────
+async function testRecognition(row: FaceListItem) {
+  if (!row.imagePreview) {
+    toast.showInfo(t('admin.faces.noPhotoForTest'))
+    return
+  }
+  try {
+    const result = await $fetch<{ score: number; userId: string; name: string }>('/api/auth/recognize-face', {
+      method: 'POST',
+      body: { imageData: row.imagePreview },
+    })
+    toast.showSuccess(
+      `${t('admin.faces.testMatch')}: ${result.name} (score: ${result.score.toFixed(4)})`,
+    )
+  } catch {
+    toast.showError(t('admin.faces.testNoMatch'))
   }
 }
 
@@ -397,44 +787,123 @@ function showMessage(text: string, type: typeof messageType.value) {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding-bottom: 28px;
 }
 
-.faces-enroll,
-.faces-list__panel {
+.migration-banner {
+  border-radius: 24px;
+  padding: 4px 8px;
+}
+
+.migration-banner__desc {
+  margin: 6px 0 14px;
+  color: var(--kiosk-text-muted);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.migration-banner__actions {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.migration-progress {
+  margin-top: 12px;
+}
+
+.migration-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.migration-status__student {
+  color: var(--kiosk-text);
+}
+
+.migration-status__counts {
+  display: flex;
+  gap: 12px;
+}
+
+.migration-status__ok {
+  color: var(--kiosk-success);
+}
+
+.migration-status__fail {
+  color: var(--kiosk-danger);
+}
+
+.migration-reconnect {
+  display: block;
+  margin-top: 6px;
+  color: var(--kiosk-warning);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.faces-workspace {
+  flex: 1;
+  min-height: 0;
+}
+
+.faces-main {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.faces-table-wrap {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.faces-main :deep(.el-table) {
+  --el-table-border-color: rgba(209, 197, 180, 0.6);
+  --el-table-header-bg-color: rgba(247, 241, 230, 0.7);
   border: 1px solid rgba(209, 197, 180, 0.92);
-  border-radius: 30px;
-  background: rgba(255, 251, 244, 0.95);
-  box-shadow: var(--kiosk-shadow-soft);
+  border-radius: 24px;
+  overflow: hidden;
+}
+
+.table-actions {
+  display: flex;
+  gap: 6px;
 }
 
 .faces-enroll {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  padding: 22px;
-  min-height: 0;
-  overflow-y: auto;
+  border: 1px solid rgba(209, 197, 180, 0.92);
+  border-radius: 24px;
+  background: rgba(255, 251, 244, 0.96);
+  box-shadow: var(--kiosk-shadow-soft);
+  padding: 20px;
 }
 
-.faces-enroll__top {
+.faces-enroll__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.faces-enroll__head h3 {
+  margin: 0;
+  font-family: var(--kiosk-display-font);
+  font-size: 1.4rem;
+  text-transform: uppercase;
+}
+
+.faces-enroll__body {
   display: flex;
   flex-direction: column;
   gap: 18px;
-}
-
-.faces-mode-toggle {
-  display: flex;
-  justify-content: flex-end;
-}
-
-.faces-enroll__header h2,
-.faces-list__header h2 {
-  margin: 12px 0 0;
-  font-family: var(--kiosk-display-font);
-  font-size: 1.8rem;
-  line-height: 0.92;
-  text-transform: uppercase;
 }
 
 .faces-form {
@@ -467,20 +936,21 @@ function showMessage(text: string, type: typeof messageType.value) {
   width: 56px;
 }
 
-.faces-actions {
+.faces-enroll__foot {
   display: flex;
   align-items: center;
   gap: 12px;
+  margin-top: 18px;
 }
 
-.faces-actions :last-child {
+.faces-enroll__foot :last-child {
   margin-left: auto;
 }
 
 .faces-media {
   display: grid;
-  grid-template-columns: minmax(180px, 220px) minmax(280px, 1fr);
-  gap: 18px;
+  grid-template-columns: minmax(160px, 200px) minmax(240px, 1fr);
+  gap: 16px;
   align-items: start;
 }
 
@@ -493,7 +963,7 @@ function showMessage(text: string, type: typeof messageType.value) {
 .camera-card {
   overflow: hidden;
   border: 1px solid rgba(18, 24, 26, 0.12);
-  border-radius: 28px;
+  border-radius: 24px;
   background: #111817;
 }
 
@@ -530,7 +1000,7 @@ function showMessage(text: string, type: typeof messageType.value) {
   background: rgba(17, 24, 23, 0.2);
   color: #fffaf0;
   font-family: var(--kiosk-display-font);
-  font-size: 1.55rem;
+  font-size: 1.4rem;
   font-weight: 700;
   text-transform: uppercase;
 }
@@ -539,14 +1009,13 @@ function showMessage(text: string, type: typeof messageType.value) {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 54px;
+  min-height: 48px;
   padding: 0 16px;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
   color: #fffaf0;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 900;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 
 .camera-card__status.is-photo {
@@ -557,168 +1026,255 @@ function showMessage(text: string, type: typeof messageType.value) {
   background: rgba(229, 157, 79, 0.14);
 }
 
+.camera-card__dim {
+  margin-left: auto;
+  opacity: 0.6;
+}
+
 .hidden-file-input,
 .hidden-canvas {
   display: none;
 }
 
-.faces-message {
-  margin-top: 0;
-}
-
-.faces-list__panel {
+/* ── sidebar ──────────────────────────────────────────────────────── */
+.faces-sidebar__panel {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  max-height: calc(100dvh - var(--kiosk-safe-top) - var(--kiosk-safe-bottom) - 124px);
-  padding: 20px;
+  gap: 14px;
+  max-height: calc(100dvh - var(--kiosk-safe-top) - var(--kiosk-safe-bottom) - 140px);
+  padding: 18px;
+  border: 1px solid rgba(209, 197, 180, 0.92);
+  border-radius: 24px;
+  background: rgba(255, 251, 244, 0.95);
+  box-shadow: var(--kiosk-shadow-soft);
   overflow: hidden;
 }
 
-.faces-list__header {
+.faces-sidebar__header {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
 }
 
-.faces-scroll {
+.faces-sidebar__header h2 {
+  margin: 10px 0 0;
+  font-family: var(--kiosk-display-font);
+  font-size: 1.5rem;
+  line-height: 0.92;
+  text-transform: uppercase;
+}
+
+.faces-sidebar__stats {
+  display: flex;
+  gap: 8px;
+}
+
+.stat-chip {
+  flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 6px;
+  border-radius: 16px;
+  background: rgba(247, 241, 230, 0.8);
+  font-family: var(--kiosk-display-font);
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.stat-chip small {
+  font-family: var(--kiosk-ui-font);
+  font-size: 0.62rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+.stat-chip--ready {
+  color: var(--kiosk-success);
+}
+
+.stat-chip--pending {
+  color: var(--kiosk-warning);
+}
+
+.stat-chip--empty {
+  color: var(--kiosk-steel);
+}
+
+.faces-sidebar__actions {
+  display: flex;
+  gap: 8px;
+}
+
+.faces-sidebar__scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   min-height: 0;
   overflow-y: auto;
 }
 
-.face-row {
+.face-card {
   display: grid;
-  grid-template-columns: 64px minmax(0, 1fr) auto;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 12px;
-  padding: 12px;
+  gap: 10px;
+  padding: 10px;
   border: 1px solid rgba(209, 197, 180, 0.72);
-  border-radius: 22px;
+  border-radius: 18px;
   background: rgba(255, 253, 248, 0.86);
+  cursor: pointer;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 
-.face-row--clickable {
-  cursor: pointer;
-}
-
-.face-row--clickable:hover {
+.face-card:hover {
   border-color: rgba(20, 110, 104, 0.3);
   box-shadow: 0 0 0 2px rgba(20, 110, 104, 0.08);
 }
 
-.face-row--selected {
+.face-card--selected {
   border-color: rgba(20, 110, 104, 0.5);
   box-shadow: 0 0 0 3px rgba(20, 110, 104, 0.15);
   background: rgba(20, 110, 104, 0.06);
 }
 
-.face-row__thumb {
-  width: 64px;
-  height: 64px;
-  border-radius: 18px;
+.face-card__thumb {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
   object-fit: cover;
   background: var(--kiosk-surface-soft);
 }
 
-.face-row__meta {
+.face-card__meta {
   min-width: 0;
 }
 
-.face-row__meta strong,
-.face-row__meta span,
-.face-row__meta small {
+.face-card__meta strong,
+.face-card__meta span {
   display: block;
   overflow-wrap: anywhere;
 }
 
-.face-row__meta strong {
+.face-card__meta strong {
   color: var(--kiosk-text);
-  font-size: 0.94rem;
+  font-size: 0.86rem;
   font-weight: 900;
 }
 
-.face-row__meta span,
-.face-row__meta small {
+.face-card__meta span {
   color: var(--kiosk-text-muted);
-  font-size: 0.76rem;
+  font-size: 0.7rem;
   font-weight: 800;
+  margin: 3px 0 5px;
 }
 
-.face-row__right {
+.face-card__meta :deep(.el-tag) {
+  font-size: 0.6rem;
+  height: 20px;
+  padding: 0 6px;
+}
+
+.face-card__right {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   gap: 4px;
 }
 
-.face-row__balance {
+.face-card__balance {
   font-family: var(--kiosk-display-font);
-  font-size: 0.88rem;
+  font-size: 0.82rem;
   font-weight: 700;
   color: var(--kiosk-accent);
   white-space: nowrap;
 }
 
-.face-row__pin {
+.face-card__pin {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  min-height: 28px;
-  padding: 0 9px;
+  min-height: 24px;
+  padding: 0 7px;
   border-radius: 999px;
   background: rgba(45, 159, 99, 0.12);
   color: var(--kiosk-success);
 }
 
-.face-row__pin--muted {
+.face-card__pin--muted {
   background: rgba(96, 115, 124, 0.12);
   color: var(--kiosk-steel);
 }
 
-:global(html.layout-stack) .faces-enroll__header,
-:global(html.viewport-phone) .faces-enroll__header,
-:global(html.viewport-compact) .faces-enroll__header {
-  align-items: flex-start;
-  flex-direction: column;
+/* ── recapture dialog ───────────────────────────────────────────────── */
+.recapture-dialog {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #111817;
 }
 
-:global(html.layout-stack) .faces-form,
-:global(html.viewport-phone) .faces-form,
-:global(html.viewport-compact) .faces-form,
-:global(html.layout-stack) .faces-media,
-:global(html.viewport-phone) .faces-media,
-:global(html.viewport-compact) .faces-media {
-  grid-template-columns: 1fr;
+.recapture-video,
+.recapture-preview {
   width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-:global(html.layout-stack) .faces-field--number :deep(.el-input-number),
-:global(html.viewport-phone) .faces-field--number :deep(.el-input-number),
-:global(html.viewport-compact) .faces-field--number :deep(.el-input-number) {
-  max-width: none;
+.recapture-video {
+  transform: scaleX(-1);
 }
 
-:global(html.layout-stack) .faces-list__panel,
-:global(html.viewport-phone) .faces-list__panel,
-:global(html.viewport-compact) .faces-list__panel {
+.recapture-preview {
+  position: absolute;
+  inset: 0;
+}
+
+.recapture-dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* ── transitions ────────────────────────────────────────────────────── */
+.slide-up-enter-active,
+.slide-up-leave-active {
+  transition: all 0.25s ease;
+}
+
+.slide-up-enter-from,
+.slide-up-leave-to {
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+.list-enter-active,
+.list-leave-active {
+  transition: all 0.3s ease;
+}
+
+.list-enter-from,
+.list-leave-to {
+  opacity: 0;
+  transform: translateX(-16px);
+}
+
+/* ── responsive ─────────────────────────────────────────────────────── */
+:global(html.layout-stack) .faces-form,
+:global(html.viewport-phone) .faces-form {
+  grid-template-columns: 1fr;
+}
+
+:global(html.layout-stack) .faces-media,
+:global(html.viewport-phone) .faces-media {
+  grid-template-columns: 1fr;
+}
+
+:global(html.layout-stack) .faces-sidebar__panel,
+:global(html.viewport-phone) .faces-sidebar__panel {
   max-height: none;
   overflow: visible;
-}
-
-:global(html.viewport-phone) .face-row,
-:global(html.viewport-compact) .face-row {
-  grid-template-columns: 56px minmax(0, 1fr);
-}
-
-:global(html.viewport-phone) .face-row__right,
-:global(html.viewport-compact) .face-row__right {
-  grid-column: 2;
-  flex-direction: row;
-  justify-self: start;
 }
 </style>

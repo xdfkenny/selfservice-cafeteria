@@ -107,9 +107,19 @@ html[lang^='zh'] .kiosk-number {
   font-family: 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
 }
 
+html, body, #__nuxt, #__layout {
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  overflow: hidden !important;
+  background: #f4ede1 !important;
+}
+
 #__nuxt {
-  height: 100%;
-  width: 100%;
+  display: flex;
+  flex-direction: column;
 }
 
 button,

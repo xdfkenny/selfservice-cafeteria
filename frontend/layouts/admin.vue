@@ -23,9 +23,24 @@
       </div>
     </header>
 
-    <main class="admin-layout__main">
-      <slot />
-    </main>
+    <div class="admin-layout__body">
+      <nav class="admin-layout__sidebar">
+        <NuxtLink
+          v-for="item in navItems"
+          :key="item.to"
+          :to="item.to"
+          class="admin-nav-item"
+          :class="{ 'admin-nav-item--active': route.path === item.to }"
+        >
+          <KioskIcon :name="item.icon" size="sm" tone="steel" :filled="route.path === item.to" />
+          <span>{{ t(item.label) }}</span>
+        </NuxtLink>
+      </nav>
+
+      <main class="admin-layout__main">
+        <slot />
+      </main>
+    </div>
 
     <ClientOnly>
       <HelpModal
@@ -38,12 +53,26 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import { useI18n, useRouter } from '#imports'
+import { onMounted, ref } from 'vue'
+import { useI18n, useRoute, useRouter } from '#imports'
 
 const router = useRouter()
-const { t } = useI18n()
+const route = useRoute()
+const { t, locale } = useI18n()
 const helpVisible = ref(false)
+
+onMounted(() => {
+  if (locale.value !== 'en') locale.value = 'en'
+})
+
+const navItems = [
+  { to: '/admin', icon: 'dashboard', label: 'admin.sidebar.dashboard' },
+  { to: '/admin/faces', icon: 'face', label: 'admin.sidebar.faces' },
+  { to: '/admin/products', icon: 'restaurant', label: 'admin.sidebar.products' },
+  { to: '/admin/orders', icon: 'receipt_long', label: 'admin.sidebar.orders' },
+  { to: '/admin/users', icon: 'people', label: 'admin.sidebar.users' },
+  { to: '/admin/settings', icon: 'settings', label: 'admin.sidebar.settings' },
+]
 
 function returnHomeFromHelp() {
   helpVisible.value = false
@@ -71,11 +100,6 @@ function returnHomeFromHelp() {
   position: absolute;
   inset: 0;
   background: rgba(247, 241, 230, 0.98);
-}
-
-.admin-layout__bar,
-.admin-layout__main {
-  position: relative;
 }
 
 .admin-layout__bar {
@@ -146,12 +170,58 @@ function returnHomeFromHelp() {
   cursor: pointer;
 }
 
-.admin-layout__main {
+.admin-layout__body {
+  display: flex;
   flex: 1;
   min-height: 0;
+  position: relative;
+}
+
+.admin-layout__sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 200px;
+  min-width: 200px;
+  padding: 14px 10px;
+  border-right: 1px solid rgba(209, 197, 180, 0.82);
+  background: rgba(255, 251, 244, 0.72);
+  overflow-y: auto;
+}
+
+.admin-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  color: var(--kiosk-text);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.15s;
+}
+
+.admin-nav-item:hover {
+  background: rgba(209, 197, 180, 0.32);
+}
+
+.admin-nav-item--active {
+  background: rgba(43, 138, 133, 0.12);
+  color: var(--kiosk-primary-strong);
+}
+
+.admin-layout__main {
+  flex: 1;
+  min-width: 0;
   overflow-y: auto;
   overflow-x: hidden;
   padding: var(--kiosk-main-padding);
+}
+
+.admin-layout__bar,
+.admin-layout__body {
+  position: relative;
 }
 
 :global(html.layout-stack) .admin-layout__bar,
@@ -164,5 +234,20 @@ function returnHomeFromHelp() {
 :global(html.viewport-compact) .admin-layout__chip span,
 :global(html.viewport-compact) .admin-layout__brand > div {
   display: none;
+}
+
+@media (max-width: 768px) {
+  .admin-layout__sidebar {
+    width: 60px;
+    min-width: 60px;
+    padding: 14px 6px;
+  }
+  .admin-nav-item span {
+    display: none;
+  }
+  .admin-nav-item {
+    justify-content: center;
+    padding: 12px 6px;
+  }
 }
 </style>

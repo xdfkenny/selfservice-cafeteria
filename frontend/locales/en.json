@@ -85,6 +85,8 @@
     },
     "categories": {
       "all": "All",
+      "breakfast": "Breakfast",
+      "lunch": "Lunch",
       "hotMeals": "Hot Meals",
       "coldMeals": "Cold Meals",
       "snacks": "Snacks",
@@ -178,6 +180,7 @@
     "reviewHint": "Review the amount and confirm the account balance before entering the PIN.",
     "amountDue": "Amount due",
     "projectedBalance": "Balance after payment",
+    "confirmAndPay": "Confirm and Pay",
     "verifyHint": "The amount stays visible while you confirm this payment.",
     "processingHint": "Charging {amount} from the cafeteria balance.",
     "retryHint": "Check the PIN or return to the menu to adjust the order.",
@@ -270,6 +273,110 @@
     "exit": "Exit Staff Mode"
   },
   "admin": {
+    "sidebar": {
+      "dashboard": "Dashboard",
+      "faces": "Faces",
+      "products": "Products",
+      "orders": "Orders",
+      "users": "Users",
+      "settings": "Settings"
+    },
+    "dashboard": {
+      "enrolled": "Enrolled",
+      "todayRevenue": "Today's Revenue",
+      "transactions": "transactions",
+      "farRate": "FAR Rate",
+      "kiosks": "Kiosks",
+      "online": "online",
+      "liveLogs": "Live Scan Logs",
+      "hourlyVolume": "Hourly Volume",
+      "topProducts": "Top Products",
+      "rejected": "Rejected"
+    },
+    "products": {
+      "title": "Products",
+      "image": "Image",
+      "name": "Name",
+      "price": "Price",
+      "category": "Category",
+      "stock": "Stock",
+      "status": "Status",
+      "actions": "Actions",
+      "search": "Search products...",
+      "empty": "No products found.",
+      "active": "Active",
+      "inactive": "Inactive",
+      "edit": "Edit Product",
+      "create": "New Product",
+      "save": "Save Product",
+      "saved": "Product saved.",
+      "updated": "Product updated.",
+      "deleted": "Product deleted.",
+      "totalProducts": "{count} products",
+      "activeProducts": "{count} active",
+      "inactiveProducts": "{count} inactive"
+    },
+    "orders": {
+      "title": "Orders",
+      "orderNumber": "Order #",
+      "userName": "Student",
+      "items": "Items",
+      "total": "Total",
+      "status": "Status",
+      "date": "Date",
+      "paymentMethod": "Payment",
+      "actions": "Actions",
+      "search": "Search orders...",
+      "empty": "No orders found.",
+      "pending": "Pending",
+      "preparing": "Preparing",
+      "ready": "Ready",
+      "pickedUp": "Picked Up",
+      "cancelled": "Cancelled",
+      "totalOrders": "{count} orders",
+      "activeOrders": "{count} active",
+      "recentOrders": "Recent Orders"
+    },
+    "users": {
+      "title": "Users",
+      "studentId": "ID",
+      "name": "Name",
+      "grade": "Grade",
+      "balance": "Balance",
+      "status": "Status",
+      "faceStatus": "Face",
+      "actions": "Actions",
+      "search": "Search users...",
+      "empty": "No users found.",
+      "active": "Active",
+      "inactive": "Inactive",
+      "totalUsers": "{count} users",
+      "arcface": "Arcfaced",
+      "legacy": "Legacy",
+      "none": "None"
+    },
+    "settings": {
+      "title": "Settings",
+      "kioskName": "Kiosk Name",
+      "language": "Language",
+      "timezone": "Timezone",
+      "save": "Save Changes",
+      "saved": "Settings saved.",
+      "restartRequired": "Restart required to apply."
+    },
+    "login": {
+      "title": "Admin Login",
+      "subtitle": "Sign in to manage the cafeteria system",
+      "username": "Username",
+      "usernamePlaceholder": "Enter admin username",
+      "pin": "PIN Code",
+      "pinPlaceholder": "Enter your PIN",
+      "enter": "Enter Admin Panel",
+      "success": "Welcome back, admin!",
+      "invalid": "Invalid username or PIN",
+      "required": "Please enter both username and PIN",
+      "backToKiosk": "Back to Kiosk"
+    },
     "faces": {
       "kicker": "Admin",
       "title": "Face Enrollment",
@@ -305,7 +412,14 @@
       "updated": "{name} updated.",
       "updateFailed": "Face update failed.",
       "deleted": "Face deleted.",
-      "deleteFailed": "Face deletion failed."
+      "deleteFailed": "Face deletion failed.",
+      "migrateAll": "Migrate All to ArcFace",
+      "migrationBannerTitle": "{count} faces pending migration",
+      "migrationDesc": "These faces still use the legacy descriptor and need to be re-encoded to 512D ArcFace.",
+      "migrationDone": "Migration complete.",
+      "migrationFailed": "Migration failed. The server may be unavailable.",
+      "migrationReconnecting": "Connection lost. Reconnecting ({attempt}/{max})...",
+      "migratingStudent": "Encoding {name}..."
     }
   },
   "help": {
@@ -327,6 +441,14 @@
   "confirmation": {
     "emptyTitle": "No active order",
     "emptyBody": "Start from the menu to place an order and see your receipt here."
+  },
+  "success": {
+    "title": "Payment Successful!",
+    "subtitle": "Thank you for your purchase!",
+    "orderNumber": "Order #{number}",
+    "remainingBalance": "Remaining Balance: {balance}",
+    "finish": "Finish",
+    "autoReturn": "Returning to home in {seconds}s..."
   },
   "validation": {
     "pinFormat": "PIN must be 4-6 digits",

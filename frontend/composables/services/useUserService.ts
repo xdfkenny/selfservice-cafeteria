@@ -128,7 +128,7 @@ export const useUserService = () => {
   const simulateDelay = (ms = 300) => new Promise(resolve => setTimeout(resolve, ms))
 
   const getProfile = async (userId: string): Promise<User> => {
-    if ((MODE as string) === 'api') {
+    if (MODE === 'api') {
       throw new Error('API mode not implemented')
     }
 
@@ -142,7 +142,7 @@ export const useUserService = () => {
   }
 
   const getBalance = async (userId: string): Promise<number> => {
-    if ((MODE as string) === 'api') {
+    if (MODE === 'api') {
       throw new Error('API mode not implemented')
     }
 
@@ -156,7 +156,7 @@ export const useUserService = () => {
   }
 
   const getHistory = async (userId: string, limit?: number): Promise<Transaction[]> => {
-    if ((MODE as string) === 'api') {
+    if (MODE === 'api') {
       throw new Error('API mode not implemented')
     }
 
@@ -170,7 +170,7 @@ export const useUserService = () => {
   }
 
   const updatePin = async (userId: string, currentPin: string, newPin: string): Promise<boolean> => {
-    if ((MODE as string) === 'api') {
+    if (MODE === 'api') {
       throw new Error('API mode not implemented')
     }
 
@@ -191,7 +191,7 @@ export const useUserService = () => {
   }
 
   const updateDietaryPrefs = async (userId: string, prefs: DietaryRestriction[]): Promise<User> => {
-    if ((MODE as string) === 'api') {
+    if (MODE === 'api') {
       throw new Error('API mode not implemented')
     }
 

@@ -12,7 +12,6 @@ export const useUserStore = defineStore('user', () => {
     profile.value = await $fetch<User>('/api/user/profile', {
       query: { userId },
     })
-    favorites.value = favorites.value
   }
 
   async function fetchBalance(userId: string) {

@@ -306,7 +306,7 @@ export const useAnalyticsService = () => {
   const simulateDelay = (ms = 300) => new Promise(resolve => setTimeout(resolve, ms))
 
   const getSalesAnalytics = async (): Promise<SalesAnalytics> => {
-    if ((MODE as string) === 'api') {
+    if (MODE === 'api') {
       throw new Error('API mode not implemented')
     }
 
@@ -369,7 +369,7 @@ export const useAnalyticsService = () => {
   }
 
   const submitFeedback = async (userId: string, feedback: string, rating: number): Promise<boolean> => {
-    if ((MODE as string) === 'api') {
+    if (MODE === 'api') {
       throw new Error('API mode not implemented')
     }
 

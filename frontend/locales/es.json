@@ -85,6 +85,8 @@
     },
     "categories": {
       "all": "Todo",
+      "breakfast": "Desayuno",
+      "lunch": "Almuerzo",
       "hotMeals": "Comidas Calientes",
       "coldMeals": "Comidas Frías",
       "snacks": "Meriendas",
@@ -178,6 +180,7 @@
     "reviewHint": "Revisa el monto y confirma el saldo antes de ingresar el PIN.",
     "amountDue": "Monto a pagar",
     "projectedBalance": "Saldo después del pago",
+    "confirmAndPay": "Confirmar y Pagar",
     "verifyHint": "El monto permanece visible mientras confirmas este pago.",
     "processingHint": "Cobrando {amount} del saldo de la cafetería.",
     "retryHint": "Revisa el PIN o vuelve al menú para ajustar el pedido.",
@@ -270,6 +273,110 @@
     "exit": "Salir del Modo Staff"
   },
   "admin": {
+    "sidebar": {
+      "dashboard": "Panel",
+      "faces": "Rostros",
+      "products": "Productos",
+      "orders": "Pedidos",
+      "users": "Usuarios",
+      "settings": "Configuración"
+    },
+    "dashboard": {
+      "enrolled": "Inscritos",
+      "todayRevenue": "Ingresos hoy",
+      "transactions": "transacciones",
+      "farRate": "Tasa FAR",
+      "kiosks": "Kioscos",
+      "online": "en línea",
+      "liveLogs": "Registros en vivo",
+      "hourlyVolume": "Volumen por hora",
+      "topProducts": "Productos populares",
+      "rejected": "Rechazado"
+    },
+    "products": {
+      "title": "Productos",
+      "image": "Imagen",
+      "name": "Nombre",
+      "price": "Precio",
+      "category": "Categoría",
+      "stock": "Stock",
+      "status": "Estado",
+      "actions": "Acciones",
+      "search": "Buscar productos...",
+      "empty": "No hay productos.",
+      "active": "Activo",
+      "inactive": "Inactivo",
+      "edit": "Editar producto",
+      "create": "Nuevo producto",
+      "save": "Guardar producto",
+      "saved": "Producto guardado.",
+      "updated": "Producto actualizado.",
+      "deleted": "Producto eliminado.",
+      "totalProducts": "{count} productos",
+      "activeProducts": "{count} activos",
+      "inactiveProducts": "{count} inactivos"
+    },
+    "orders": {
+      "title": "Pedidos",
+      "orderNumber": "Pedido #",
+      "userName": "Estudiante",
+      "items": "Artículos",
+      "total": "Total",
+      "status": "Estado",
+      "date": "Fecha",
+      "paymentMethod": "Pago",
+      "actions": "Acciones",
+      "search": "Buscar pedidos...",
+      "empty": "No hay pedidos.",
+      "pending": "Pendiente",
+      "preparing": "Preparando",
+      "ready": "Listo",
+      "pickedUp": "Retirado",
+      "cancelled": "Cancelado",
+      "totalOrders": "{count} pedidos",
+      "activeOrders": "{count} activos",
+      "recentOrders": "Pedidos recientes"
+    },
+    "users": {
+      "title": "Usuarios",
+      "studentId": "ID",
+      "name": "Nombre",
+      "grade": "Grado",
+      "balance": "Saldo",
+      "status": "Estado",
+      "faceStatus": "Rostro",
+      "actions": "Acciones",
+      "search": "Buscar usuarios...",
+      "empty": "No hay usuarios.",
+      "active": "Activo",
+      "inactive": "Inactivo",
+      "totalUsers": "{count} usuarios",
+      "arcface": "ArcFace",
+      "legacy": "Legado",
+      "none": "Ninguno"
+    },
+    "settings": {
+      "title": "Configuración",
+      "kioskName": "Nombre del kiosco",
+      "language": "Idioma",
+      "timezone": "Zona horaria",
+      "save": "Guardar cambios",
+      "saved": "Configuración guardada.",
+      "restartRequired": "Reinicio requerido para aplicar."
+    },
+    "login": {
+      "title": "Inicio de sesión",
+      "subtitle": "Acceda para administrar el sistema de cafetería",
+      "username": "Usuario",
+      "usernamePlaceholder": "Ingrese el usuario administrador",
+      "pin": "Código PIN",
+      "pinPlaceholder": "Ingrese su PIN",
+      "enter": "Ingresar al panel",
+      "success": "¡Bienvenido, administrador!",
+      "invalid": "Usuario o PIN inválido",
+      "required": "Ingrese usuario y PIN",
+      "backToKiosk": "Volver al Kiosco"
+    },
     "faces": {
       "kicker": "Admin",
       "title": "Registro Facial",
@@ -305,7 +412,14 @@
       "updated": "{name} actualizado.",
       "updateFailed": "Error al actualizar rostro.",
       "deleted": "Rostro eliminado.",
-      "deleteFailed": "Error al eliminar rostro."
+      "deleteFailed": "Error al eliminar rostro.",
+      "migrateAll": "Migrar todo a ArcFace",
+      "migrationBannerTitle": "{count} rostros pendientes de migración",
+      "migrationDesc": "Estos rostros aún usan el descriptor antiguo y deben ser recodificados a 512D ArcFace.",
+      "migrationDone": "Migración completada.",
+      "migrationFailed": "Migración fallida. El servidor puede no estar disponible.",
+      "migrationReconnecting": "Conexión perdida. Reconectando ({attempt}/{max})...",
+      "migratingStudent": "Codificando {name}..."
     }
   },
   "help": {
@@ -327,6 +441,14 @@
   "confirmation": {
     "emptyTitle": "No hay pedido activo",
     "emptyBody": "Empieza desde el menú para hacer un pedido y ver tu recibo aquí."
+  },
+  "success": {
+    "title": "¡Pago Exitoso!",
+    "subtitle": "Muchas gracias por tu compra.",
+    "orderNumber": "Orden #{number}",
+    "remainingBalance": "Saldo Restante: {balance}",
+    "finish": "Finalizar",
+    "autoReturn": "Volviendo al inicio en {seconds}s..."
   },
   "validation": {
     "pinFormat": "El PIN debe tener 4-6 dígitos",

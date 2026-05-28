@@ -4,6 +4,7 @@ export interface Product {
   description: Record<string, string>
   price: number
   category: Category
+  sourceCategoryName?: string
   image: string
   stock: number
   portionSizes: PortionSize[]

@@ -14,7 +14,7 @@ export default defineEventHandler(async (event) => {
 
   const records = await readFaceRecords()
   if (records.length === 0) {
-    throw createError({ statusCode: 404, statusMessage: 'No enrolled faces in mock DB' })
+    throw createError({ statusCode: 404, statusMessage: 'No enrolled faces' })
   }
 
   const result = await runPythonFaceTool({
@@ -26,7 +26,7 @@ export default defineEventHandler(async (event) => {
       name: record.name,
       descriptor: record.descriptor,
     })),
-    threshold: 0.6,
+    threshold: 0.40,
   })
 
   if (!result.matched || !result.match?.userId) {
@@ -37,7 +37,9 @@ export default defineEventHandler(async (event) => {
   return {
     userId: result.match.userId,
     name: result.match.name,
-    distance: result.match.distance,
+    score: result.match.score,
+    threshold: result.threshold,
+    dimension: result.dimension,
     engine: result.engine,
     photo: record?.photo,
   }

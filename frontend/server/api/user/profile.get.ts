@@ -1,5 +1,4 @@
 import { faceRecordToUser, readFaceRecords } from '../../utils/faceDb'
-import { seedUsers } from '../../utils/mockUsers'
 import { getAndinoPrototypeUser, isAndinoPrototypeUser } from '../../utils/andino'
 
 export default defineEventHandler(async (event) => {
@@ -17,13 +16,12 @@ export default defineEventHandler(async (event) => {
   }
 
   const faceRecord = (await readFaceRecords()).find(record => record.userId === userId)
-  const user = faceRecord ? faceRecordToUser(faceRecord) : seedUsers.find(candidate => candidate.id === userId)
-  if (!user) {
+  if (!faceRecord) {
     throw createError({ statusCode: 404, statusMessage: 'User not found' })
   }
 
   return {
-    ...user,
+    ...faceRecordToUser(faceRecord),
     pinHash: '',
   }
 })

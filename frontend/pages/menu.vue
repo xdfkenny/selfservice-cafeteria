@@ -1,8 +1,8 @@
 <template>
-  <div class="h-screen w-screen flex flex-col overflow-hidden bg-[#FBF7F0]" @click="kioskStore.heartbeat()">
+  <div class="w-full h-full m-0 p-0 flex flex-col overflow-hidden bg-white" @click="kioskStore.heartbeat()">
 
     <!-- ═══════════ HEADER ═══════════ -->
-    <header class="h-20 flex-shrink-0 flex items-center justify-between px-6 border-b border-[#d1c5b4]/60 bg-white/95">
+    <header class="h-20 flex-shrink-0 flex items-center justify-between px-4 border-b border-[#d1c5b4]/60 bg-white/95">
       <NuxtImg
         src="/LOGO.png"
         alt="Logo"
@@ -41,14 +41,14 @@
     </header>
 
     <!-- ═══════════ MIDDLE: SIDEBAR + PRODUCTS ═══════════ -->
-    <div class="flex-1 flex overflow-hidden">
+    <div class="flex-1 min-h-0 flex overflow-hidden bg-[#f7f1e7]">
       <!-- Left: Category Sidebar -->
-      <aside class="w-64 flex-shrink-0 bg-white/90 flex flex-col gap-1 overflow-y-auto px-3 py-4 border-r border-[#d1c5b4]/60">
+      <aside class="w-48 flex-shrink-0 bg-white/96 flex flex-col gap-2 overflow-y-auto px-3 py-3 border-r border-[#d1c5b4]/60">
         <button
           v-for="cat in categoryList"
           :key="cat"
           type="button"
-          class="flex items-center gap-3 px-4 py-4 rounded-2xl text-left font-bold text-base
+          class="flex min-h-[84px] items-center gap-3 px-4 py-4 rounded-2xl text-left font-bold text-base
                  transition-all duration-200 flex-shrink-0
                  focus-visible:outline-2 focus-visible:outline-[#146e68] focus-visible:outline-offset-2"
           :class="cat === activeCategory
@@ -71,12 +71,12 @@
         </button>
       </aside>
 
-      <!-- Right: Product Grid -->
-      <main class="flex-1 overflow-y-auto p-6">
+      <!-- Right: Search + Product Grid -->
+      <main class="flex-1 min-h-0 overflow-y-auto">
         <!-- Loading -->
         <div
           v-if="productStore.products.length === 0 && !error"
-          class="grid grid-cols-2 gap-5"
+          class="grid grid-cols-2 gap-4 p-4 md:p-5"
         >
           <div v-for="i in 6" :key="i" class="bg-white/90 rounded-3xl p-4 animate-pulse border border-[#d1c5b4]/70">
             <div class="bg-gray-200/70 rounded-2xl aspect-[4/3] mb-4" />
@@ -88,7 +88,7 @@
         <!-- Error -->
         <div
           v-else-if="error"
-          class="flex flex-col items-center justify-center gap-5 bg-white/90 rounded-3xl border border-[#d1c5b4]/70 min-h-[400px]"
+          class="m-4 md:m-5 flex flex-col items-center justify-center gap-5 bg-white/90 rounded-3xl border border-[#d1c5b4]/70 min-h-[400px]"
         >
           <KioskIcon name="warning" size="xl" tone="danger" :filled="true" />
           <p class="font-bold text-lg text-[#1a202c]">{{ t('common.error') }}</p>
@@ -101,27 +101,40 @@
           </button>
         </div>
 
-        <!-- Products -->
-        <div
-          v-else-if="productStore.filteredProducts.length"
-          class="grid grid-cols-2 gap-5"
-        >
-          <MenuProductCard
-            v-for="product in productStore.filteredProducts"
-            :key="product.id"
-            :product="product"
-            @add-to-cart="onAddToCart"
-          />
-        </div>
+        <!-- Loaded: Search + Content -->
+        <template v-else>
+          <!-- Search Bar -->
+          <div class="sticky top-0 z-10 bg-[#f7f1e7] px-4 md:px-5 pt-4 md:pt-5 pb-3">
+            <KioskInput
+              v-model="searchQuery"
+              :placeholder="t('menu.search.placeholder')"
+              prefix-icon="search"
+              clearable
+            />
+          </div>
 
-        <!-- No results -->
-        <div
-          v-else
-          class="flex flex-col items-center justify-center gap-3 bg-white/90 rounded-3xl border border-[#d1c5b4]/70 min-h-[400px]"
-        >
-          <KioskIcon name="search_off" size="xl" tone="steel" />
-          <p class="font-bold text-lg text-[#1a202c]">{{ t('menu.search.noResults') }}</p>
-        </div>
+          <!-- Products Grid -->
+          <div
+            v-if="filteredProducts.length"
+            class="grid grid-cols-2 gap-4 px-4 md:px-5 pb-4"
+          >
+            <MenuProductCard
+              v-for="product in filteredProducts"
+              :key="product.id"
+              :product="product"
+              @add-to-cart="onAddToCart"
+            />
+          </div>
+
+          <!-- No results -->
+          <div
+            v-else
+            class="mx-4 md:mx-5 mb-4 flex flex-col items-center justify-center gap-3 bg-white/90 rounded-3xl border border-[#d1c5b4]/70 min-h-[400px]"
+          >
+            <KioskIcon name="search_off" size="xl" tone="steel" />
+            <p class="font-bold text-lg text-[#1a202c]">{{ t('menu.search.noResults') }}</p>
+          </div>
+        </template>
       </main>
     </div>
 
@@ -166,6 +179,7 @@ import { useCartStore } from '~/stores/cart.store'
 import { useKioskStore } from '~/stores/kiosk.store'
 import { useProductStore } from '~/stores/product.store'
 import { useUiStore } from '~/stores/ui.store'
+import { buildMenuCategoryList, isCustomMenuCategory, matchesMenuCategory, type MenuCategoryKey } from '~/utils/menuCategories'
 import { formatCurrency } from '~/utils/formatCurrency'
 import { useCookie, useI18n, useNuxtApp, useRouter } from '#imports'
 
@@ -187,14 +201,32 @@ const audio = useKioskAudio()
 const cartAnimation = useCartAnimation()
 const languageCookie = useCookie<string>('kiosk-lang')
 
-const activeCategory = ref('all')
+const activeCategory = ref<MenuCategoryKey>('all')
 const error = ref(false)
+const searchQuery = ref('')
 
 const activeLanguage = computed(() => {
   return SUPPORTED_LANGUAGES.find((lang) => lang.code === uiStore.activeLanguage) ?? SUPPORTED_LANGUAGES[0]
 })
 
-const categoryList = computed(() => ['all', ...productStore.categories])
+const categoryList = computed(() => buildMenuCategoryList(productStore.categories, productStore.products))
+
+const visibleProducts = computed(() => {
+  if (!isCustomMenuCategory(activeCategory.value)) {
+    return productStore.filteredProducts
+  }
+
+  return productStore.filteredProducts.filter((product) => matchesMenuCategory(product, activeCategory.value))
+})
+
+const filteredProducts = computed(() => {
+  const query = searchQuery.value.toLowerCase().trim()
+  if (!query) return visibleProducts.value
+  return visibleProducts.value.filter((product) => {
+    const name = productName(product).toLowerCase()
+    return name.includes(query)
+  })
+})
 
 function getCatPresentation(category: string) {
   return CATEGORY_PRESENTATION[category] || CATEGORY_PRESENTATION.all
@@ -208,11 +240,11 @@ function productName(product: Product) {
   return product.name[locale.value] || product.name.en
 }
 
-function onCategoryChange(category: string) {
+function onCategoryChange(category: MenuCategoryKey) {
   activeCategory.value = category
 
-  if (category === 'all') {
-    productStore.clearFilters()
+  if (category === 'all' || isCustomMenuCategory(category)) {
+    productStore.setFilter('category', undefined)
     return
   }
 
@@ -220,10 +252,15 @@ function onCategoryChange(category: string) {
 }
 
 async function addProduct(product: Product) {
-  cartStore.addItem(product, 'regular')
-  toast.showSuccess(t('menu.addedToast', { name: productName(product) }), formatCurrency(product.price))
-  await audio.playAddToCart()
-  await cartAnimation.bounceCart()
+  try {
+    cartStore.addItem(product, 'regular')
+    toast.showSuccess(t('menu.addedToast', { name: productName(product) }), formatCurrency(product.price))
+    await audio.playAddToCart()
+    await cartAnimation.bounceCart()
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err)
+    toast.showError(t('common.error') + ': ' + message)
+  }
 }
 
 function onAddToCart(product: Product) {

@@ -1,0 +1,84 @@
+import { createHmac } from 'node:crypto'
+
+export interface AdminSession {
+  username: string
+  role: 'admin'
+  iat: number
+  exp: number
+}
+
+const COOKIE_NAME = 'admin_session'
+const SESSION_TTL_MS = 24 * 60 * 60 * 1000
+
+function signToken(payload: string, secret: string): string {
+  const b64 = Buffer.from(payload, 'utf8').toString('base64url')
+  const hmac = createHmac('sha256', secret).update(b64).digest('hex')
+  return `${b64}.${hmac}`
+}
+
+export function verifyToken(token: string, secret: string): AdminSession | null {
+  const dot = token.lastIndexOf('.')
+  if (dot === -1) return null
+
+  const b64 = token.slice(0, dot)
+  const sig = token.slice(dot + 1)
+  const expected = createHmac('sha256', secret).update(b64).digest('hex')
+
+  if (sig.length !== expected.length || !cryptoTimingSafeEqual(sig, expected)) {
+    return null
+  }
+
+  try {
+    const raw = Buffer.from(b64, 'base64url').toString('utf8')
+    const session: AdminSession = JSON.parse(raw)
+    if (Date.now() > session.exp) return null
+    return session
+  } catch {
+    return null
+  }
+}
+
+export function createAdminSession(event: any, username: string, secret: string): void {
+  const now = Date.now()
+  const payload: AdminSession = {
+    username,
+    role: 'admin',
+    iat: now,
+    exp: now + SESSION_TTL_MS,
+  }
+  const token = signToken(JSON.stringify(payload), secret)
+  const proto = getRequestProtocol(event)
+
+  setCookie(event, COOKIE_NAME, token, {
+    httpOnly: true,
+    secure: proto === 'https',
+    sameSite: 'lax',
+    path: '/',
+    maxAge: SESSION_TTL_MS / 1000,
+  })
+}
+
+export function getAdminSession(event: any, secret: string): AdminSession | null {
+  const token = getCookie(event, COOKIE_NAME)
+  if (!token) return null
+  return verifyToken(token, secret)
+}
+
+export function clearAdminSession(event: any): void {
+  deleteCookie(event, COOKIE_NAME, { path: '/' })
+}
+
+function cryptoTimingSafeEqual(a: string, b: string): boolean {
+  if (a.length !== b.length) {
+    let diff = a.length ^ b.length
+    for (let i = 0; i < Math.max(a.length, b.length); i++) {
+      diff |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0)
+    }
+    return diff === 0
+  }
+  let diff = 0
+  for (let i = 0; i < a.length; i++) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i)
+  }
+  return diff === 0
+}

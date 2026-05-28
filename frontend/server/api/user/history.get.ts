@@ -1,6 +1,5 @@
 import type { Transaction } from 'shared/types'
 import { readFaceRecords } from '../../utils/faceDb'
-import { seedUsers } from '../../utils/mockUsers'
 import { getAndinoPrototypeUser, isAndinoPrototypeUser } from '../../utils/andino'
 
 function buildMockHistory(userId: string, balance: number): Transaction[] {
@@ -54,11 +53,10 @@ export default defineEventHandler(async (event) => {
   }
 
   const faceRecord = (await readFaceRecords()).find(record => record.userId === userId)
-  const seedUser = seedUsers.find(user => user.id === userId)
-  const balance = faceRecord?.balance ?? seedUser?.balance
-  if (balance === undefined) {
+  if (!faceRecord) {
     throw createError({ statusCode: 404, statusMessage: 'User not found' })
   }
+  const balance = faceRecord.balance
 
   const parsedLimit = Number(limit)
   const transactions = buildMockHistory(userId, balance)
