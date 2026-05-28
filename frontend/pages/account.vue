@@ -280,6 +280,9 @@ const favoriteProducts = computed(() => {
   return productStore.products.filter((product) => userStore.favorites.includes(product.id))
 })
 const canUpdatePin = computed(() => currentPin.value.length >= 4 && newPin.value.length >= 4 && newPin.value === confirmPin.value)
+const balancePresentation = computed(() => {
+  return BALANCE_PRESENTATION[userStore.balanceStatus] ?? BALANCE_PRESENTATION.healthy
+})
 
 const activeLanguage = computed(() => {
   return SUPPORTED_LANGUAGES.find((lang) => lang.code === uiStore.activeLanguage) ?? SUPPORTED_LANGUAGES[0]

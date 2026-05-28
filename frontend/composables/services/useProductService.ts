@@ -222,8 +222,8 @@ const mockProducts: Product[] = [
 ]
 
 export const useProductService = () => {
-  const config = useRuntimeConfig()
-  const MODE = (config.public.productServiceMode === 'api' ? 'api' : 'local') as 'local' | 'api'
+  const config = useRuntimeConfig() as { public?: { productServiceMode?: string } }
+  const MODE = (config.public?.productServiceMode === 'api' ? 'api' : 'local') as 'local' | 'api'
 
   const simulateDelay = (ms = 300) => new Promise(resolve => setTimeout(resolve, ms))
   const apiCacheTtlMs = 30_000

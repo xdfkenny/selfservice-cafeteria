@@ -13,7 +13,7 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 401, statusMessage: 'Invalid credentials' })
   }
 
-  createAdminSession(event, username, config.adminSessionSecret)
+  createAdminSession(event, username, String(config.adminSessionSecret || ''))
 
   return { ok: true, role: 'admin', username }
 })

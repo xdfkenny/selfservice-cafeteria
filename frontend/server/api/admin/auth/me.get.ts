@@ -2,7 +2,7 @@ import { getAdminSession } from '../../../utils/adminSession'
 
 export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig()
-  const session = getAdminSession(event, config.adminSessionSecret)
+  const session = getAdminSession(event, String(config.adminSessionSecret || ''))
 
   if (!session) {
     throw createError({ statusCode: 401, statusMessage: 'Not authenticated' })

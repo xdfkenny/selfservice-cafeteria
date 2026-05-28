@@ -33,7 +33,7 @@
           :class="{ 'admin-nav-item--active': route.path === item.to }"
         >
           <KioskIcon :name="item.icon" size="sm" tone="steel" :filled="route.path === item.to" />
-          <span>{{ t(item.label) }}</span>
+          <span>{{ item.translate === false ? item.label : t(item.label) }}</span>
         </NuxtLink>
       </nav>
 
@@ -67,6 +67,7 @@ onMounted(() => {
 
 const navItems = [
   { to: '/admin', icon: 'dashboard', label: 'admin.sidebar.dashboard' },
+  { to: '/admin/network', icon: 'lan', label: 'Network', translate: false },
   { to: '/admin/faces', icon: 'face', label: 'admin.sidebar.faces' },
   { to: '/admin/products', icon: 'restaurant', label: 'admin.sidebar.products' },
   { to: '/admin/orders', icon: 'receipt_long', label: 'admin.sidebar.orders' },

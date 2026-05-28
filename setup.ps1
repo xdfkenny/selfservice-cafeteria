@@ -1,11 +1,43 @@
 # Self-Service Cafeteria - Windows Setup (PowerShell 5.1+)
 # Run: powershell -ExecutionPolicy Bypass -File setup.ps1
 
+param(
+    [switch]$SkipLaunch
+)
+
 $ErrorActionPreference = "Stop"
+
+# ---- helpers (must be defined before first use) ----
+function Write-Info  { Write-Host "[INFO] $args" -ForegroundColor Cyan }
+function Write-Ok    { Write-Host "  [OK] $args" -ForegroundColor Green }
+function Write-Warn  { Write-Host "  [WARN] $args" -ForegroundColor Yellow }
+function Write-Fail  { Write-Host "  [FAIL] $args" -ForegroundColor Red; exit 1 }
+
+function Step-Start { param($Num, $Label)
+    Write-Host ""
+    Write-Host "=== Step $Num/$TOTAL_STEPS : $Label ===" -ForegroundColor Cyan
+}
+function Step-Done  { }
+
+# ---- admin check (some operations require elevation) ----
+$IS_ADMIN = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+if (-not $IS_ADMIN) {
+    Write-Warn "Not running as Administrator -- MSI installs may prompt UAC."
+}
+
+# ---- proxy detection (corporate networks) ----
+$HTTP_PROXY = $env:HTTP_PROXY
+if (-not $HTTP_PROXY) {
+    try { $HTTP_PROXY = (Get-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings" -Name ProxyServer -ErrorAction Stop).ProxyServer } catch {}
+}
+if ($HTTP_PROXY) { Write-Info "Proxy detected -- set `$env:HTTP_PROXY if downloads fail" }
+
 $ROOT_DIR = Split-Path -Parent $MyInvocation.MyCommand.Path
 $FRONTEND_DIR = Join-Path $ROOT_DIR "frontend"
 $PYTHON_DIR = Join-Path (Join-Path $FRONTEND_DIR "server") "python"
 $VENV_DIR = Join-Path $PYTHON_DIR ".venv"
+
+$TOTAL_STEPS = 7
 
 # ---- UNC path check (backup: setup.bat handles this for normal usage) ----
 $scriptPath = $MyInvocation.MyCommand.Path
@@ -19,20 +51,6 @@ if ($scriptPath -and $scriptPath.StartsWith('\\')) {
     Write-Warn "Run: .\setup.bat"
     exit 1
 }
-
-# ---- helpers ----
-function Write-Info  { Write-Host "[INFO] $args" -ForegroundColor Cyan }
-function Write-Ok    { Write-Host "  [OK] $args" -ForegroundColor Green }
-function Write-Warn  { Write-Host "  [WARN] $args" -ForegroundColor Yellow }
-function Write-Fail  { Write-Host "  [FAIL] $args" -ForegroundColor Red; exit 1 }
-
-function Step-Start { param($Num, $Label)
-    Write-Host ""
-    Write-Host "=== Step $Num/$TOTAL_STEPS : $Label ===" -ForegroundColor Cyan
-}
-function Step-Done  { }
-
-$TOTAL_STEPS = 7
 
 # ---- header ----
 Write-Host "============================================" -ForegroundColor Cyan
@@ -171,9 +189,10 @@ try {
 } catch {
     Write-Info "Installing pnpm..."
     try {
-        iex ((New-Object System.Net.WebClient).DownloadString('https://get.pnpm.io/install.ps1'))
+        $installScript = (New-Object System.Net.WebClient).DownloadString('https://get.pnpm.io/install.ps1')
+        Invoke-Expression $installScript
     } catch {
-        Write-Warn "pnpm installer failed, trying npm..."
+        Write-Warn "pnpm installer failed ($($_.Exception.Message)), trying npm..."
     }
     if (-not (Get-Command pnpm -ErrorAction SilentlyContinue)) {
         try { npm install -g pnpm } catch { }
@@ -202,7 +221,7 @@ try {
         Write-Warn "Python not found - installing..."
         try {
             if (Get-Command winget -ErrorAction SilentlyContinue) {
-                winget install --silent Python.Python.3.12 | Out-Null
+                winget install --silent Python.Python.3.12 --accept-package-agreements 2>&1 | Out-Null
             }
             $env:Path = [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")
             $PY_VER = python --version 2>&1
@@ -261,13 +280,14 @@ Step-Start 3 "Python virtual environment + packages"
 
 if ($FACE_ENABLED) {
     $CUDA_AVAILABLE = $false
-    try {
-        $null = nvidia-smi
-        $CUDA_AVAILABLE = $true
-        Write-Ok "NVIDIA GPU detected -> CUDA"
-    } catch {
-        Write-Info "No CUDA -> using CPU"
+    if (Get-Command nvidia-smi -ErrorAction SilentlyContinue) {
+        $null = & nvidia-smi 2>$null
+        if ($LASTEXITCODE -eq 0) {
+            $CUDA_AVAILABLE = $true
+            Write-Ok "NVIDIA GPU detected -> CUDA"
+        }
     }
+    if (-not $CUDA_AVAILABLE) { Write-Info "No CUDA -> using CPU" }
 
     $VENV_PYTHON = Join-Path (Join-Path $VENV_DIR "Scripts") "python.exe"
 
@@ -277,17 +297,22 @@ if ($FACE_ENABLED) {
             Remove-Item -Recurse -Force $VENV_DIR -ErrorAction SilentlyContinue
         }
         Write-Info "Creating virtual environment..."
-        & $PYTHON_CMD -m venv $VENV_DIR 2>$null
+        $venvOutput = & $PYTHON_CMD -m venv $VENV_DIR 2>&1
+        if ($LASTEXITCODE -ne 0) {
+            Write-Fail "Failed to create virtual environment: $venvOutput"
+        }
     }
 
     $PYTHON_BIN = Join-Path (Join-Path $VENV_DIR "Scripts") "python.exe"
+    if (-not (Test-Path $PYTHON_BIN)) { Write-Fail "Virtual environment python.exe not found after creation" }
     Write-Ok "Virtual env ready"
 
+    $env:PIP_NO_CACHE_DIR = "true"
     & $PYTHON_BIN -m pip install --quiet --upgrade pip 2>$null
 
     Write-Info "Installing Python packages..."
 
-    # numpy first — always pre-built wheel available
+    # numpy first -- always pre-built wheel available
     Write-Host "    >> installing numpy..." -ForegroundColor Cyan
     $output = & $PYTHON_BIN -m pip install --only-binary :all: numpy | Out-String
     foreach ($line in ($output -split "`n")) {
@@ -297,11 +322,14 @@ if ($FACE_ENABLED) {
     if ($LASTEXITCODE -eq 0) { Write-Host "       [done]" -ForegroundColor Green }
 
     function Pip-Installed($name) {
-        $r = & $PYTHON_BIN -m pip show $name 2>$null | Out-String
+        $eap = $ErrorActionPreference
+        $ErrorActionPreference = "SilentlyContinue"
+        $null = & $PYTHON_BIN -m pip show $name 2>$null
+        $ErrorActionPreference = $eap
         return $LASTEXITCODE -eq 0
     }
 
-    # opencv-python — needs special handling on ARM64 Windows
+    # opencv-python -- needs special handling on ARM64 Windows
     Write-Host "    >> checking platform architecture..." -ForegroundColor Cyan
     $ARCH = (& $PYTHON_BIN -c "import platform; print(platform.machine())" 2>$null | Out-String).Trim()
     $IS_ARM64 = $ARCH -eq "ARM64"
@@ -403,7 +431,7 @@ print(out_path, flush=True)
             }
         }
 
-        # insightface pulls opencv-python as a dep (wrong name) — install deps manually
+        # insightface pulls opencv-python as a dep (wrong name) -- install deps manually
         if (Pip-Installed "onnx") {
             Write-Host "       onnx already installed, skipping" -ForegroundColor Yellow
         } else {
@@ -563,20 +591,6 @@ Step-Start 5 "Node.js dependencies (pnpm install)"
 Push-Location $FRONTEND_DIR
 Write-Info "Running pnpm install..."
 
-# Remove broken lockfile and stale node_modules
-if (Test-Path "pnpm-lock.yaml") {
-    Write-Host "    deleting broken lockfile..." -ForegroundColor Gray
-    Remove-Item "pnpm-lock.yaml" -Force
-}
-if (Test-Path "node_modules") {
-    Write-Host "    clearing stale node_modules..." -ForegroundColor Gray
-    Remove-Item -Recurse -Force "node_modules" -ErrorAction SilentlyContinue
-}
-
-# Approve build scripts so pnpm runs postinstall for native packages
-Write-Host "    approving build scripts..." -ForegroundColor Gray
-pnpm approve-builds @parcel/watcher esbuild sharp unrs-resolver vue-demi 2>$null | Out-Null
-
 $ErrorActionPreference = "Continue"
 
 Write-Host "    installing dependencies..." -ForegroundColor Gray
@@ -584,6 +598,26 @@ Write-Host "    installing dependencies..." -ForegroundColor Gray
 & pnpm install --node-linker=hoisted --no-frozen-lockfile --reporter append-only 2>&1 | ForEach-Object {
     $t = $_.ToString().Trim()
     if ($t) { Write-Host "    $t" -ForegroundColor Gray }
+}
+
+if ($LASTEXITCODE -ne 0) {
+    Write-Warn "pnpm install failed -- retrying with fresh lockfile and node_modules..."
+    if (Test-Path "pnpm-lock.yaml") {
+        Write-Host "    deleting old lockfile..." -ForegroundColor Gray
+        Remove-Item "pnpm-lock.yaml" -Force
+    }
+    if (Test-Path "node_modules") {
+        Write-Host "    clearing stale node_modules..." -ForegroundColor Gray
+        $null = New-Item -ItemType Directory -Path "$env:TEMP\_setup_empty" -Force 2>$null
+        robocopy "$env:TEMP\_setup_empty" "node_modules" /MIR /NJH /NJS /NP /NC /NS /NFL /NDL 2>$null
+        Remove-Item -Recurse -Force "node_modules" -ErrorAction SilentlyContinue
+        Remove-Item -Recurse -Force "$env:TEMP\_setup_empty" -ErrorAction SilentlyContinue
+    }
+    & pnpm install --node-linker=hoisted --no-frozen-lockfile --reporter append-only 2>&1 | ForEach-Object {
+        $t = $_.ToString().Trim()
+        if ($t) { Write-Host "    $t" -ForegroundColor Gray }
+    }
+    if ($LASTEXITCODE -ne 0) { Write-Fail "pnpm install failed after retry" }
 }
 
 $ErrorActionPreference = "Stop"
@@ -615,11 +649,16 @@ Step-Done
 # ======================================================
 # Step 7: Launch dev server
 # ======================================================
-Write-Host "Starting Nuxt dev server on http://localhost:3000" -ForegroundColor Cyan
-Write-Host "Press Ctrl+C to stop" -ForegroundColor Yellow
-Write-Host ""
+if ($SkipLaunch) {
+    Write-Host "SkipLaunch flag set -- dev server not started." -ForegroundColor Yellow
+    Write-Host "Run: cd frontend && pnpm dev" -ForegroundColor Cyan
+} else {
+    Write-Host "Starting Nuxt dev server on http://localhost:3000" -ForegroundColor Cyan
+    Write-Host "Press Ctrl+C to stop" -ForegroundColor Yellow
+    Write-Host ""
 
-Push-Location $FRONTEND_DIR
-$ErrorActionPreference = "Continue"
-& pnpm dev
-Pop-Location
+    Push-Location $FRONTEND_DIR
+    $ErrorActionPreference = "Continue"
+    & pnpm dev
+    Pop-Location
+}
