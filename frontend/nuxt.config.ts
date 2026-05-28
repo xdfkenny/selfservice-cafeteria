@@ -3,6 +3,9 @@ import { defineNuxtConfig } from 'nuxt/config'
 
 export default defineNuxtConfig({
   devtools: { enabled: true },
+  devServer: {
+    installDependencies: false,
+  },
 
   runtimeConfig: {
     andinoBaseUrl: process.env.ANDINO_BASE_URL || 'https://andinoapp.com',
@@ -114,6 +117,18 @@ export default defineNuxtConfig({
 
   nitro: {
     preset: 'node-server',
+  },
+
+  ignore: [
+    '**/.venv/**',
+    '**/.output/**',
+    '**/dist/**',
+  ],
+
+  watchers: {
+    chokidar: {
+      ignoreInitial: true,
+    },
   },
 
   experimental: {

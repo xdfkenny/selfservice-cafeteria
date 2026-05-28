@@ -1,4 +1,4 @@
-import { spawn } from 'node:child_process'
+import { spawn, type ChildProcess } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -20,6 +20,15 @@ export interface PythonFaceResult {
   error?: string
 }
 
+// ---------------------------------------------------------------------------
+// Constants
+// ---------------------------------------------------------------------------
+const COLD_START_TIMEOUT = 120_000 // 120s — model download on first run
+const REQUEST_TIMEOUT = 30_000     // 30s — normal encode/match request
+
+// ---------------------------------------------------------------------------
+// Python executable resolution
+// ---------------------------------------------------------------------------
 function resolvePythonExecutable() {
   const venvPython = process.platform === 'win32'
     ? join(process.cwd(), 'server', 'python', '.venv', 'Scripts', 'python.exe')
@@ -32,100 +41,162 @@ function resolvePythonExecutable() {
   return process.platform === 'win32' ? 'python' : 'python3'
 }
 
-export function runPythonFaceTool(payload: Record<string, unknown>): Promise<PythonFaceResult> {
-  const scriptPath = join(process.cwd(), 'server', 'python', 'face_service.py')
+// ---------------------------------------------------------------------------
+// Persistent Python worker
+// Manages a long-lived subprocess that keeps insightface + model in memory.
+// ---------------------------------------------------------------------------
+let worker: ChildProcess | null = null
+let workerReady = false
+let workerPending: {
+  resolve: (value: PythonFaceResult) => void
+  reject: (err: Error) => void
+} | null = null
+let workerBuffer = ''
+let coldStart = true
 
-  return new Promise((resolve, reject) => {
-    const child = spawn(resolvePythonExecutable(), [scriptPath], {
-      stdio: ['pipe', 'pipe', 'pipe'],
-      windowsHide: true,
-    })
+function getScriptPath() {
+  return join(process.cwd(), 'server', 'python', 'face_service.py')
+}
 
-    let stdout = ''
-    let stderr = ''
-    let timer: NodeJS.Timeout | null = null
+function spawnWorker() {
+  if (worker) {
+    try { worker.kill() } catch { /* ignore */ }
+    worker = null
+  }
 
-    function clearTimer() {
-      if (timer) {
-        clearTimeout(timer)
-        timer = null
+  workerReady = false
+  workerPending = null
+  workerBuffer = ''
+
+  const pythonExe = resolvePythonExecutable()
+  const scriptPath = getScriptPath()
+
+  worker = spawn(pythonExe, [scriptPath, '--persistent'], {
+    stdio: ['pipe', 'pipe', 'pipe'],
+    windowsHide: true,
+  })
+
+  worker.stdout!.setEncoding('utf8')
+  worker.stdout!.on('data', (chunk: string) => {
+    workerBuffer += chunk
+    // Try to consume complete JSON lines
+    let newlineIdx: number
+    while ((newlineIdx = workerBuffer.indexOf('\n')) !== -1) {
+      const line = workerBuffer.slice(0, newlineIdx).trim()
+      workerBuffer = workerBuffer.slice(newlineIdx + 1)
+      if (!line) continue
+      try {
+        const result = JSON.parse(line) as PythonFaceResult
+        workerReady = true
+        coldStart = false
+        if (workerPending) {
+          if (result.ok) {
+            workerPending.resolve(result)
+          } else {
+            workerPending.reject(new Error(result.error || 'Python face tool failed'))
+          }
+          workerPending = null
+        }
+      } catch {
+        // Partial/malformed JSON — wait for more data
       }
     }
+  })
 
-    timer = setTimeout(() => {
-      try { child.kill('SIGTERM') } catch { /* ignore */ }
-      reject(new Error('Python face tool timed out after 30s'))
-    }, 30000)
+  worker.stderr!.setEncoding('utf8')
+  let stderrBuf = ''
+  worker.stderr!.on('data', (chunk: string) => { stderrBuf += chunk })
 
-    child.stdout.setEncoding('utf8')
-    child.stderr.setEncoding('utf8')
-    // Use 'readable' (paused mode) instead of 'data' (flowing mode) so that
-    // manual read() calls in both the readable handler AND the close handler
-    // reliably drain kernel pipe buffers.  In flowing mode, read() in 'close'
-    // may return null even with undelivered data on Windows.
-    child.stdout.on('readable', () => {
-      let chunk: string | null
-      while ((chunk = child.stdout.read()) !== null) {
-        stdout += chunk
-      }
-    })
-    child.stderr.on('data', chunk => { stderr += chunk })
-    child.on('error', (err) => {
-      clearTimer()
-      reject(err)
-    })
-    child.on('close', (code) => {
-      clearTimer()
-      // Defensive drain: in readable (paused) mode, the 'readable' handler
-      // above should have consumed everything before 'close' fires, but on
-      // Windows the pipe closure event can race with the last read.  This
-      // final synchronous drain catches any straggler bytes still buffered
-      // in libuv's internal buffer.
-      {
-        let leftover: string | null
-        while ((leftover = child.stdout.read()) !== null) {
-          stdout += leftover
-        }
-      }
+  worker.on('error', (err) => {
+    if (workerPending) {
+      workerPending.reject(err)
+      workerPending = null
+    }
+    workerReady = false
+  })
 
-      // Scan backward through stdout looking for a parseable JSON object.
-      // The Python script prints json.dumps(...) as its very last line on
-      // stdout, but ONNX Runtime may have already dumped C-level printf
-      // that contains braces ({'CPUExecutionProvider': {}}).  Pipe buffers
-      // can also truncate the final output on Windows (4 KB default).
-      // Strategy: collect every '{' position from the end, try to parse
-      // from that position to end-of-string, and keep the first success.
-      const bracePositions: number[] = []
-      let idx = -1
-      while ((idx = stdout.indexOf('{', idx + 1)) !== -1) {
-        bracePositions.push(idx)
-      }
-
-      for (let i = bracePositions.length - 1; i >= 0; i--) {
-        const candidate = stdout.slice(bracePositions[i])
-        try {
-          const result = JSON.parse(candidate) as PythonFaceResult
-          if (!result.ok) {
-            reject(new Error(result.error || stderr || 'Python face tool failed'))
-            return
-          }
-          resolve(result)
-          return
-        } catch {
-          continue
-        }
-      }
-
-      const excerpt = stdout.trim().slice(0, 400)
-      const stderrExcerpt = stderr.trim().slice(0, 300)
-      reject(new Error(
-        `No parseable JSON in Python face tool output. ` +
-        `Exit code: ${code}. ` +
-        `Raw stdout: ${excerpt || '(empty)'}. ` +
-        `Stderr: ${stderrExcerpt || '(empty)'}`
+  worker.on('exit', (code) => {
+    worker = null
+    workerReady = false
+    if (workerPending) {
+      const stderr = stderrBuf.trim()
+      workerPending.reject(new Error(
+        `Python worker exited (code=${code})${stderr ? ': ' + stderr : ''}`
       ))
-    })
-
-    child.stdin.end(JSON.stringify(payload))
+      workerPending = null
+    }
   })
 }
+
+function ensureWorker() {
+  if (!worker || !worker.connected || worker.killed) {
+    spawnWorker()
+  }
+}
+
+function sendRequest(payload: Record<string, unknown>): Promise<PythonFaceResult> {
+  ensureWorker()
+
+  return new Promise((resolve, reject) => {
+    if (workerPending) {
+      // Queue overflow — only one request at a time
+      reject(new Error('Face worker is busy'))
+      return
+    }
+
+    workerPending = { resolve, reject }
+    try {
+      worker!.stdin!.write(JSON.stringify(payload) + '\n')
+    } catch (err) {
+      workerPending = null
+      reject(new Error(`Failed to write to Python worker: ${err}`))
+      return
+    }
+
+    const timeout = coldStart ? COLD_START_TIMEOUT : REQUEST_TIMEOUT
+    const timer = setTimeout(() => {
+      if (workerPending) {
+        workerPending.reject(new Error('Python face tool timed out'))
+        workerPending = null
+      }
+      // Kill and restart the worker
+      try { worker?.kill('SIGTERM') } catch { /* ignore */ }
+    }, timeout)
+
+    // Clear timeout on response
+    const origResolve = resolve
+    workerPending.resolve = (value) => {
+      clearTimeout(timer)
+      origResolve(value)
+    }
+    workerPending.reject = (err) => {
+      clearTimeout(timer)
+      reject(err)
+    }
+  })
+}
+
+// ---------------------------------------------------------------------------
+// Public API — drop-in replacement for the original runPythonFaceTool
+// ---------------------------------------------------------------------------
+export function runPythonFaceTool(payload: Record<string, unknown>): Promise<PythonFaceResult> {
+  return sendRequest(payload)
+}
+
+// ---------------------------------------------------------------------------
+// Lifecycle (optional — can be called from a Nitro plugin for early warm-up)
+// ---------------------------------------------------------------------------
+export function warmupFaceWorker() {
+  ensureWorker()
+}
+
+export function shutdownFaceWorker() {
+  if (worker) {
+    try { worker.kill() } catch { /* ignore */ }
+    worker = null
+    workerReady = false
+  }
+}
+
+// Worker is started lazily on the first runPythonFaceTool call.
+// For eager warm-up at server boot, call warmupFaceWorker() from a Nitro plugin.

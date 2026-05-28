@@ -7,7 +7,9 @@ import json
 import logging
 import os
 import sys
-from typing import Any, Generator
+import warnings
+from pathlib import Path
+from typing import Any, Generator, Optional, Union
 
 # ---------------------------------------------------------------------------
 # Silence noisy 3rd-party loggers at the environment level BEFORE any import.
@@ -16,6 +18,8 @@ from typing import Any, Generator
 # ---------------------------------------------------------------------------
 os.environ.setdefault("ORT_LOGGING_LEVEL", "3")
 os.environ.setdefault("ORT_LOG_SEVERITY_LEVEL", "3")
+
+warnings.filterwarnings("ignore", message="urllib3 v2 only supports")
 
 import cv2  # noqa: E402
 import numpy as np  # noqa: E402
@@ -69,7 +73,22 @@ def silence_fd() -> Generator[None, None, None]:
 # ---------------------------------------------------------------------------
 # Global engine (lazy-init)
 # ---------------------------------------------------------------------------
-_engine: FaceAnalysis | None = None
+_engine: Optional[FaceAnalysis] = None
+
+_HERE = Path(__file__).resolve().parent
+_PROVIDER_FILE = _HERE / ".provider"
+
+
+def _load_providers() -> list[str]:
+    """Read providers from .provider file or fall back to CPU."""
+    fallback = ["CPUExecutionProvider"]
+    try:
+        raw = _PROVIDER_FILE.read_text("utf-8").strip()
+        if not raw:
+            return fallback
+        return [p.strip() for p in raw.split(",") if p.strip()]
+    except (FileNotFoundError, OSError):
+        return fallback
 
 
 def _get_engine() -> FaceAnalysis:
@@ -79,10 +98,12 @@ def _get_engine() -> FaceAnalysis:
     if not _HAS_INSIGHTFACE:
         raise RuntimeError("insightface is not installed")
 
+    providers = _load_providers()
+
     with silence_fd():
         _engine = FaceAnalysis(
             name="buffalo_l",
-            providers=["CUDAExecutionProvider", "CPUExecutionProvider"],
+            providers=providers,
         )
         _engine.prepare(ctx_id=0, det_size=(640, 640))
 
@@ -97,7 +118,7 @@ def _strip_data_url(image_data: str) -> bytes:
     return base64.b64decode(payload)
 
 
-def _decode_image(source: str | bytes) -> npt.NDArray[np.uint8]:
+def _decode_image(source: Union[str, bytes]) -> npt.NDArray[np.uint8]:
     raw: bytes = source if isinstance(source, bytes) else _strip_data_url(source)
     nparr = np.frombuffer(raw, np.uint8)
     img = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
@@ -109,7 +130,7 @@ def _decode_image(source: str | bytes) -> npt.NDArray[np.uint8]:
 # ---------------------------------------------------------------------------
 # ArcFace descriptor (512D normalized embedding)
 # ---------------------------------------------------------------------------
-def encode_arcface(source: str | bytes) -> dict[str, Any]:
+def encode_arcface(source: Union[str, bytes]) -> dict[str, Any]:
     img = _decode_image(source)
     engine = _get_engine()
 
@@ -147,7 +168,7 @@ def match(query_desc: list[float],
           threshold: float = SIMILARITY_THRESHOLD) -> dict[str, Any]:
     q = np.array(query_desc, dtype=np.float32)
 
-    best: dict[str, Any] | None = None
+    best: Optional[dict[str, Any]] = None
     for entry in gallery:
         ref = np.array(entry.get("descriptor", []), dtype=np.float32)
         if ref.size == 0:
@@ -180,44 +201,79 @@ def cosine_similarity(a: list[float], b: list[float]) -> float:
 
 
 # ---------------------------------------------------------------------------
-# CLI entry-point (stdin / stdout JSON protocol for existing Node bridge)
+# Command dispatcher — shared by one-shot and persistent modes
+# ---------------------------------------------------------------------------
+def _dispatch(payload: dict[str, Any]) -> dict[str, Any]:
+    command = payload.get("command", "")
+
+    if command == "encode":
+        source: Optional[Union[str, bytes]] = payload.get("imageData")
+        if not source:
+            raise ValueError("imageData is required")
+        result = encode_arcface(source)
+
+    elif command == "match":
+        source = payload.get("imageData")
+        if not source:
+            raise ValueError("imageData is required")
+        encoded = encode_arcface(source)
+        gallery = payload.get("knownFaces") or []
+        threshold = float(payload.get("threshold", SIMILARITY_THRESHOLD))
+        result = match(encoded["descriptor"], gallery, threshold)
+        result["descriptor"] = encoded["descriptor"]
+        result["engine"] = encoded["engine"]
+        result["dimension"] = encoded["dimension"]
+
+    else:
+        raise ValueError(f"Unknown command: {command}")
+
+    return {"ok": True, **result}
+
+
+def _write_result(obj: dict[str, Any]) -> None:
+    sys.stdout.write(json.dumps(obj) + "\n")
+    sys.stdout.flush()
+
+
+# ---------------------------------------------------------------------------
+# One-shot mode (original behaviour — runs once, exits)
 # ---------------------------------------------------------------------------
 def main() -> int:
     try:
         payload: dict[str, Any] = json.loads(
             (sys.stdin.buffer.read() or b"{}").decode("utf-8-sig")
         )
-        command = payload.get("command", "")
-
-        if command == "encode":
-            source: str | bytes | None = payload.get("imageData")
-            if not source:
-                raise ValueError("imageData is required")
-            result = encode_arcface(source)
-
-        elif command == "match":
-            source = payload.get("imageData")
-            if not source:
-                raise ValueError("imageData is required")
-            encoded = encode_arcface(source)
-            gallery = payload.get("knownFaces") or []
-            threshold = float(payload.get("threshold", SIMILARITY_THRESHOLD))
-            result = match(encoded["descriptor"], gallery, threshold)
-            result["descriptor"] = encoded["descriptor"]
-            result["engine"] = encoded["engine"]
-            result["dimension"] = encoded["dimension"]
-
-        else:
-            raise ValueError(f"Unknown command: {command}")
-
-        sys.stdout.write(json.dumps({"ok": True, **result}) + "\n")
+        result = _dispatch(payload)
+        _write_result(result)
         return 0
-
     except Exception as exc:
-        sys.stdout.write(json.dumps({"ok": False, "error": str(exc)}) + "\n")
+        _write_result({"ok": False, "error": str(exc)})
         return 1
+
+
+# ---------------------------------------------------------------------------
+# Persistent mode — keep running, processing one JSON command per line.
+# The model stays loaded in memory across requests.
+# ---------------------------------------------------------------------------
+def main_persistent() -> int:
+    """Stay alive, reading one JSON command per stdin line."""
+    sys.stdin.reconfigure(line_buffering=True)
+    for raw_line in sys.stdin:
+        line = raw_line.strip()
+        if not line:
+            continue
+        try:
+            payload = json.loads(line)
+            result = _dispatch(payload)
+            _write_result(result)
+        except Exception as exc:
+            _write_result({"ok": False, "error": str(exc)})
+    return 0
 
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(line_buffering=True)
-    raise SystemExit(main())
+    if "--persistent" in sys.argv[1:]:
+        raise SystemExit(main_persistent())
+    else:
+        raise SystemExit(main())

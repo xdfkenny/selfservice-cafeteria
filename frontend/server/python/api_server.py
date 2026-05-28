@@ -16,10 +16,13 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import warnings
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Any
+from typing import Any, Optional
+
+warnings.filterwarnings("ignore", message="urllib3 v2 only supports")
 
 from filelock import FileLock
 
@@ -97,8 +100,8 @@ class RecognizeRequest(BaseModel):
 
 class RecognizeResponse(BaseModel):
     matched: bool
-    userId: str | None = None
-    name: str | None = None
+    userId: Optional[str] = None
+    name: Optional[str] = None
     score: float = 0.0
     threshold: float
 
@@ -220,7 +223,7 @@ async def recognize_face(body: RecognizeRequest):
         raise HTTPException(status_code=404, detail="No faces enrolled in gallery")
 
     # 3 — cosine-similarity scan (all vectors are L2-normalised)
-    best: dict[str, Any] | None = None
+    best: Optional[dict[str, Any]] = None
     for rec in records:
         ref = np.array(rec.get("descriptor", []), dtype=np.float32)
         if ref.size == 0:
