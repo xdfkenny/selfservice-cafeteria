@@ -2,6 +2,7 @@
 # Run: powershell -ExecutionPolicy Bypass -File setup.ps1
 
 param(
+    [string]$RootDir = "",
     [switch]$SkipLaunch
 )
 
@@ -12,6 +13,111 @@ function Write-Info  { Write-Host "[INFO] $args" -ForegroundColor Cyan }
 function Write-Ok    { Write-Host "  [OK] $args" -ForegroundColor Green }
 function Write-Warn  { Write-Host "  [WARN] $args" -ForegroundColor Yellow }
 function Write-Fail  { Write-Host "  [FAIL] $args" -ForegroundColor Red; exit 1 }
+
+# Track restart count to prevent infinite loops
+$RESTART_COUNT = 0
+if ($env:SETUP_RESTART_COUNT) {
+    $RESTART_COUNT = [int]$env:SETUP_RESTART_COUNT
+}
+if ($RESTART_COUNT -gt 3) {
+    Write-Fail "Too many restarts. Please restart your computer and try again."
+}
+
+# Refresh PATH from registry and update current process
+function Refresh-Path {
+    $machinePath = [System.Environment]::GetEnvironmentVariable("Path", [System.EnvironmentVariableTarget]::Machine)
+    $userPath = [System.Environment]::GetEnvironmentVariable("Path", [System.EnvironmentVariableTarget]::User)
+    $env:Path = "$machinePath;$userPath"
+    [System.Environment]::SetEnvironmentVariable("Path", $env:Path, [System.EnvironmentVariableTarget]::Process)
+}
+
+# Find node.exe in common install locations
+function Find-NodeExe {
+    $candidates = @(
+        "C:\Program Files\nodejs\node.exe",
+        "C:\Program Files (x86)\nodejs\node.exe",
+        "$env:ProgramFiles\nodejs\node.exe",
+        "${env:ProgramFiles(x86)}\nodejs\node.exe"
+    )
+    # Also check PATH directly
+    try { return (Get-Command node -ErrorAction Stop).Source } catch {}
+    
+    foreach ($candidate in $candidates) {
+        if (Test-Path $candidate) { return $candidate }
+    }
+    return $null
+}
+
+# Find REAL python.exe (not WindowsApps stub)
+function Find-PythonExe {
+    # Search in standard Python install directories (skip WindowsApps stubs)
+    $searchPaths = @(
+        "C:\Python312",
+        "C:\Python311",
+        "C:\Program Files\Python312",
+        "C:\Program Files\Python311",
+        "C:\Program Files (x86)\Python312",
+        "C:\Program Files (x86)\Python311",
+        "$env:LOCALAPPDATA\Programs\Python\Python312",
+        "$env:LOCALAPPDATA\Programs\Python\Python311",
+        "$env:LOCALAPPDATA\Programs\Python\Python310"
+    )
+    
+    # Check standard directories first
+    foreach ($baseDir in $searchPaths) {
+        $exePath = Join-Path $baseDir "python.exe"
+        if (Test-Path $exePath) {
+            # Verify it's real python (not WindowsApps stub) by checking file size
+            $fileInfo = Get-Item $exePath
+            if ($fileInfo.Length -gt 10000) {  # Real python.exe is ~100KB+, stub is ~0KB
+                return $exePath
+            }
+        }
+    }
+    
+    # Search dynamically in common parent directories
+    $parentDirs = @(
+        "C:\Python*",
+        "C:\Program Files\Python*",
+        "$env:LOCALAPPDATA\Programs\Python\Python*"
+    )
+    foreach ($pattern in $parentDirs) {
+        $dirs = Get-ChildItem -Path $pattern -Directory -ErrorAction SilentlyContinue
+        foreach ($dir in $dirs) {
+            $exePath = Join-Path $dir.FullName "python.exe"
+            if (Test-Path $exePath) {
+                $fileInfo = Get-Item $exePath
+                if ($fileInfo.Length -gt 10000) {
+                    return $exePath
+                }
+            }
+        }
+    }
+    
+    # Check PATH but exclude WindowsApps (Microsoft Store stubs)
+    try {
+        $cmd = Get-Command python -ErrorAction Stop
+        if ($cmd.Source -notlike "*WindowsApps*") {
+            # Quick verify it's real python
+            $fileInfo = Get-Item $cmd.Source -ErrorAction SilentlyContinue
+            if ($fileInfo -and $fileInfo.Length -gt 10000) {
+                return $cmd.Source
+            }
+        }
+    } catch {}
+    
+    try {
+        $cmd = Get-Command python3 -ErrorAction Stop
+        if ($cmd.Source -notlike "*WindowsApps*") {
+            $fileInfo = Get-Item $cmd.Source -ErrorAction SilentlyContinue
+            if ($fileInfo -and $fileInfo.Length -gt 10000) {
+                return $cmd.Source
+            }
+        }
+    } catch {}
+    
+    return $null
+}
 
 function Step-Start { param($Num, $Label)
     Write-Host ""
@@ -32,12 +138,16 @@ if (-not $HTTP_PROXY) {
 }
 if ($HTTP_PROXY) { Write-Info "Proxy detected -- set `$env:HTTP_PROXY if downloads fail" }
 
-$ROOT_DIR = Split-Path -Parent $MyInvocation.MyCommand.Path
+if ($RootDir -and (Test-Path $RootDir)) {
+    $ROOT_DIR = Resolve-Path $RootDir | Select-Object -ExpandProperty Path
+} else {
+    $ROOT_DIR = Split-Path -Parent $MyInvocation.MyCommand.Path
+}
 $FRONTEND_DIR = Join-Path $ROOT_DIR "frontend"
 $PYTHON_DIR = Join-Path (Join-Path $FRONTEND_DIR "server") "python"
 $VENV_DIR = Join-Path $PYTHON_DIR ".venv"
 
-$TOTAL_STEPS = 7
+$TOTAL_STEPS = 6
 
 # ---- UNC path check (backup: setup.bat handles this for normal usage) ----
 $scriptPath = $MyInvocation.MyCommand.Path
@@ -58,105 +168,14 @@ Write-Host "  Self-Service Cafeteria - Windows Setup" -ForegroundColor Cyan
 Write-Host "============================================" -ForegroundColor Cyan
 
 # ======================================================
-# Step 0: Terminal beautification
+# Step 0: Prerequisites
 # ======================================================
-Step-Start 0 "Terminal beautification"
-
-# --- JetBrainsMono Nerd Font ---
-$FONT_DIR = "$env:LOCALAPPDATA\Microsoft\Windows\Fonts"
-$FONT_NAME = "JetBrainsMonoNerdFont-Regular.ttf"
-$FONT_INSTALLED = Test-Path (Join-Path $FONT_DIR $FONT_NAME)
-
-if (-not $FONT_INSTALLED) {
-    Write-Info "Downloading JetBrainsMono Nerd Font..."
-    $url = "https://github.com/ryanoasis/nerd-fonts/releases/download/v3.3.0/JetBrainsMono.zip"
-    $zip = "$env:TEMP\JetBrainsMono.zip"
-    Invoke-WebRequest -Uri $url -OutFile $zip -UseBasicParsing
-    Expand-Archive -Path $zip -DestinationPath "$env:TEMP\JetBrainsMono" -Force
-    if (-not (Test-Path $FONT_DIR)) { New-Item -ItemType Directory -Path $FONT_DIR -Force | Out-Null }
-    Get-ChildItem "$env:TEMP\JetBrainsMono\*.ttf" | ForEach-Object {
-        Copy-Item $_.FullName -Destination $FONT_DIR -Force
-        $regName = "JetBrainsMono Nerd Font (TrueType)"
-        if (-not (Get-ItemProperty "HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts" -Name $regName -ErrorAction SilentlyContinue)) {
-            New-ItemProperty -Path "HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts" -Name $regName -Value $_.Name -PropertyType String -Force | Out-Null
-        }
-    }
-    Remove-Item "$env:TEMP\JetBrainsMono" -Recurse -Force -ErrorAction SilentlyContinue
-    Write-Ok "JetBrainsMono Nerd Font installed"
-} else {
-    Write-Ok "JetBrainsMono Nerd Font already installed"
-}
-
-# --- Windows Terminal Catppuccin Mocha theme ---
-$TERMINAL_SETTINGS = "$env:LOCALAPPDATA\Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json"
-$WT_INSTALLED = Test-Path $TERMINAL_SETTINGS
-
-if ($WT_INSTALLED) {
-    try {
-        $settings = Get-Content $TERMINAL_SETTINGS -Raw | ConvertFrom-Json
-
-        # Add Catppuccin Mocha scheme if missing
-        $schemeName = "Catppuccin Mocha"
-        $schemeExists = $settings.schemes | Where-Object { $_.name -eq $schemeName }
-        if (-not $schemeExists) {
-            $catppuccin = @{
-                name = $schemeName
-                background = "#1E1E2E"
-                foreground = "#CDD6F4"
-                cursorColor = "#F5E0DC"
-                selectionBackground = "#585B70"
-                black = "#45475A"
-                red = "#F38BA8"
-                green = "#A6E3A1"
-                yellow = "#F9E2AF"
-                blue = "#89B4FA"
-                purple = "#F5C2E7"
-                cyan = "#94E2D5"
-                white = "#BAC2DE"
-                brightBlack = "#585B70"
-                brightRed = "#F38BA8"
-                brightGreen = "#A6E3A1"
-                brightYellow = "#F9E2AF"
-                brightBlue = "#89B4FA"
-                brightPurple = "#F5C2E7"
-                brightCyan = "#94E2D5"
-                brightWhite = "#A6ADC8"
-            }
-            $settings.schemes += $catppuccin
-        }
-
-        # Update defaults with font + scheme
-        if ($settings.profiles.defaults -eq $null) {
-            $settings.profiles | Add-Member -Name "defaults" -Value @{} -MemberType NoteProperty
-        }
-        $settings.profiles.defaults.colorScheme = $schemeName
-        $settings.profiles.defaults.font = @{
-            face = "JetBrainsMono Nerd Font Mono"
-            size = 10
-        }
-        $settings.profiles.defaults.opacity = 80
-        $settings.profiles.defaults.useAcrylic = $true
-        $settings.profiles.defaults.cursorShape = "filledBox"
-        $settings.profiles.defaults.intenseTextStyle = "all"
-
-        $settings | ConvertTo-Json -Depth 10 | Set-Content $TERMINAL_SETTINGS
-        Write-Ok "Windows Terminal themed: Catppuccin Mocha + JetBrainsMono"
-    } catch {
-        Write-Warn "Could not configure Windows Terminal theme ($($_.Exception.Message))"
-    }
-} else {
-    Write-Warn "Windows Terminal not found - install from Microsoft Store for the pretty theme"
-}
-Step-Done
-
-# ======================================================
-# Step 1: Prerequisites
-# ======================================================
-Step-Start 1 "Prerequisites (Node.js, pnpm, Python)"
+Step-Start 0 "Prerequisites (Node.js, pnpm, Python)"
 
 # --- Node.js ---
 $NODE_OK = $false
 try {
+    Refresh-Path
     $NODE_VER = node --version
     $NODE_MAJOR = [int]($NODE_VER -replace '[v.]','' -split ' ')[0]
     if ($NODE_MAJOR -ge 18) {
@@ -166,7 +185,23 @@ try {
         Write-Warn "Node.js $NODE_VER (Node 18+ recommended)"
     }
 } catch {
-    Write-Warn "Node.js not found"
+    # Try to find it manually in common locations
+    $foundNode = Find-NodeExe
+    if ($foundNode) {
+        $nodeDir = Split-Path -Parent $foundNode
+        $env:Path = "$nodeDir;$env:Path"
+        try {
+            $NODE_VER = node --version
+            $NODE_MAJOR = [int]($NODE_VER -replace '[v.]','' -split ' ')[0]
+            if ($NODE_MAJOR -ge 18) {
+                Write-Ok "Node.js $NODE_VER (found at $foundNode)"
+                $NODE_OK = $true
+            }
+        } catch {}
+    }
+    if (-not $NODE_OK) {
+        Write-Warn "Node.js not found"
+    }
 }
 if (-not $NODE_OK) {
     Write-Info "Downloading Node.js 22 LTS..."
@@ -175,8 +210,32 @@ if (-not $NODE_OK) {
         $msi = "$env:TEMP\node-install.msi"
         Invoke-WebRequest -Uri $url -OutFile $msi -UseBasicParsing
         Start-Process msiexec.exe -Wait -ArgumentList "/i $msi /qn"
-        $env:Path = [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")
-        Write-Ok "Node.js installed (restart terminal to use)"
+        Write-Ok "Node.js MSI installed"
+        
+        # Wait a moment for MSI to finish writing registry
+        Start-Sleep -Seconds 2
+        
+        # Refresh PATH from registry AND update current process
+        Refresh-Path
+        
+        # Try to find node.exe in common locations
+        $foundNode = Find-NodeExe
+        if ($foundNode) {
+            $nodeDir = Split-Path -Parent $foundNode
+            $env:Path = "$nodeDir;$env:Path"
+            Write-Ok "Node.js added to PATH ($nodeDir)"
+            
+            # Verify it works
+            try {
+                $ver = node --version
+                Write-Ok "Node.js $ver verified"
+                $NODE_OK = $true
+            } catch {
+                Write-Warn "Node.js installed but verification failed"
+            }
+        } else {
+            Write-Warn "Node.js installed but could not find node.exe"
+        }
     } catch {
         Write-Fail "Node.js install failed. Download from https://nodejs.org"
     }
@@ -197,9 +256,21 @@ try {
     if (-not (Get-Command pnpm -ErrorAction SilentlyContinue)) {
         try { npm install -g pnpm } catch { }
     }
+
+    # Refresh PATH in current session (pnpm installer updates User PATH)
+    Refresh-Path
+
+    # If still not found, add common pnpm location explicitly
+    if (-not (Get-Command pnpm -ErrorAction SilentlyContinue)) {
+        $PNPM_DIR = Join-Path $env:LOCALAPPDATA "pnpm"
+        if (Test-Path $PNPM_DIR) {
+            $env:Path = "$PNPM_DIR;$env:Path"
+        }
+    }
+
     try {
-        Write-Ok "pnpm $(pnpm --version) installed"
-        Write-Info "Restart your terminal if pnpm is not on PATH"
+        $PNPM_VER = pnpm --version
+        Write-Ok "pnpm $PNPM_VER installed"
     } catch {
         Write-Warn "pnpm install failed. Try: npm install -g pnpm"
     }
@@ -208,54 +279,95 @@ try {
 # --- Python ---
 $FACE_ENABLED = $true
 $PYTHON_CMD = ""
-try {
-    $PY_VER = python --version 2>&1
-    Write-Ok "$PY_VER"
-    $PYTHON_CMD = "python"
-} catch {
-    try {
-        $PY_VER = python3 --version 2>&1
-        Write-Ok "$PY_VER"
-        $PYTHON_CMD = "python3"
-    } catch {
-        Write-Warn "Python not found - installing..."
+$PYTHON_FOUND = $false
+
+function Test-PythonAvailable {
+    # First try to find real python.exe (not WindowsApps stub)
+    $found = Find-PythonExe
+    if ($found) {
         try {
-            if (Get-Command winget -ErrorAction SilentlyContinue) {
-                winget install --silent Python.Python.3.12 --accept-package-agreements 2>&1 | Out-Null
+            $ver = & $found --version 2>&1
+            if ($ver -match "Python") {
+                return @{ Found = $true; Cmd = "python"; Ver = $ver; Path = $found }
             }
-            $env:Path = [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")
-            $PY_VER = python --version 2>&1
-            if ($?) {
-                Write-Ok "$PY_VER (via winget)"
-                $PYTHON_CMD = "python"
-            } else {
-                Write-Info "Downloading Python 3.12 from python.org..."
-                $url = "https://www.python.org/ftp/python/3.12.9/python-3.12.9-amd64.exe"
-                $exe = "$env:TEMP\python-install.exe"
-                Invoke-WebRequest -Uri $url -OutFile $exe -UseBasicParsing
-                Start-Process $exe -Wait -ArgumentList "/quiet InstallAllUsers=1 PrependPath=1"
-                $env:Path = [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")
-                $PY_VER = python --version 2>&1
-                if ($?) {
-                    Write-Ok "$PY_VER (from python.org)"
-                    $PYTHON_CMD = "python"
-                } else {
-                    throw "Python install failed"
-                }
+        } catch {}
+    }
+    
+    # Also try python3 command (skip WindowsApps)
+    try {
+        $cmd = Get-Command python3 -ErrorAction Stop
+        if ($cmd.Source -notlike "*WindowsApps*") {
+            $ver = & $cmd.Source --version 2>&1
+            if ($ver -match "Python") {
+                return @{ Found = $true; Cmd = "python3"; Ver = $ver; Path = $cmd.Source }
             }
-        } catch {
-            Write-Warn "Could not install Python automatically."
-            Write-Warn "Download from https://python.org and re-run."
-            $FACE_ENABLED = $false
         }
+    } catch {}
+    
+    return @{ Found = $false }
+}
+
+# Check if Python is already available
+$pythonCheck = Test-PythonAvailable
+if ($pythonCheck.Found) {
+    Write-Ok "$($pythonCheck.Ver)"
+    $PYTHON_CMD = $pythonCheck.Path
+    $PYTHON_FOUND = $true
+} else {
+    Write-Warn "Python not found - installing..."
+    
+    # Download and install Python directly from python.org (most reliable)
+    try {
+        Write-Info "Downloading Python 3.12 from python.org..."
+        $url = "https://www.python.org/ftp/python/3.12.9/python-3.12.9-amd64.exe"
+        $exe = "$env:TEMP\python-install.exe"
+        Invoke-WebRequest -Uri $url -OutFile $exe -UseBasicParsing
+        
+        Write-Info "Installing Python (this may take a minute)..."
+        # Use InstallAllUsers=1 and PrependPath=1 to add to system PATH
+        $proc = Start-Process $exe -ArgumentList "/quiet InstallAllUsers=1 PrependPath=1 Include_test=0 Include_pip=1 InstallLauncherAllUsers=1" -Wait -PassThru
+        
+        Remove-Item $exe -ErrorAction SilentlyContinue
+        
+        if ($proc.ExitCode -eq 0) {
+            Write-Ok "Python installer completed successfully"
+        } else {
+            Write-Warn "Python installer exited with code $($proc.ExitCode)"
+        }
+        
+        # Give Windows a moment to finish the install
+        Start-Sleep -Seconds 3
+        
+        # Refresh PATH
+        Refresh-Path
+        
+    } catch {
+        Write-Warn "Could not download/install Python: $($_.Exception.Message)"
+    }
+    
+    # Now search for the real Python installation
+    $foundPython = Find-PythonExe
+    if ($foundPython) {
+        $PY_VER = & $foundPython --version 2>&1
+        Write-Ok "$PY_VER (found at $foundPython)"
+        $PYTHON_CMD = $foundPython
+        $PYTHON_FOUND = $true
+        # Add to PATH for this session
+        $pythonDir = Split-Path -Parent $foundPython
+        $env:Path = "$pythonDir;$env:Path"
+        [System.Environment]::SetEnvironmentVariable("Path", $env:Path, [System.EnvironmentVariableTarget]::Process)
+    } else {
+        Write-Warn "Could not locate python.exe after installation."
+        Write-Warn "Download from https://python.org and re-run."
+        $FACE_ENABLED = $false
     }
 }
 Step-Done
 
 # ======================================================
-# Step 2: Environment config
+# Step 1: Environment config
 # ======================================================
-Step-Start 2 "Environment config"
+Step-Start 1 "Environment config"
 
 $ENV_FILE = Join-Path $FRONTEND_DIR ".env"
 if (-not (Test-Path $ENV_FILE)) {
@@ -274,9 +386,9 @@ if (-not (Test-Path $ENV_FILE)) {
 Step-Done
 
 # ======================================================
-# Step 3: Python venv + packages
+# Step 2: Python virtual environment + packages
 # ======================================================
-Step-Start 3 "Python virtual environment + packages"
+Step-Start 2 "Python virtual environment + packages"
 
 if ($FACE_ENABLED) {
     $CUDA_AVAILABLE = $false
@@ -496,9 +608,9 @@ print(out_path, flush=True)
 Step-Done
 
 # ======================================================
-# Step 4: Insightface model
+# Step 3: Face recognition model download
 # ======================================================
-Step-Start 4 "Face recognition model download"
+Step-Start 3 "Face recognition model download"
 
     if ($FACE_ENABLED) {
     $MODEL_CHECK_DIR = Join-Path (Join-Path $HOME ".insightface") "models" | Join-Path -ChildPath "buffalo_l"
@@ -584,9 +696,19 @@ print('  Done', flush=True)
 Step-Done
 
 # ======================================================
-# Step 5: Node.js dependencies
+# Step 4: Node.js dependencies
 # ======================================================
-Step-Start 5 "Node.js dependencies (pnpm install)"
+Step-Start 4 "Node.js dependencies (pnpm install)"
+
+# Ensure pnpm is on PATH before proceeding
+if (-not (Get-Command pnpm -ErrorAction SilentlyContinue)) {
+    $env:Path = [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")
+    $PNPM_DIR = Join-Path $env:LOCALAPPDATA "pnpm"
+    if (Test-Path $PNPM_DIR) { $env:Path = "$PNPM_DIR;$env:Path" }
+}
+if (-not (Get-Command pnpm -ErrorAction SilentlyContinue)) {
+    Write-Fail "pnpm not found. Please restart your terminal and run setup again."
+}
 
 Push-Location $FRONTEND_DIR
 Write-Info "Running pnpm install..."
@@ -595,13 +717,22 @@ $ErrorActionPreference = "Continue"
 
 Write-Host "    installing dependencies..." -ForegroundColor Gray
 
+$PNPM_SUCCESS = $false
+
+# First attempt: pnpm install
+Write-Host "    installing with pnpm..." -ForegroundColor Gray
 & pnpm install --node-linker=hoisted --no-frozen-lockfile --reporter append-only 2>&1 | ForEach-Object {
     $t = $_.ToString().Trim()
     if ($t) { Write-Host "    $t" -ForegroundColor Gray }
 }
 
-if ($LASTEXITCODE -ne 0) {
-    Write-Warn "pnpm install failed -- retrying with fresh lockfile and node_modules..."
+if ($LASTEXITCODE -eq 0) {
+    $PNPM_SUCCESS = $true
+    Write-Ok "pnpm install completed"
+} else {
+    Write-Warn "pnpm install failed (libuv bug on Windows) -- trying with npm fallback..."
+    
+    # Clean up for fresh start
     if (Test-Path "pnpm-lock.yaml") {
         Write-Host "    deleting old lockfile..." -ForegroundColor Gray
         Remove-Item "pnpm-lock.yaml" -Force
@@ -613,11 +744,20 @@ if ($LASTEXITCODE -ne 0) {
         Remove-Item -Recurse -Force "node_modules" -ErrorAction SilentlyContinue
         Remove-Item -Recurse -Force "$env:TEMP\_setup_empty" -ErrorAction SilentlyContinue
     }
-    & pnpm install --node-linker=hoisted --no-frozen-lockfile --reporter append-only 2>&1 | ForEach-Object {
+    
+    # Fallback to npm install
+    Write-Host "    installing with npm (fallback)..." -ForegroundColor Gray
+    & npm install 2>&1 | ForEach-Object {
         $t = $_.ToString().Trim()
         if ($t) { Write-Host "    $t" -ForegroundColor Gray }
     }
-    if ($LASTEXITCODE -ne 0) { Write-Fail "pnpm install failed after retry" }
+    
+    if ($LASTEXITCODE -eq 0) {
+        $PNPM_SUCCESS = $true
+        Write-Ok "npm install completed (pnpm fallback)"
+    } else {
+        Write-Fail "Both pnpm and npm install failed"
+    }
 }
 
 $ErrorActionPreference = "Stop"
@@ -627,9 +767,9 @@ Pop-Location
 Step-Done
 
 # ======================================================
-# Step 6: Summary
+# Step 5: Summary
 # ======================================================
-Step-Start 6 "Summary"
+Step-Start 5 "Summary"
 Write-Host ""
 if (Test-Path (Join-Path $FRONTEND_DIR "node_modules")) { Write-Ok "Node modules installed" }
 if (Test-Path $ENV_FILE) { Write-Ok "Environment file present" }
@@ -637,17 +777,13 @@ if (Test-Path $VENV_DIR) { Write-Ok "Python virtual environment ready" }
 $MODEL_DIR = Join-Path (Join-Path $HOME ".insightface") "models"
 $MODEL_DIR = Join-Path $MODEL_DIR "buffalo_l"
 if (Test-Path $MODEL_DIR) { Write-Ok "Face recognition model cached" }
-if (Test-Path $FONT_DIR) {
-    $check = Join-Path $FONT_DIR $FONT_NAME
-    if (Test-Path $check) { Write-Ok "JetBrainsMono Nerd Font installed" }
-}
 Write-Host ""
 Write-Host "======= Everything ready =======" -ForegroundColor Green
 Write-Host ""
 Step-Done
 
 # ======================================================
-# Step 7: Launch dev server
+# Step 6: Launch dev server
 # ======================================================
 if ($SkipLaunch) {
     Write-Host "SkipLaunch flag set -- dev server not started." -ForegroundColor Yellow
