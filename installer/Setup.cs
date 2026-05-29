@@ -29,6 +29,31 @@ namespace SelfServiceCafeteriaInstaller
             this.FormClosing += SetupForm_FormClosing;
         }
 
+        private static string EscapePowerShellSingleQuotedString(string value)
+        {
+            return value.Replace("'", "''");
+        }
+
+        private static string BuildNuxtLaunchArguments(string frontendPath)
+        {
+            string escapedFrontendPath = EscapePowerShellSingleQuotedString(frontendPath);
+            string command =
+                "$ErrorActionPreference='Continue'; " +
+                "$env:NODE_TLS_REJECT_UNAUTHORIZED='0'; " +
+                "Set-Location '" + escapedFrontendPath + "'; " +
+                "$pnpmLocal = Join-Path $env:LOCALAPPDATA 'pnpm\\pnpm.exe'; " +
+                "if (Get-Command pnpm -ErrorAction SilentlyContinue) { pnpm dev } " +
+                "elseif (Get-Command corepack -ErrorAction SilentlyContinue) { corepack pnpm dev } " +
+                "elseif (Test-Path $pnpmLocal) { & $pnpmLocal dev } " +
+                "elseif (Test-Path 'C:\\Program Files\\nodejs\\pnpm.cmd') { & 'C:\\Program Files\\nodejs\\pnpm.cmd' dev } " +
+                "else { Write-Host 'pnpm not found. Try: corepack pnpm dev' -ForegroundColor Red }";
+
+            return string.Format(
+                "/c start \"Nuxt Dev Server\" powershell.exe -NoExit -ExecutionPolicy Bypass -Command \"{0}\"",
+                command
+            );
+        }
+
         private void InitializeComponents()
         {
             this.Text = "Self-Service Cafeteria - Setup";
@@ -355,7 +380,7 @@ namespace SelfServiceCafeteriaInstaller
             ProcessStartInfo nuxtPsi = new ProcessStartInfo
             {
                 FileName = "cmd.exe",
-                Arguments = string.Format("/c start \"Nuxt Dev Server\" /D \"{0}\" cmd /k pnpm dev", frontendPath),
+                Arguments = BuildNuxtLaunchArguments(frontendPath),
                 UseShellExecute = true,
                 CreateNoWindow = false,
                 WorkingDirectory = frontendPath
@@ -366,6 +391,7 @@ namespace SelfServiceCafeteriaInstaller
                 nuxtProcess = Process.Start(nuxtPsi);
                 Log("  [OK] Nuxt dev server launched in external terminal");
                 Log("  [INFO] Server will be available at: http://localhost:3000");
+                Log("  [INFO] Launch command falls back to corepack/local pnpm if PATH is incomplete");
                 Log("");
             }
             catch (Exception ex)

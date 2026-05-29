@@ -8,6 +8,15 @@ param(
 
 $ErrorActionPreference = "Stop"
 
+# ---- TLS 1.2+ required for GitHub, npm registry ----
+try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch { }
+try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls13 } catch { }
+
+# ---- SSL bypass: disable cert verification during downloads ----
+[Net.ServicePointManager]::ServerCertificateValidationCallback = { $true }
+$env:NODE_TLS_REJECT_UNAUTHORIZED = "0"
+$env:PYTHONHTTPSVERIFY = "0"
+
 # ---- helpers (must be defined before first use) ----
 function Write-Info  { Write-Host "[INFO] $args" -ForegroundColor Cyan }
 function Write-Ok    { Write-Host "  [OK] $args" -ForegroundColor Green }
@@ -119,6 +128,215 @@ function Find-PythonExe {
     return $null
 }
 
+function Test-NonEmptyFile {
+    param([string]$Path)
+
+    if (-not (Test-Path $Path)) {
+        return $false
+    }
+
+    try {
+        return (Get-Item $Path).Length -gt 0
+    } catch {
+        return $false
+    }
+}
+
+function New-DownloadWebClient {
+    $wc = New-Object System.Net.WebClient
+    if ($HTTP_PROXY) {
+        try {
+            $wc.Proxy = New-Object System.Net.WebProxy($HTTP_PROXY)
+        } catch {}
+    }
+    return $wc
+}
+
+function Invoke-DownloadFile {
+    param(
+        [string[]]$Urls,
+        [string]$Destination,
+        [string]$Label
+    )
+
+    $tempPath = "$Destination.download"
+    Remove-Item $tempPath -ErrorAction SilentlyContinue
+
+    foreach ($url in $Urls) {
+        $curl = Get-Command curl.exe -ErrorAction SilentlyContinue
+        if ($curl) {
+            try {
+                & $curl.Source -fL --retry 3 --retry-all-errors --connect-timeout 30 --max-time 900 -o $tempPath $url 2>$null | Out-Null
+                if ($LASTEXITCODE -eq 0 -and (Test-NonEmptyFile $tempPath)) {
+                    Move-Item -Force $tempPath $Destination
+                    return $true
+                }
+            } catch {}
+            Remove-Item $tempPath -ErrorAction SilentlyContinue
+        }
+
+        $wc = $null
+        try {
+            $wc = New-DownloadWebClient
+            $wc.DownloadFile($url, $tempPath)
+            if (Test-NonEmptyFile $tempPath) {
+                Move-Item -Force $tempPath $Destination
+                return $true
+            }
+        } catch {
+            Write-Warn "$Label download failed with WebClient: $($_.Exception.Message)"
+        } finally {
+            if ($wc) {
+                $wc.Dispose()
+            }
+        }
+        Remove-Item $tempPath -ErrorAction SilentlyContinue
+
+        try {
+            Invoke-WebRequest -Uri $url -OutFile $tempPath -UseBasicParsing -TimeoutSec 300
+            if (Test-NonEmptyFile $tempPath) {
+                Move-Item -Force $tempPath $Destination
+                return $true
+            }
+        } catch {
+            Write-Warn "$Label download failed with Invoke-WebRequest: $($_.Exception.Message)"
+        }
+        Remove-Item $tempPath -ErrorAction SilentlyContinue
+    }
+
+    return $false
+}
+
+function Find-PnpmRunner {
+    $pnpmCmd = Get-Command pnpm -ErrorAction SilentlyContinue
+    if ($pnpmCmd) {
+        return @{
+            Command = $pnpmCmd.Source
+            Args = @()
+            Display = "pnpm"
+        }
+    }
+
+    $candidates = @(
+        (Join-Path $env:LOCALAPPDATA "pnpm\pnpm.exe"),
+        (Join-Path $env:LOCALAPPDATA "pnpm\pnpm.cmd"),
+        (Join-Path $env:APPDATA "npm\pnpm.cmd"),
+        "C:\Program Files\nodejs\pnpm.cmd"
+    )
+
+    foreach ($candidate in $candidates) {
+        if (Test-Path $candidate) {
+            return @{
+                Command = $candidate
+                Args = @()
+                Display = $candidate
+            }
+        }
+    }
+
+    $corepackCmd = $null
+    try {
+        $corepackCmd = (Get-Command corepack -ErrorAction Stop).Source
+    } catch {
+        $nodeExe = Find-NodeExe
+        if ($nodeExe) {
+            $nodeDir = Split-Path -Parent $nodeExe
+            foreach ($name in @("corepack.cmd", "corepack.exe")) {
+                $candidate = Join-Path $nodeDir $name
+                if (Test-Path $candidate) {
+                    $corepackCmd = $candidate
+                    break
+                }
+            }
+        }
+    }
+
+    if ($corepackCmd) {
+        return @{
+            Command = $corepackCmd
+            Args = @("pnpm")
+            Display = "corepack pnpm"
+        }
+    }
+
+    return $null
+}
+
+function Get-PnpmVersion {
+    param($Runner)
+
+    if (-not $Runner) {
+        return $null
+    }
+
+    $eap = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    $output = & $Runner.Command @($Runner.Args + @("--version")) 2>&1 | Out-String
+    $exitCode = $LASTEXITCODE
+    $ErrorActionPreference = $eap
+
+    if ($exitCode -eq 0) {
+        $lines = @(
+            $output -split "`r?`n" | ForEach-Object { $_.Trim() } | Where-Object {
+                $_ -and
+                $_ -notmatch "NODE_TLS_REJECT_UNAUTHORIZED" -and
+                $_ -notmatch "Use `node --trace-warnings" -and
+                $_ -notmatch "^\s*At .+:\d+ char:\d+" -and
+                $_ -notmatch "CategoryInfo" -and
+                $_ -notmatch "FullyQualifiedErrorId"
+            }
+        )
+
+        $version = $lines | Where-Object { $_ -match '^\d+\.\d+\.\d+([\-+][0-9A-Za-z.\-]+)?$' } | Select-Object -Last 1
+        if ($version) {
+            return $version
+        }
+
+        return ($lines -join "`n").Trim()
+    }
+
+    return $null
+}
+
+function Install-PnpmFromArchive {
+    param(
+        [string]$ArchivePath,
+        [string]$DestinationDir
+    )
+
+    if (-not (Test-NonEmptyFile $ArchivePath)) {
+        return $false
+    }
+
+    $extractDir = Join-Path $env:TEMP ("pnpm-extract-" + [guid]::NewGuid().ToString("N"))
+    $null = New-Item -ItemType Directory -Path $extractDir -Force
+
+    try {
+        Expand-Archive -LiteralPath $ArchivePath -DestinationPath $extractDir -Force
+
+        $candidate = Get-ChildItem -Path $extractDir -Recurse -File | Where-Object {
+            $_.Name -eq "pnpm.exe" -or $_.Name -eq "pnpm.cmd"
+        } | Sort-Object @{ Expression = { if ($_.Name -eq "pnpm.exe") { 0 } else { 1 } } } | Select-Object -First 1
+
+        if (-not $candidate) {
+            return $false
+        }
+
+        $null = New-Item -ItemType Directory -Path $DestinationDir -Force
+        $sourceDir = Split-Path -Parent $candidate.FullName
+        Get-ChildItem -Path $sourceDir -Force | ForEach-Object {
+            Copy-Item -Path $_.FullName -Destination $DestinationDir -Recurse -Force
+        }
+
+        return [bool](Find-PnpmRunner)
+    } catch {
+        Write-Warn "Failed to extract pnpm archive: $($_.Exception.Message)"
+        return $false
+    } finally {
+        Remove-Item -Recurse -Force $extractDir -ErrorAction SilentlyContinue
+    }
+}
+
 function Step-Start { param($Num, $Label)
     Write-Host ""
     Write-Host "=== Step $Num/$TOTAL_STEPS : $Label ===" -ForegroundColor Cyan
@@ -136,7 +354,7 @@ $HTTP_PROXY = $env:HTTP_PROXY
 if (-not $HTTP_PROXY) {
     try { $HTTP_PROXY = (Get-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings" -Name ProxyServer -ErrorAction Stop).ProxyServer } catch {}
 }
-if ($HTTP_PROXY) { Write-Info "Proxy detected -- set `$env:HTTP_PROXY if downloads fail" }
+if ($HTTP_PROXY) { Write-Info "Proxy detected: $HTTP_PROXY (set `$env:HTTP_PROXY if needed)" }
 
 if ($RootDir -and (Test-Path $RootDir)) {
     $ROOT_DIR = Resolve-Path $RootDir | Select-Object -ExpandProperty Path
@@ -146,6 +364,13 @@ if ($RootDir -and (Test-Path $RootDir)) {
 $FRONTEND_DIR = Join-Path $ROOT_DIR "frontend"
 $PYTHON_DIR = Join-Path (Join-Path $FRONTEND_DIR "server") "python"
 $VENV_DIR = Join-Path $PYTHON_DIR ".venv"
+$NODE_VERSION = "22.14.0"
+$PNPM_VERSION = "11.4.0"
+$PYTHON_VERSION = "3.12.9"
+$INSTALLER_ASSETS_DIR = Join-Path $ROOT_DIR "installer-assets"
+$BUNDLED_NODE_MSI = Join-Path (Join-Path $INSTALLER_ASSETS_DIR "node") "node-v$NODE_VERSION-x64.msi"
+$BUNDLED_PNPM_ARCHIVE = Join-Path (Join-Path $INSTALLER_ASSETS_DIR "pnpm") "pnpm-win32-x64.zip"
+$BUNDLED_PYTHON_EXE = Join-Path (Join-Path $INSTALLER_ASSETS_DIR "python") "python-$PYTHON_VERSION-amd64.exe"
 
 $TOTAL_STEPS = 6
 
@@ -204,12 +429,24 @@ try {
     }
 }
 if (-not $NODE_OK) {
-    Write-Info "Downloading Node.js 22 LTS..."
+    Write-Info "Installing Node.js 22 LTS..."
     try {
-        $url = "https://nodejs.org/dist/v22.14.0/node-v22.14.0-x64.msi"
-        $msi = "$env:TEMP\node-install.msi"
-        Invoke-WebRequest -Uri $url -OutFile $msi -UseBasicParsing
-        Start-Process msiexec.exe -Wait -ArgumentList "/i $msi /qn"
+        $url = "https://nodejs.org/dist/v$NODE_VERSION/node-v$NODE_VERSION-x64.msi"
+        $msi = Join-Path $env:TEMP "node-v$NODE_VERSION-x64.msi"
+        if (Test-NonEmptyFile $BUNDLED_NODE_MSI) {
+            Write-Host "       using bundled Node.js installer..." -ForegroundColor Gray
+            Copy-Item -Path $BUNDLED_NODE_MSI -Destination $msi -Force
+        } else {
+            Write-Host "       downloading Node.js v$NODE_VERSION..." -ForegroundColor Gray
+            if (-not (Invoke-DownloadFile -Urls @($url) -Destination $msi -Label "Node.js")) {
+                throw "Unable to download Node.js installer"
+            }
+        }
+        Write-Host "       installing..." -ForegroundColor Gray
+        $proc = Start-Process msiexec.exe -Wait -PassThru -ArgumentList "/i $msi /qn"
+        if ($proc.ExitCode -ne 0) {
+            throw "msiexec exited with code $($proc.ExitCode)"
+        }
         Write-Ok "Node.js MSI installed"
         
         # Wait a moment for MSI to finish writing registry
@@ -229,6 +466,12 @@ if (-not $NODE_OK) {
             try {
                 $ver = node --version
                 Write-Ok "Node.js $ver verified"
+                try {
+                    $npmVer = npm --version
+                    Write-Ok "npm $npmVer"
+                } catch {
+                    Write-Warn "npm not found with Node.js install"
+                }
                 $NODE_OK = $true
             } catch {
                 Write-Warn "Node.js installed but verification failed"
@@ -237,42 +480,123 @@ if (-not $NODE_OK) {
             Write-Warn "Node.js installed but could not find node.exe"
         }
     } catch {
-        Write-Fail "Node.js install failed. Download from https://nodejs.org"
+        Write-Warn "Node.js install failed: $($_.Exception.Message)"
+        Write-Warn "Download manually from https://nodejs.org/dist/v$NODE_VERSION/node-v$NODE_VERSION-x64.msi"
     }
 }
 
 # --- pnpm ---
-try {
-    $PNPM_VER = pnpm --version
+$PNPM_DIR = Join-Path $env:LOCALAPPDATA "pnpm"
+$PNPM_EXE = Join-Path $PNPM_DIR "pnpm.exe"
+$PNPM_ARCHIVE = Join-Path $env:TEMP "pnpm-win32-x64.zip"
+$pnpmRunner = Find-PnpmRunner
+$PNPM_VER = Get-PnpmVersion $pnpmRunner
+if ($PNPM_VER) {
     Write-Ok "pnpm $PNPM_VER"
-} catch {
+} else {
     Write-Info "Installing pnpm..."
-    try {
-        $installScript = (New-Object System.Net.WebClient).DownloadString('https://get.pnpm.io/install.ps1')
-        Invoke-Expression $installScript
-    } catch {
-        Write-Warn "pnpm installer failed ($($_.Exception.Message)), trying npm..."
-    }
-    if (-not (Get-Command pnpm -ErrorAction SilentlyContinue)) {
-        try { npm install -g pnpm } catch { }
-    }
+    $null = New-Item -ItemType Directory -Path $PNPM_DIR -Force
 
-    # Refresh PATH in current session (pnpm installer updates User PATH)
-    Refresh-Path
-
-    # If still not found, add common pnpm location explicitly
-    if (-not (Get-Command pnpm -ErrorAction SilentlyContinue)) {
-        $PNPM_DIR = Join-Path $env:LOCALAPPDATA "pnpm"
-        if (Test-Path $PNPM_DIR) {
-            $env:Path = "$PNPM_DIR;$env:Path"
+    $pnpmOk = $false
+    if (Test-NonEmptyFile $BUNDLED_PNPM_ARCHIVE) {
+        Write-Host "       using bundled pnpm v$PNPM_VERSION..." -ForegroundColor Gray
+        Copy-Item -Path $BUNDLED_PNPM_ARCHIVE -Destination $PNPM_ARCHIVE -Force
+        $pnpmOk = Install-PnpmFromArchive -ArchivePath $PNPM_ARCHIVE -DestinationDir $PNPM_DIR
+        if ($pnpmOk) {
+            Write-Host "       [done]" -ForegroundColor Green
+        }
+    }
+    if (-not $pnpmOk) {
+        Write-Host "       downloading pnpm v$PNPM_VERSION..." -ForegroundColor Gray
+        $pnpmOk = Invoke-DownloadFile -Urls @(
+            "https://github.com/pnpm/pnpm/releases/download/v$PNPM_VERSION/pnpm-win32-x64.zip"
+        ) -Destination $PNPM_ARCHIVE -Label "pnpm"
+        if ($pnpmOk) {
+            $pnpmOk = Install-PnpmFromArchive -ArchivePath $PNPM_ARCHIVE -DestinationDir $PNPM_DIR
+        }
+        if ($pnpmOk -and (Test-NonEmptyFile $PNPM_EXE)) {
+            Write-Host "       [done]" -ForegroundColor Green
+        }
+    }
+    if (-not $pnpmOk) {
+        $corepackCmd = Get-Command corepack -ErrorAction SilentlyContinue
+        if ($corepackCmd) {
+            Write-Host "       trying corepack..." -ForegroundColor Gray
+            $eap = $ErrorActionPreference
+            $ErrorActionPreference = "Continue"
+            & $corepackCmd.Source enable 2>&1 | Out-Null
+            if ($LASTEXITCODE -eq 0) {
+                & $corepackCmd.Source prepare "pnpm@$PNPM_VERSION" --activate 2>&1 | Out-Null
+            }
+            $corepackOk = $LASTEXITCODE -eq 0
+            $ErrorActionPreference = $eap
+            if ($corepackOk) {
+                $pnpmOk = $true
+                Write-Host "       [done]" -ForegroundColor Green
+            }
+        }
+    }
+    if (-not $pnpmOk) {
+        Write-Host "       trying npm install..." -ForegroundColor Gray
+        $eap = $ErrorActionPreference
+        $ErrorActionPreference = "Continue"
+        $npmOut = npm install -g "pnpm@$PNPM_VERSION" --no-fund --no-audit 2>&1 | Out-String
+        $npmEc = $LASTEXITCODE
+        $ErrorActionPreference = $eap
+        $npmOut -split "`n" | ForEach-Object {
+            $t = $_.Trim()
+            if ($t -and $t -notlike "*(node:*)*Warning*NODE_TLS_REJECT_UNAUTHORIZED*") {
+                Write-Host "       $t" -ForegroundColor Gray
+            }
+        }
+        if ($npmEc -eq 0) {
+            $pnpmOk = $true
+            Write-Host "       [done]" -ForegroundColor Green
         }
     }
 
-    try {
-        $PNPM_VER = pnpm --version
+    # Refresh PATH in current session
+    Refresh-Path
+
+    # Add pnpm dir to process PATH
+    if ($env:Path -notlike "*$PNPM_DIR*") {
+        $env:Path = "$PNPM_DIR;$env:Path"
+    }
+
+    # Find pnpm binary location and add to User PATH permanently
+    $pnpmDir = $null
+    $pnpmPaths = @(
+        $PNPM_DIR,
+        (Join-Path $env:LOCALAPPDATA "pnpm"),
+        (Join-Path $env:APPDATA "npm"),
+        "C:\Program Files\nodejs"
+    )
+    foreach ($p in $pnpmPaths) {
+        if ((Test-Path (Join-Path $p "pnpm.exe")) -or (Test-Path (Join-Path $p "pnpm.cmd"))) {
+            $pnpmDir = $p; break
+        }
+        if (Test-Path (Join-Path $p "pnpm")) { $pnpmDir = $p; break }
+    }
+    if (-not $pnpmDir) {
+        try { $pnpmDir = (Get-Command pnpm -ErrorAction SilentlyContinue).Source | Split-Path } catch {}
+    }
+    if ($pnpmDir -and $pnpmDir -ne "") {
+        $userPath = [System.Environment]::GetEnvironmentVariable("Path", "User")
+        if ($userPath -notlike "*$pnpmDir*") {
+            [System.Environment]::SetEnvironmentVariable("Path", "$pnpmDir;$userPath", "User")
+            Write-Info "Added $pnpmDir to User PATH"
+        }
+        if ($env:Path -notlike "*$pnpmDir*") {
+            $env:Path = "$pnpmDir;$env:Path"
+        }
+    }
+
+    $pnpmRunner = Find-PnpmRunner
+    $PNPM_VER = Get-PnpmVersion $pnpmRunner
+    if ($PNPM_VER) {
         Write-Ok "pnpm $PNPM_VER installed"
-    } catch {
-        Write-Warn "pnpm install failed. Try: npm install -g pnpm"
+    } else {
+        Write-Warn "pnpm install could not be verified. Setup will retry during dependency install."
     }
 }
 
@@ -316,12 +640,19 @@ if ($pythonCheck.Found) {
 } else {
     Write-Warn "Python not found - installing..."
     
-    # Download and install Python directly from python.org (most reliable)
     try {
-        Write-Info "Downloading Python 3.12 from python.org..."
-        $url = "https://www.python.org/ftp/python/3.12.9/python-3.12.9-amd64.exe"
-        $exe = "$env:TEMP\python-install.exe"
-        Invoke-WebRequest -Uri $url -OutFile $exe -UseBasicParsing
+        Write-Info "Installing Python 3.12..."
+        $url = "https://www.python.org/ftp/python/$PYTHON_VERSION/python-$PYTHON_VERSION-amd64.exe"
+        $exe = Join-Path $env:TEMP "python-$PYTHON_VERSION-amd64.exe"
+        if (Test-NonEmptyFile $BUNDLED_PYTHON_EXE) {
+            Write-Host "       using bundled Python installer..." -ForegroundColor Gray
+            Copy-Item -Path $BUNDLED_PYTHON_EXE -Destination $exe -Force
+        } else {
+            Write-Host "       downloading Python $PYTHON_VERSION..." -ForegroundColor Gray
+            if (-not (Invoke-DownloadFile -Urls @($url) -Destination $exe -Label "Python")) {
+                throw "Unable to download Python installer"
+            }
+        }
         
         Write-Info "Installing Python (this may take a minute)..."
         # Use InstallAllUsers=1 and PrependPath=1 to add to system PATH
@@ -441,34 +772,66 @@ if ($FACE_ENABLED) {
         return $LASTEXITCODE -eq 0
     }
 
-    # opencv-python -- needs special handling on ARM64 Windows
-    Write-Host "    >> checking platform architecture..." -ForegroundColor Cyan
-    $ARCH = (& $PYTHON_BIN -c "import platform; print(platform.machine())" 2>$null | Out-String).Trim()
-    $IS_ARM64 = $ARCH -eq "ARM64"
-    if ($IS_ARM64) { Write-Host "       ARM64 detected, using community wheel for opencv" -ForegroundColor Yellow }
+    function Pip-Install($pkg) {
+        $eap = $ErrorActionPreference
+        $ErrorActionPreference = "Continue"
+        $output = & $PYTHON_BIN -m pip install $pkg 2>&1 | Out-String
+        $ec = $LASTEXITCODE
+        $ErrorActionPreference = $eap
+        return @{ Output = $output; ExitCode = $ec }
+    }
 
+    # opencv-python: try PyPI first, fall back to ARM64 community wheel if needed
+    Write-Host "    >> checking platform architecture..." -ForegroundColor Cyan
+    $PY_PLATFORM_INFO = (& $PYTHON_BIN -c "import platform, sysconfig; print(sysconfig.get_platform() + '|' + platform.machine())" 2>$null | Out-String).Trim()
+    $PY_WHEEL_PLATFORM = ""
+    $ARCH = ""
+    if ($PY_PLATFORM_INFO -match "\|") {
+        $parts = $PY_PLATFORM_INFO -split "\|", 2
+        $PY_WHEEL_PLATFORM = $parts[0].Trim()
+        $ARCH = $parts[1].Trim()
+    } else {
+        $ARCH = $PY_PLATFORM_INFO
+    }
+    $IS_ARM64 = $PY_WHEEL_PLATFORM -match "arm64"
     if ($IS_ARM64) {
-        if (Pip-Installed "opencv-python-headless") {
-            Write-Host "       opencv-python-headless already installed, skipping" -ForegroundColor Yellow
-        } else {
-            # ---- ARM64: download only the opencv_python_headless wheel from the community ZIP via ranged HTTP ----
-            Write-Host "    >> installing opencv-python (ARM64 community wheel)..." -ForegroundColor Cyan
+        Write-Host "       ARM64 Python platform detected ($PY_WHEEL_PLATFORM)" -ForegroundColor Yellow
+    } elseif ($ARCH -eq "ARM64") {
+        Write-Host "       ARM64 host detected, but Python uses $PY_WHEEL_PLATFORM wheels" -ForegroundColor Gray
+    } elseif ($PY_WHEEL_PLATFORM) {
+        Write-Host "       Python wheel platform: $PY_WHEEL_PLATFORM" -ForegroundColor Gray
+    }
+
+    if (Pip-Installed "opencv-python-headless") {
+        Write-Host "       opencv-python-headless already installed, skipping" -ForegroundColor Yellow
+    } else {
+        Write-Host "    >> installing opencv-python from PyPI..." -ForegroundColor Cyan
+        $r = Pip-Install "opencv-python-headless"
+        foreach ($line in ($r.Output -split "`n")) {
+            $t = $line.Trim()
+            if ($t -match "^(Collecting|Downloading|Successfully|Requirement)") { Write-Host "       $t" -ForegroundColor Gray }
+        }
+        $opencvOk = $r.ExitCode -eq 0
+
+        if (-not $opencvOk -and $IS_ARM64) {
+            Write-Warn "PyPI install failed on ARM64, trying community wheel..."
             $WHEEL_URL = "https://github.com/cgohlke/win_arm64-wheels/releases/download/v2024.6.15/2024.6.15-experimental-cp312-win_arm64.whl.zip"
             $ErrorActionPreference = "Continue"
             $py_output = & $PYTHON_BIN -c @"
-import sys, urllib.request, struct, io, os, zipfile, zlib
+import sys, urllib.request, struct, io, os, zipfile, zlib, ssl
 
+ssl_ctx = ssl._create_unverified_context()
 URL = sys.argv[1]
 OUT_DIR = sys.argv[2]
 
 def dl(start, end):
     req = urllib.request.Request(URL)
     req.add_header('Range', 'bytes=%d-%d' % (start, end))
-    with urllib.request.urlopen(req) as r:
+    with urllib.request.urlopen(req, context=ssl_ctx) as r:
         return r.read()
 
 req = urllib.request.Request(URL, method='HEAD')
-with urllib.request.urlopen(req) as r:
+with urllib.request.urlopen(req, context=ssl_ctx) as r:
     total = int(r.headers['Content-Length'])
 
 tail_sz = min(65536, total)
@@ -504,7 +867,6 @@ while pos < len(cdir):
 if not entry_name:
     print('WHEEL_NOT_FOUND', flush=True); sys.exit(1)
 
-# strip ZIP-internal directory prefix
 entry_basename = os.path.basename(entry_name)
 print('  Downloading %s (%d MB)...' % (entry_basename, found_csz//1024//1024), flush=True)
 
@@ -534,26 +896,27 @@ print(out_path, flush=True)
             $ErrorActionPreference = "Stop"
             if ($py_ok) {
                 $WHEEL_PATH = ($py_output | Select-Object -Last 1).ToString().Trim()
-                & $PYTHON_BIN -m pip install $WHEEL_PATH 2>$null | Out-Null
-                if ($LASTEXITCODE -eq 0) { Write-Host "       [done]" -ForegroundColor Green }
-                else { Write-Warn "opencv-python ARM64 wheel install failed" }
+                $r = Pip-Install $WHEEL_PATH
+                $opencvOk = $r.ExitCode -eq 0
                 Remove-Item $WHEEL_PATH -ErrorAction SilentlyContinue
-            } else {
-                Write-Warn "opencv-python wheel download/extract failed (face features limited)"
             }
         }
+        if ($opencvOk) { Write-Host "       [done]" -ForegroundColor Green }
+        else { Write-Warn "opencv-python failed (face features will be limited)" }
+    }
 
-        # insightface pulls opencv-python as a dep (wrong name) -- install deps manually
+    # insightface pulls opencv-python as a dep (wrong name) -- install deps manually
+    if ($IS_ARM64) {
         if (Pip-Installed "onnx") {
             Write-Host "       onnx already installed, skipping" -ForegroundColor Yellow
         } else {
             Write-Host "    >> installing onnx (insightface dep)..." -ForegroundColor Cyan
-            $output = & $PYTHON_BIN -m pip install onnx 2>$null | Out-String
-            foreach ($line in ($output -split "`n")) {
+            $r = Pip-Install onnx
+            foreach ($line in ($r.Output -split "`n")) {
                 $t = $line.Trim()
                 if ($t -match "^(Collecting|Downloading|Successfully|Requirement)") { Write-Host "       $t" -ForegroundColor Gray }
             }
-            if ($LASTEXITCODE -eq 0) { Write-Host "       [done]" -ForegroundColor Green }
+            if ($r.ExitCode -eq 0) { Write-Host "       [done]" -ForegroundColor Green }
             else { Write-Warn "onnx install had issues" }
         }
 
@@ -561,24 +924,14 @@ print(out_path, flush=True)
             Write-Host "       insightface already installed, skipping" -ForegroundColor Yellow
         } else {
             Write-Host "    >> installing insightface (--no-deps, opencv already satisfied)..." -ForegroundColor Cyan
-            $output = & $PYTHON_BIN -m pip install --no-deps insightface 2>$null | Out-String
-            foreach ($line in ($output -split "`n")) {
+            $r = Pip-Install "--no-deps insightface"
+            foreach ($line in ($r.Output -split "`n")) {
                 $t = $line.Trim()
                 if ($t -match "^(Collecting|Downloading|Successfully|Requirement)") { Write-Host "       $t" -ForegroundColor Gray }
             }
-            if ($LASTEXITCODE -eq 0) { Write-Host "       [done]" -ForegroundColor Green }
+            if ($r.ExitCode -eq 0) { Write-Host "       [done]" -ForegroundColor Green }
             else { Write-Warn "insightface install had issues" }
         }
-    } else {
-        # ---- x64: install opencv-python from PyPI ----
-        Write-Host "    >> installing opencv-python..." -ForegroundColor Cyan
-        $output = & $PYTHON_BIN -m pip install opencv-python 2>$null | Out-String
-        foreach ($line in ($output -split "`n")) {
-            $t = $line.Trim()
-            if ($t -match "^(Collecting|Downloading|Successfully|Requirement)") { Write-Host "       $t" -ForegroundColor Gray }
-        }
-        if ($LASTEXITCODE -eq 0) { Write-Host "       [done]" -ForegroundColor Green }
-        else { Write-Warn "opencv-python failed (face features will be limited)" }
     }
 
     # remaining packages (same for ARM64 and x64)
@@ -590,16 +943,16 @@ print(out_path, flush=True)
             continue
         }
         Write-Host "    >> installing ${pkg}..." -ForegroundColor Cyan
-        $output = & $PYTHON_BIN -m pip install $pkg 2>$null | Out-String
+        $r = Pip-Install $pkg
         $done = $false
-        foreach ($line in ($output -split "`n")) {
+        foreach ($line in ($r.Output -split "`n")) {
             $t = $line.Trim()
             if ($t -match "^(Collecting|Downloading|Successfully|Requirement)") {
                 Write-Host "       $t" -ForegroundColor Gray
                 $done = $true
             }
         }
-        if ($LASTEXITCODE -eq 0 -and $done) { Write-Host "       [done]" -ForegroundColor Green }
+        if ($r.ExitCode -eq 0 -and $done) { Write-Host "       [done]" -ForegroundColor Green }
         else { Write-Warn "$pkg had issues (continuing anyway)" }
         Write-Host ""
     }
@@ -629,7 +982,10 @@ Step-Start 3 "Face recognition model download"
 
     $ErrorActionPreference = "Continue"
     $output = & $PYTHON_BIN -c @"
-import os, sys, urllib.request, zipfile, glob, time
+import os, sys, urllib.request, zipfile, glob, time, ssl
+
+# Disable SSL verification for download (corporate/school network workaround)
+ssl_ctx = ssl._create_unverified_context()
 
 MODEL = 'buffalo_l'
 MODEL_DIR = os.path.join(os.path.expanduser('~'), '.insightface', 'models', MODEL)
@@ -644,7 +1000,7 @@ ZIP_PATH = os.path.join(MODEL_DIR, 'model.zip')
 
 for attempt in range(3):
     try:
-        req = urllib.request.urlopen(URL, timeout=600)
+        req = urllib.request.urlopen(URL, timeout=600, context=ssl_ctx)
         total = int(req.headers.get('Content-Length', 0))
         downloaded = 0
         chunk_size = 65536
@@ -700,18 +1056,23 @@ Step-Done
 # ======================================================
 Step-Start 4 "Node.js dependencies (pnpm install)"
 
-# Ensure pnpm is on PATH before proceeding
-if (-not (Get-Command pnpm -ErrorAction SilentlyContinue)) {
-    $env:Path = [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")
-    $PNPM_DIR = Join-Path $env:LOCALAPPDATA "pnpm"
-    if (Test-Path $PNPM_DIR) { $env:Path = "$PNPM_DIR;$env:Path" }
+$env:Path = [System.Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path", "User")
+if ((Test-Path $PNPM_DIR) -and $env:Path -notlike "*$PNPM_DIR*") {
+    $env:Path = "$PNPM_DIR;$env:Path"
 }
-if (-not (Get-Command pnpm -ErrorAction SilentlyContinue)) {
-    Write-Fail "pnpm not found. Please restart your terminal and run setup again."
+
+$pnpmRunner = Find-PnpmRunner
+$pnpmVersion = Get-PnpmVersion $pnpmRunner
+if ($pnpmVersion) {
+    Write-Info "Using pnpm $pnpmVersion"
+} elseif ($pnpmRunner) {
+    Write-Warn "Found $($pnpmRunner.Display), but could not verify pnpm version. Trying install anyway."
+} else {
+    Write-Warn "pnpm is not available. Using npm fallback for dependency install."
 }
 
 Push-Location $FRONTEND_DIR
-Write-Info "Running pnpm install..."
+Write-Info "Running dependency install..."
 
 $ErrorActionPreference = "Continue"
 
@@ -720,17 +1081,25 @@ Write-Host "    installing dependencies..." -ForegroundColor Gray
 $PNPM_SUCCESS = $false
 
 # First attempt: pnpm install
-Write-Host "    installing with pnpm..." -ForegroundColor Gray
-& pnpm install --node-linker=hoisted --no-frozen-lockfile --reporter append-only 2>&1 | ForEach-Object {
-    $t = $_.ToString().Trim()
-    if ($t) { Write-Host "    $t" -ForegroundColor Gray }
+if ($pnpmRunner) {
+    Write-Host "    installing with $($pnpmRunner.Display)..." -ForegroundColor Gray
+    & $pnpmRunner.Command @($pnpmRunner.Args + @("install", "--node-linker=hoisted", "--no-frozen-lockfile", "--reporter", "append-only")) 2>&1 | ForEach-Object {
+        $t = $_.ToString().Trim()
+        if ($t) { Write-Host "    $t" -ForegroundColor Gray }
+    }
+
+    if ($LASTEXITCODE -eq 0) {
+        $PNPM_SUCCESS = $true
+        Write-Ok "pnpm install completed"
+    } else {
+        Write-Warn "pnpm install failed (libuv bug on Windows) -- trying with npm fallback..."
+    }
 }
 
-if ($LASTEXITCODE -eq 0) {
-    $PNPM_SUCCESS = $true
-    Write-Ok "pnpm install completed"
-} else {
-    Write-Warn "pnpm install failed (libuv bug on Windows) -- trying with npm fallback..."
+if (-not $PNPM_SUCCESS) {
+    if (-not $pnpmRunner) {
+        Write-Warn "Running npm fallback because pnpm is unavailable..."
+    }
     
     # Clean up for fresh start
     if (Test-Path "pnpm-lock.yaml") {
@@ -762,7 +1131,7 @@ if ($LASTEXITCODE -eq 0) {
 
 $ErrorActionPreference = "Stop"
 
-Write-Ok "pnpm install done"
+Write-Ok "Node.js dependencies installed"
 Pop-Location
 Step-Done
 
@@ -781,6 +1150,10 @@ Write-Host ""
 Write-Host "======= Everything ready =======" -ForegroundColor Green
 Write-Host ""
 Step-Done
+
+# ---- cleanup: re-enable SSL verification ----
+Remove-Item Env:NODE_TLS_REJECT_UNAUTHORIZED -ErrorAction SilentlyContinue
+Remove-Item Env:PYTHONHTTPSVERIFY -ErrorAction SilentlyContinue
 
 # ======================================================
 # Step 6: Launch dev server
