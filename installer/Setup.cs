@@ -40,13 +40,28 @@ namespace SelfServiceCafeteriaInstaller
             string command =
                 "$ErrorActionPreference='Continue'; " +
                 "$env:NODE_TLS_REJECT_UNAUTHORIZED='0'; " +
+                "$pnpmDir = Join-Path $env:LOCALAPPDATA 'pnpm'; " +
+                "$nodeDirs = @('C:\\Program Files\\nodejs', 'C:\\Program Files (x86)\\nodejs'); " +
+                "if ($env:ProgramFiles) { $nodeDirs += (Join-Path $env:ProgramFiles 'nodejs') }; " +
+                "if (${env:ProgramFiles(x86)}) { $nodeDirs += (Join-Path ${env:ProgramFiles(x86)} 'nodejs') }; " +
+                "$nodeDirs = $nodeDirs | Where-Object { $_ -and (Test-Path $_) } | Select-Object -Unique; " +
+                "$env:Path = ((@($pnpmDir) + $nodeDirs + @($env:Path)) | Where-Object { $_ -and $_ -ne '' }) -join ';'; " +
                 "Set-Location '" + escapedFrontendPath + "'; " +
-                "$pnpmLocal = Join-Path $env:LOCALAPPDATA 'pnpm\\pnpm.exe'; " +
-                "if (Get-Command pnpm -ErrorAction SilentlyContinue) { pnpm dev } " +
+                "$pnpmLocal = Join-Path $pnpmDir 'pnpm.exe'; " +
+                "$pnpmLocalCmd = Join-Path $pnpmDir 'pnpm.cmd'; " +
+                "$corepackCmd = $null; " +
+                "$nodePnpmCmd = $null; " +
+                "foreach ($nodeDir in $nodeDirs) { " +
+                "  if (-not $corepackCmd) { $candidate = Join-Path $nodeDir 'corepack.cmd'; if (Test-Path $candidate) { $corepackCmd = $candidate } }; " +
+                "  if (-not $nodePnpmCmd) { $candidate = Join-Path $nodeDir 'pnpm.cmd'; if (Test-Path $candidate) { $nodePnpmCmd = $candidate } } " +
+                "}; " +
+                "if (Test-Path $pnpmLocal) { & $pnpmLocal dev } " +
+                "elseif (Test-Path $pnpmLocalCmd) { & $pnpmLocalCmd dev } " +
+                "elseif ($corepackCmd) { & $corepackCmd pnpm dev } " +
+                "elseif ($nodePnpmCmd) { & $nodePnpmCmd dev } " +
+                "elseif (Get-Command pnpm -ErrorAction SilentlyContinue) { pnpm dev } " +
                 "elseif (Get-Command corepack -ErrorAction SilentlyContinue) { corepack pnpm dev } " +
-                "elseif (Test-Path $pnpmLocal) { & $pnpmLocal dev } " +
-                "elseif (Test-Path 'C:\\Program Files\\nodejs\\pnpm.cmd') { & 'C:\\Program Files\\nodejs\\pnpm.cmd' dev } " +
-                "else { Write-Host 'pnpm not found. Try: corepack pnpm dev' -ForegroundColor Red }";
+                "else { Write-Host 'pnpm not found in LOCALAPPDATA or the Node.js install directory.' -ForegroundColor Red; exit 1 }";
 
             return string.Format(
                 "/c start \"Nuxt Dev Server\" powershell.exe -NoExit -ExecutionPolicy Bypass -Command \"{0}\"",
@@ -391,7 +406,7 @@ namespace SelfServiceCafeteriaInstaller
                 nuxtProcess = Process.Start(nuxtPsi);
                 Log("  [OK] Nuxt dev server launched in external terminal");
                 Log("  [INFO] Server will be available at: http://localhost:3000");
-                Log("  [INFO] Launch command falls back to corepack/local pnpm if PATH is incomplete");
+                Log("  [INFO] Launch command prefers local pnpm and absolute Node.js paths if PATH is incomplete");
                 Log("");
             }
             catch (Exception ex)

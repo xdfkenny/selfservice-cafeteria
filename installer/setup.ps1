@@ -298,6 +298,14 @@ function Get-PnpmVersion {
     return $null
 }
 
+function Test-LocalPnpmInstalled {
+    param(
+        [string]$DestinationDir
+    )
+
+    return (Test-Path (Join-Path $DestinationDir "pnpm.exe")) -or (Test-Path (Join-Path $DestinationDir "pnpm.cmd"))
+}
+
 function Install-PnpmFromArchive {
     param(
         [string]$ArchivePath,
@@ -328,7 +336,7 @@ function Install-PnpmFromArchive {
             Copy-Item -Path $_.FullName -Destination $DestinationDir -Recurse -Force
         }
 
-        return [bool](Find-PnpmRunner)
+        return (Test-LocalPnpmInstalled -DestinationDir $DestinationDir)
     } catch {
         Write-Warn "Failed to extract pnpm archive: $($_.Exception.Message)"
         return $false
@@ -488,17 +496,23 @@ if (-not $NODE_OK) {
 # --- pnpm ---
 $PNPM_DIR = Join-Path $env:LOCALAPPDATA "pnpm"
 $PNPM_EXE = Join-Path $PNPM_DIR "pnpm.exe"
+$PNPM_CMD = Join-Path $PNPM_DIR "pnpm.cmd"
 $PNPM_ARCHIVE = Join-Path $env:TEMP "pnpm-win32-x64.zip"
 $pnpmRunner = Find-PnpmRunner
 $PNPM_VER = Get-PnpmVersion $pnpmRunner
-if ($PNPM_VER) {
+$LOCAL_PNPM_READY = Test-LocalPnpmInstalled -DestinationDir $PNPM_DIR
+if ($PNPM_VER -and $LOCAL_PNPM_READY) {
     Write-Ok "pnpm $PNPM_VER"
 } else {
-    Write-Info "Installing pnpm..."
+    if ($PNPM_VER) {
+        Write-Info "pnpm $PNPM_VER detected, but local pnpm files are missing. Installing local copy..."
+    } else {
+        Write-Info "Installing pnpm..."
+    }
     $null = New-Item -ItemType Directory -Path $PNPM_DIR -Force
 
-    $pnpmOk = $false
-    if (Test-NonEmptyFile $BUNDLED_PNPM_ARCHIVE) {
+    $pnpmOk = $LOCAL_PNPM_READY
+    if ((-not $pnpmOk) -and (Test-NonEmptyFile $BUNDLED_PNPM_ARCHIVE)) {
         Write-Host "       using bundled pnpm v$PNPM_VERSION..." -ForegroundColor Gray
         Copy-Item -Path $BUNDLED_PNPM_ARCHIVE -Destination $PNPM_ARCHIVE -Force
         $pnpmOk = Install-PnpmFromArchive -ArchivePath $PNPM_ARCHIVE -DestinationDir $PNPM_DIR
@@ -514,7 +528,7 @@ if ($PNPM_VER) {
         if ($pnpmOk) {
             $pnpmOk = Install-PnpmFromArchive -ArchivePath $PNPM_ARCHIVE -DestinationDir $PNPM_DIR
         }
-        if ($pnpmOk -and (Test-NonEmptyFile $PNPM_EXE)) {
+        if ($pnpmOk) {
             Write-Host "       [done]" -ForegroundColor Green
         }
     }
@@ -555,48 +569,53 @@ if ($PNPM_VER) {
         }
     }
 
-    # Refresh PATH in current session
-    Refresh-Path
-
-    # Add pnpm dir to process PATH
-    if ($env:Path -notlike "*$PNPM_DIR*") {
-        $env:Path = "$PNPM_DIR;$env:Path"
-    }
-
-    # Find pnpm binary location and add to User PATH permanently
-    $pnpmDir = $null
-    $pnpmPaths = @(
-        $PNPM_DIR,
-        (Join-Path $env:LOCALAPPDATA "pnpm"),
-        (Join-Path $env:APPDATA "npm"),
-        "C:\Program Files\nodejs"
-    )
-    foreach ($p in $pnpmPaths) {
-        if ((Test-Path (Join-Path $p "pnpm.exe")) -or (Test-Path (Join-Path $p "pnpm.cmd"))) {
-            $pnpmDir = $p; break
-        }
-        if (Test-Path (Join-Path $p "pnpm")) { $pnpmDir = $p; break }
-    }
-    if (-not $pnpmDir) {
-        try { $pnpmDir = (Get-Command pnpm -ErrorAction SilentlyContinue).Source | Split-Path } catch {}
-    }
-    if ($pnpmDir -and $pnpmDir -ne "") {
-        $userPath = [System.Environment]::GetEnvironmentVariable("Path", "User")
-        if ($userPath -notlike "*$pnpmDir*") {
-            [System.Environment]::SetEnvironmentVariable("Path", "$pnpmDir;$userPath", "User")
-            Write-Info "Added $pnpmDir to User PATH"
-        }
-        if ($env:Path -notlike "*$pnpmDir*") {
-            $env:Path = "$pnpmDir;$env:Path"
-        }
-    }
-
     $pnpmRunner = Find-PnpmRunner
     $PNPM_VER = Get-PnpmVersion $pnpmRunner
+    $LOCAL_PNPM_READY = Test-LocalPnpmInstalled -DestinationDir $PNPM_DIR
     if ($PNPM_VER) {
-        Write-Ok "pnpm $PNPM_VER installed"
+        if ($LOCAL_PNPM_READY) {
+            Write-Ok "pnpm $PNPM_VER installed"
+        } else {
+            Write-Warn "pnpm $PNPM_VER is available, but local pnpm files are still missing. Setup will use fallback launch paths."
+        }
     } else {
         Write-Warn "pnpm install could not be verified. Setup will retry during dependency install."
+    }
+}
+
+# Refresh PATH in current session
+Refresh-Path
+
+# Add pnpm dir to process PATH
+if ($env:Path -notlike "*$PNPM_DIR*") {
+    $env:Path = "$PNPM_DIR;$env:Path"
+}
+
+# Find pnpm binary location and add to User PATH permanently
+$pnpmDir = $null
+$pnpmPaths = @(
+    $PNPM_DIR,
+    (Join-Path $env:LOCALAPPDATA "pnpm"),
+    (Join-Path $env:APPDATA "npm"),
+    "C:\Program Files\nodejs"
+)
+foreach ($p in $pnpmPaths) {
+    if ((Test-Path (Join-Path $p "pnpm.exe")) -or (Test-Path (Join-Path $p "pnpm.cmd"))) {
+        $pnpmDir = $p; break
+    }
+    if (Test-Path (Join-Path $p "pnpm")) { $pnpmDir = $p; break }
+}
+if (-not $pnpmDir) {
+    try { $pnpmDir = (Get-Command pnpm -ErrorAction SilentlyContinue).Source | Split-Path } catch {}
+}
+if ($pnpmDir -and $pnpmDir -ne "") {
+    $userPath = [System.Environment]::GetEnvironmentVariable("Path", "User")
+    if ($userPath -notlike "*$pnpmDir*") {
+        [System.Environment]::SetEnvironmentVariable("Path", "$pnpmDir;$userPath", "User")
+        Write-Info "Added $pnpmDir to User PATH"
+    }
+    if ($env:Path -notlike "*$pnpmDir*") {
+        $env:Path = "$pnpmDir;$env:Path"
     }
 }
 
@@ -1160,7 +1179,18 @@ Remove-Item Env:PYTHONHTTPSVERIFY -ErrorAction SilentlyContinue
 # ======================================================
 if ($SkipLaunch) {
     Write-Host "SkipLaunch flag set -- dev server not started." -ForegroundColor Yellow
-    Write-Host "Run: cd frontend && pnpm dev" -ForegroundColor Cyan
+    $pnpmRunner = Find-PnpmRunner
+    $runnerArgs = if ($pnpmRunner) { @($pnpmRunner.Args + @("dev")) -join " " } else { "pnpm dev" }
+    $runnerCommand = if (Test-Path $PNPM_EXE) {
+        "& `"$PNPM_EXE`" dev"
+    } elseif (Test-Path $PNPM_CMD) {
+        "& `"$PNPM_CMD`" dev"
+    } elseif ($pnpmRunner) {
+        "& `"$($pnpmRunner.Command)`" $runnerArgs"
+    } else {
+        "pnpm dev"
+    }
+    Write-Host "Run: cd frontend; $runnerCommand" -ForegroundColor Cyan
 } else {
     Write-Host "Starting Nuxt dev server on http://localhost:3000" -ForegroundColor Cyan
     Write-Host "Press Ctrl+C to stop" -ForegroundColor Yellow
@@ -1168,6 +1198,15 @@ if ($SkipLaunch) {
 
     Push-Location $FRONTEND_DIR
     $ErrorActionPreference = "Continue"
-    & pnpm dev
+    $pnpmRunner = Find-PnpmRunner
+    if (Test-Path $PNPM_EXE) {
+        & $PNPM_EXE dev
+    } elseif (Test-Path $PNPM_CMD) {
+        & $PNPM_CMD dev
+    } elseif ($pnpmRunner) {
+        & $pnpmRunner.Command @($pnpmRunner.Args + @("dev"))
+    } else {
+        & pnpm dev
+    }
     Pop-Location
 }

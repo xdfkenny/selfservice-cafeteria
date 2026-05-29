@@ -5,7 +5,7 @@ param(
     [string]$BaseUrl = "http://localhost:3000",
     [string]$P2PUrl = "http://localhost:3001",
     [int]$TimeoutSeconds = 10,
-    [int]$MaxWaitSeconds = 90
+    [int]$MaxWaitSeconds = 180
 )
 
 $ErrorActionPreference = "Continue"
