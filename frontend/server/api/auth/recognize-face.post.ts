@@ -1,4 +1,5 @@
 import { readFaceRecords } from '../../utils/faceDb'
+import { assertFaceRecognitionAllowed } from '../../utils/faceRecognitionThrottle'
 import { runPythonFaceTool } from '../../utils/facePython'
 
 interface RecognizeFaceBody {
@@ -7,6 +8,8 @@ interface RecognizeFaceBody {
 }
 
 export default defineEventHandler(async (event) => {
+  assertFaceRecognitionAllowed(event)
+
   const body = await readBody<RecognizeFaceBody>(event)
   if (!body.imageData && !body.descriptor?.length) {
     throw createError({ statusCode: 400, statusMessage: 'imageData or descriptor is required' })

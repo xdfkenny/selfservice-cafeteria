@@ -205,7 +205,9 @@
     "recharge": "Recharger le Compte",
     "quickActions": "Actions Rapides",
     "noHistory": "Aucune transaction pour le moment",
-    "noFavorites": "Aucun favori pour le moment"
+    "noFavorites": "Aucun favori pour le moment",
+    "pinUpdated": "PIN mis à jour.",
+    "loadFailed": "Impossible de charger ce compte pour le moment."
   },
   "payment": {
     "title": "Paiement",
@@ -364,6 +366,9 @@
       "saved": "Paramètres enregistrés.",
       "restartRequired": "Redémarrage nécessaire."
     },
+    "storage": {
+      "persisted": "Donnees persistantes"
+    },
     "login": {
       "title": "Connexion admin",
       "subtitle": "Connectez-vous pour gérer la cafétéria",
@@ -374,6 +379,7 @@
       "enter": "Accéder au panneau",
       "success": "Bon retour, administrateur !",
       "invalid": "Utilisateur ou PIN invalide",
+      "locked": "Trop de tentatives de connexion admin. Veuillez patienter avant de réessayer.",
       "required": "Veuillez saisir utilisateur et PIN",
       "backToKiosk": "Retour au Kiosque"
     },
@@ -383,17 +389,21 @@
       "kiosk": "Kiosque",
       "refresh": "Actualiser",
       "panelTitle": "Ajouter ou mettre a jour un visage",
+      "enrollNew": "Enregistrer un nouveau visage",
+      "editFace": "Modifier le visage",
       "studentId": "ID eleve",
       "name": "Nom",
       "grade": "Classe",
       "pin": "PIN",
       "balance": "Solde",
+      "status": "Statut",
+      "actions": "Actions",
       "startCamera": "Demarrer camera",
       "capture": "Capturer",
       "uploadPhoto": "Importer photo",
       "generateMock": "Generer visage mock",
       "saveFace": "Enregistrer visage",
-      "mockDb": "Base mock des visages",
+      "mockDb": "Donnees persistantes",
       "empty": "Aucun visage enregistre.",
       "enrolled": "{count} enregistres",
       "sourcePhoto": "Photo prete",
@@ -403,7 +413,9 @@
       "mockReady": "Descripteur mock pret. Enregistrez-le avec les infos eleve.",
       "saved": "{name} enregistre avec {engine}.",
       "saveFailed": "Echec de l'enregistrement facial.",
+      "saveRateLimited": "Le traitement facial est occupé. Veuillez patienter avant de sauvegarder à nouveau.",
       "refreshed": "Liste des visages actualisee.",
+      "listRateLimited": "Veuillez patienter avant d'actualiser à nouveau la liste des visages.",
       "readOnly": "Lecture seule",
       "writeAccess": "Ecriture",
       "updateFace": "Actualiser",
@@ -413,13 +425,23 @@
       "updateFailed": "Echec de la mise a jour faciale.",
       "deleted": "Visage supprime.",
       "deleteFailed": "Echec de la suppression faciale.",
+      "deleteRateLimited": "Veuillez patienter avant de supprimer un autre visage.",
       "migrateAll": "Tout migrer vers ArcFace",
       "migrationBannerTitle": "{count} visages en attente de migration",
       "migrationDesc": "Ces visages utilisent encore l'ancien descripteur et doivent être recodés en 512D ArcFace.",
       "migrationDone": "Migration terminée.",
       "migrationFailed": "Échec de la migration. Le serveur est peut-être indisponible.",
+      "migrationLocked": "La migration faciale est déjà en cours ou en refroidissement. Veuillez patienter.",
       "migrationReconnecting": "Connexion perdue. Reconnexion ({attempt}/{max})...",
-      "migratingStudent": "Encodage de {name}..."
+      "migratingStudent": "Encodage de {name}...",
+      "ready": "Pret",
+      "pending": "En attente",
+      "legacy": "Ancien",
+      "unregistered": "Non enregistre",
+      "ready512": "Pret 512D",
+      "pending128": "En attente 128D",
+      "recapture": "Recapturer le visage",
+      "testRateLimited": "La reconnaissance faciale est en refroidissement. Veuillez patienter avant de réessayer."
     }
   },
   "help": {
@@ -459,12 +481,16 @@
   },
   "common": {
     "back": "Retour",
+    "continue": "Continuer",
     "next": "Suivant",
     "cancel": "Annuler",
     "confirm": "Confirmer",
     "loading": "Chargement...",
     "error": "Une erreur est survenue",
     "retry": "Réessayer",
+    "refresh": "Actualiser",
+    "refreshed": "Actualisé.",
+    "dismiss": "Ignorer",
     "close": "Fermer",
     "save": "Enregistrer",
     "delete": "Supprimer",

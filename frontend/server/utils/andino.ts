@@ -1,5 +1,7 @@
+import type { H3Event } from 'h3'
 import type { Category, Product, User } from 'shared/types'
 import { getOrFetch } from './p2pCache'
+import { getP2PCacheReadyHandler, getP2PSocketManager } from './p2pRuntime'
 
 interface AndinoCategory {
   id?: number
@@ -126,18 +128,18 @@ function mapAndinoProduct(product: AndinoProduct): Product | null {
   }
 }
 
-export function getAndinoPrototypeUserId(event: any): string {
+export function getAndinoPrototypeUserId(event: H3Event): string {
   const config = useRuntimeConfig(event)
   return String(config.andinoPrototypeUserId || '').trim()
 }
 
-export function isAndinoPrototypeUser(event: any, userId?: string): boolean {
+export function isAndinoPrototypeUser(event: H3Event, userId?: string): boolean {
   if (!userId) return false
   const prototypeId = getAndinoPrototypeUserId(event)
   return Boolean(prototypeId) && String(userId).trim() === prototypeId
 }
 
-export async function andinoFetch<T>(event: any, path: string): Promise<T> {
+export async function andinoFetch<T>(event: H3Event, path: string): Promise<T> {
   const config = useRuntimeConfig(event)
   const baseURL = String(config.andinoBaseUrl || '').trim().replace(/\/+$/, '')
   const token = String(config.andinoAccessToken || '').trim()
@@ -167,7 +169,7 @@ export async function andinoFetch<T>(event: any, path: string): Promise<T> {
   }
 }
 
-async function fetchAllAndinoProducts(event: any): Promise<Product[]> {
+async function fetchAllAndinoProducts(event: H3Event): Promise<Product[]> {
   const firstPage = await andinoFetch<AndinoPaginatedProducts>(event, '/api/pos/products?page=1')
   const rawProducts: AndinoProduct[] = [...firstPage.data]
   const totalPages = firstPage.last_page
@@ -196,7 +198,7 @@ async function fetchAllAndinoProducts(event: any): Promise<Product[]> {
   })
 }
 
-export async function getAndinoProducts(event: any): Promise<Product[]> {
+export async function getAndinoProducts(event: H3Event): Promise<Product[]> {
   const config = useRuntimeConfig(event)
   const sharedSecret = String(config.p2pSecret || '')
 
@@ -208,7 +210,7 @@ export async function getAndinoProducts(event: any): Promise<Product[]> {
     60,
     {
       broadcastCacheNeed: (resource, requestId) => {
-        const manager = (globalThis as any).__p2pSocketManager
+        const manager = getP2PSocketManager()
         if (manager?.broadcast) {
           manager.broadcast({
             type: 'cache:need',
@@ -220,7 +222,7 @@ export async function getAndinoProducts(event: any): Promise<Product[]> {
         }
       },
       broadcastCacheReady: (resource, requestId, versionHash) => {
-        const manager = (globalThis as any).__p2pSocketManager
+        const manager = getP2PSocketManager()
         if (manager?.broadcast) {
           manager.broadcast({
             type: 'cache:ready',
@@ -232,7 +234,7 @@ export async function getAndinoProducts(event: any): Promise<Product[]> {
         }
       },
       waitForCacheReady: async (requestId, timeoutMs) => {
-        const globalHandler = (globalThis as any).__p2pCacheReadyHandler
+        const globalHandler = getP2PCacheReadyHandler()
         if (typeof globalHandler?.registerWaiter === 'function') {
           return globalHandler.registerWaiter(requestId, timeoutMs)
         }
@@ -252,7 +254,7 @@ export async function getAndinoProducts(event: any): Promise<Product[]> {
   return result.data
 }
 
-export async function getAndinoPrototypeUser(event: any): Promise<User> {
+export async function getAndinoPrototypeUser(event: H3Event): Promise<User> {
   const andinoUser = await andinoFetch<AndinoUserResponse>(event, '/api/auth/user')
   const fullName = `${andinoUser.name || ''} ${andinoUser.last_name || ''}`.trim() || 'Andino User'
   const role = andinoUser.typeUser ? String(andinoUser.typeUser) : 'representative'
@@ -274,7 +276,7 @@ export async function getAndinoPrototypeUser(event: any): Promise<User> {
   }
 }
 
-export function getAndinoPrototypePin(event: any): string {
+export function getAndinoPrototypePin(event: H3Event): string {
   const config = useRuntimeConfig(event)
   return String(config.andinoPrototypePin || '').trim()
 }

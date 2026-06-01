@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { SUPPORTED_LANGUAGES } from 'shared/constants/index'
-import { useUiStore } from '~/stores/ui.store'
 import { useI18n } from '#imports'
 
 const emit = defineEmits<{
@@ -10,7 +9,6 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
-const uiStore = useUiStore()
 const languages = SUPPORTED_LANGUAGES
 </script>
 
@@ -29,7 +27,8 @@ const languages = SUPPORTED_LANGUAGES
       <!-- TOP HALF -->
       <div class="h-1/2 flex flex-col">
         <!-- Header: logo + school names at top-left -->
-        <div class="flex items-start gap-4 pt-8 pl-8">
+        <div class="flex items-start justify-between gap-4 px-8 pt-8">
+          <div class="flex items-start gap-4">
           <img
             src="/LOGO.png"
             alt="School Logo"
@@ -43,13 +42,32 @@ const languages = SUPPORTED_LANGUAGES
               COLEGIO INTERNACIONAL DE CARACAS
             </h1>
           </div>
+          </div>
+
+          <button
+            type="button"
+            class="rounded-full border border-[#d1c5b4]/80 bg-white/90 px-5 py-3 text-sm font-black text-[#1a202c]
+                   shadow-sm transition-colors hover:border-[#146e68]/40 hover:text-[#146e68]"
+            @click="emit('help')"
+          >
+            {{ t('help.title') }}
+          </button>
         </div>
 
         <!-- Hero: centered title -->
-        <div class="flex-1 flex items-center justify-center px-8 pb-8">
-          <h2 class="text-6xl sm:text-7xl font-black leading-[0.9] text-[#1a202c] max-w-4xl text-center">
-            {{ t('idle.tapToStart') }}
-          </h2>
+        <div class="flex-1 flex flex-col items-center justify-center gap-6 px-8 pb-8">
+          <button type="button" class="text-center" @click="emit('start')">
+            <h2 class="text-6xl sm:text-7xl font-black leading-[0.9] text-[#1a202c] max-w-4xl text-center">
+              {{ t('idle.tapToStart') }}
+            </h2>
+          </button>
+          <button
+            type="button"
+            class="rounded-full bg-[#146e68] px-8 py-4 text-lg font-black text-white shadow-lg transition-colors hover:bg-[#0f5a55]"
+            @click="emit('start')"
+          >
+            {{ t('common.continue') }}
+          </button>
         </div>
       </div>
 

@@ -1,5 +1,5 @@
-import { mockAdminUsers } from '../../../utils/mockAdminData'
+import { readAdminUsers } from '../../../utils/adminData'
 
 export default defineEventHandler(async () => {
-  return { users: mockAdminUsers }
+  return { users: await readAdminUsers() }
 })

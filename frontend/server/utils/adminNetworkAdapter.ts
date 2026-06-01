@@ -1,6 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { networkInterfaces } from 'node:os'
-import { resolve } from 'node:path'
 import { createStorage } from 'unstorage'
 import fsLiteDriver from 'unstorage/drivers/fs-lite'
 import type {
@@ -15,6 +14,8 @@ import type {
 } from 'shared/types'
 import { PEER_DEAD_MS, PEER_STALE_MS } from 'shared/constants/p2p'
 import { usePeerState } from './p2pPeerState'
+import { getP2PSocketManager } from './p2pRuntime'
+import { resolveKioskPath } from './runtimePaths'
 
 interface PeerLedgerEntry {
   snapshot: PeerInfo
@@ -22,11 +23,12 @@ interface PeerLedgerEntry {
   removedAt?: number
 }
 
-const CACHE_BASE_DIR = resolve(process.cwd(), 'data', 'p2p-cache')
-const NODE_ID_PATH = resolve(process.cwd(), 'data', 'p2p-node-id')
+const CACHE_BASE_DIR = resolveKioskPath('data', 'p2p-cache')
+const NODE_ID_PATH = resolveKioskPath('data', 'p2p-node-id')
 const PEER_RETENTION_MS = 15 * 60 * 1000
 const CACHE_RESOURCES: Array<{ resource: AdminNetworkCacheResource; label: string }> = [
   { resource: 'products', label: 'Products Cache' },
+  { resource: 'announcements', label: 'Announcements Cache' },
 ]
 
 const storage = createStorage({
@@ -267,20 +269,9 @@ export async function invalidateAdminNetworkCaches(): Promise<AdminNetworkInvali
   invalidationState.sequence += 1
   invalidationState.lastInvalidatedAt = generatedAt
 
-  const manager = (globalThis as unknown as {
-    __p2pSocketManager?: {
-      broadcast?: (message: {
-        type: string
-        resource: string
-        nodeId: string
-        requestId: string
-        timestamp: number
-      }) => void
-    }
-  }).__p2pSocketManager
-
   const selfNodeId = getLocalNodeId()
-  const broadcast = manager?.broadcast
+  const manager = getP2PSocketManager()
+  const broadcast = manager?.broadcast.bind(manager)
 
   if (broadcast) {
     for (const resource of resources) {

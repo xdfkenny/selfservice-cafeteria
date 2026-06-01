@@ -1,6 +1,6 @@
 import { spawn, type ChildProcess } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { join } from 'node:path'
+import { resolveKioskPath } from './runtimePaths'
 
 export interface PythonFaceResult {
   ok: boolean
@@ -30,9 +30,14 @@ const REQUEST_TIMEOUT = 30_000     // 30s — normal encode/match request
 // Python executable resolution
 // ---------------------------------------------------------------------------
 function resolvePythonExecutable() {
+  const bundledPython = process.env.KIOSK_PYTHON_EXE?.trim()
+  if (bundledPython && existsSync(bundledPython)) {
+    return bundledPython
+  }
+
   const venvPython = process.platform === 'win32'
-    ? join(process.cwd(), 'server', 'python', '.venv', 'Scripts', 'python.exe')
-    : join(process.cwd(), 'server', 'python', '.venv', 'bin', 'python')
+    ? resolveKioskPath('server', 'python', '.venv', 'Scripts', 'python.exe')
+    : resolveKioskPath('server', 'python', '.venv', 'bin', 'python')
 
   if (existsSync(venvPython)) {
     return venvPython
@@ -53,9 +58,10 @@ let workerPending: {
 } | null = null
 let workerBuffer = ''
 let coldStart = true
+let requestChain: Promise<void> = Promise.resolve()
 
 function getScriptPath() {
-  return join(process.cwd(), 'server', 'python', 'face_service.py')
+  return resolveKioskPath('server', 'python', 'face_service.py')
 }
 
 function spawnWorker() {
@@ -134,13 +140,12 @@ function ensureWorker() {
   }
 }
 
-function sendRequest(payload: Record<string, unknown>): Promise<PythonFaceResult> {
+function sendSingleRequest(payload: Record<string, unknown>): Promise<PythonFaceResult> {
   ensureWorker()
 
   return new Promise((resolve, reject) => {
     if (workerPending) {
-      // Queue overflow — only one request at a time
-      reject(new Error('Face worker is busy'))
+      reject(new Error('Face worker queue is inconsistent'))
       return
     }
 
@@ -173,6 +178,13 @@ function sendRequest(payload: Record<string, unknown>): Promise<PythonFaceResult
       clearTimeout(timer)
       reject(err)
     }
+  })
+}
+
+function sendRequest(payload: Record<string, unknown>): Promise<PythonFaceResult> {
+  return new Promise((resolve, reject) => {
+    const run = () => sendSingleRequest(payload).then(resolve, reject)
+    requestChain = requestChain.then(run, run).then(() => undefined, () => undefined)
   })
 }
 

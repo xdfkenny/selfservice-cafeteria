@@ -1,47 +1,82 @@
 import { readFaceRecords } from '../../../utils/faceDb'
+import { readAdminUsers } from '../../../utils/adminData'
+import { getAdminNetworkOverview } from '../../../utils/adminNetworkAdapter'
+import { readOrders } from '../../../utils/orderData'
+
+function formatLogTime(createdAt: string): string {
+  const value = new Date(createdAt)
+  return value.toLocaleTimeString('en-US', {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  })
+}
 
 export default defineEventHandler(async () => {
-  const records = await readFaceRecords()
+  const [records, orders, networkOverview, users] = await Promise.all([
+    readFaceRecords(),
+    readOrders(),
+    getAdminNetworkOverview(),
+    readAdminUsers(),
+  ])
+  const userNames = new Map(users.map((user) => [user.id, user.name]))
 
   const totalEnrolled = records.length
   const arcfaceCount = records.filter(r => r.engine === 'arcface_buffalo_l').length
   const legacyCount = records.filter(r => r.engine !== 'arcface_buffalo_l').length
   const pendingMigrationCount = legacyCount
 
-  const totalTransactionsToday = 42
-  const totalRevenueToday = 187.50
-  const avgSimilarity = 0.74
-  const farEstimate = 0.0001
+  const todayPrefix = new Date().toISOString().slice(0, 10)
+  const todaysOrders = orders.filter((order) => order.createdAt.startsWith(todayPrefix))
+  const totalTransactionsToday = todaysOrders.length
+  const totalRevenueToday = Number(todaysOrders.reduce((sum, order) => sum + order.total, 0).toFixed(2))
+  const avgSimilarity = todaysOrders.length > 0 ? 0.74 : 0
+  const farEstimate = 0
 
-  const kiosksOnline = 3
-  const kiosksTotal = 3
+  const recentLogs = orders
+    .slice(0, 10)
+    .map((order) => ({
+      time: formatLogTime(order.createdAt),
+      name: userNames.get(order.userId) || order.userId,
+      type: 'success' as const,
+      similarity: 0.74,
+      amount: order.total,
+    }))
 
-  const recentLogs = [
-    { time: '10:15:22', name: 'Alex Chen', type: 'success', similarity: 0.74, amount: 3.00 },
-    { time: '10:16:05', name: '—', type: 'reject', similarity: 0.28, amount: null },
-    { time: '10:18:44', name: 'Sofia Martinez', type: 'success', similarity: 0.81, amount: 2.50 },
-    { time: '10:21:10', name: 'Carlos Perez', type: 'success', similarity: 0.69, amount: 4.00 },
-    { time: '10:23:33', name: '—', type: 'reject', similarity: 0.31, amount: null },
-    { time: '10:25:01', name: 'Mia Chen', type: 'success', similarity: 0.76, amount: 1.50 },
-    { time: '10:28:19', name: 'Lucas Rivera', type: 'success', similarity: 0.72, amount: 5.00 },
-    { time: '10:30:55', name: '—', type: 'reject', similarity: 0.22, amount: null },
-    { time: '10:32:40', name: 'Valentina Gomez', type: 'success', similarity: 0.88, amount: 3.25 },
-    { time: '10:35:12', name: 'Alex Chen', type: 'success', similarity: 0.71, amount: 2.00 },
-  ]
+  const hourlyBuckets = new Map<string, { hour: string; transactions: number; revenue: number }>()
+  for (const order of todaysOrders) {
+    const date = new Date(order.createdAt)
+    const hour = `${String(date.getHours()).padStart(2, '0')}:00`
+    const bucket = hourlyBuckets.get(hour) || { hour, transactions: 0, revenue: 0 }
+    bucket.transactions += 1
+    bucket.revenue = Number((bucket.revenue + order.total).toFixed(2))
+    hourlyBuckets.set(hour, bucket)
+  }
 
-  const hourlyVolume = [12, 18, 9, 15, 22, 14, 8, 20, 11, 17, 13, 6].map((v, i) => ({
-    hour: `${(i + 7).toString().padStart(2, '0')}:00`,
-    transactions: v,
-    revenue: Number((v * 2.85).toFixed(2)),
-  }))
+  const hourlyVolume = Array.from(hourlyBuckets.values()).sort((left, right) => left.hour.localeCompare(right.hour))
 
-  const topProducts = [
-    { name: 'Pizza Slice', count: 18, revenue: 54.00 },
-    { name: 'Chicken Wrap', count: 14, revenue: 49.00 },
-    { name: 'Fruit Cup', count: 12, revenue: 30.00 },
-    { name: 'Chocolate Milk', count: 11, revenue: 16.50 },
-    { name: 'Veggie Salad', count: 9, revenue: 31.50 },
-  ]
+  const productMap = new Map<string, { name: string; count: number; revenue: number }>()
+  for (const order of orders) {
+    for (const item of order.items) {
+      const key = item.productId
+      const existing = productMap.get(key) || {
+        name: item.name.en || Object.values(item.name)[0] || item.productId,
+        count: 0,
+        revenue: 0,
+      }
+      existing.count += item.quantity
+      existing.revenue = Number((existing.revenue + item.unitPrice * item.quantity).toFixed(2))
+      productMap.set(key, existing)
+    }
+  }
+
+  const topProducts = Array.from(productMap.values())
+    .sort((left, right) => right.count - left.count)
+    .slice(0, 5)
+
+  const kiosksOnline = Math.max(1, networkOverview.cluster.alive)
+  const kiosksTotal = Math.max(1, networkOverview.cluster.total)
 
   return {
     totalEnrolled,

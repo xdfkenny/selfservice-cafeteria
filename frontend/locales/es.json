@@ -205,7 +205,9 @@
     "recharge": "Recargar Cuenta",
     "quickActions": "Acciones Rápidas",
     "noHistory": "Sin transacciones aún",
-    "noFavorites": "Sin favoritos aún"
+    "noFavorites": "Sin favoritos aún",
+    "pinUpdated": "PIN actualizado.",
+    "loadFailed": "No pudimos cargar esta cuenta en este momento."
   },
   "payment": {
     "title": "Pago",
@@ -364,6 +366,9 @@
       "saved": "Configuración guardada.",
       "restartRequired": "Reinicio requerido para aplicar."
     },
+    "storage": {
+      "persisted": "Datos persistentes"
+    },
     "login": {
       "title": "Inicio de sesión",
       "subtitle": "Acceda para administrar el sistema de cafetería",
@@ -374,6 +379,7 @@
       "enter": "Ingresar al panel",
       "success": "¡Bienvenido, administrador!",
       "invalid": "Usuario o PIN inválido",
+      "locked": "Demasiados intentos de acceso admin. Espera un momento e intenta de nuevo.",
       "required": "Ingrese usuario y PIN",
       "backToKiosk": "Volver al Kiosco"
     },
@@ -383,17 +389,21 @@
       "kiosk": "Kiosco",
       "refresh": "Actualizar",
       "panelTitle": "Agregar o actualizar rostro",
+      "enrollNew": "Registrar nuevo rostro",
+      "editFace": "Editar rostro",
       "studentId": "ID del estudiante",
       "name": "Nombre",
       "grade": "Grado",
       "pin": "PIN",
       "balance": "Saldo",
+      "status": "Estado",
+      "actions": "Acciones",
       "startCamera": "Iniciar camara",
       "capture": "Capturar",
       "uploadPhoto": "Subir foto",
       "generateMock": "Generar rostro mock",
       "saveFace": "Guardar rostro",
-      "mockDb": "Base mock de rostros",
+      "mockDb": "Datos persistentes",
       "empty": "No hay rostros registrados.",
       "enrolled": "{count} registrados",
       "sourcePhoto": "Foto lista",
@@ -403,7 +413,9 @@
       "mockReady": "Descriptor mock listo. Guardalo con los datos del estudiante.",
       "saved": "{name} registrado con {engine}.",
       "saveFailed": "No se pudo registrar el rostro.",
+      "saveRateLimited": "El procesamiento facial está ocupado. Espera antes de guardar de nuevo.",
       "refreshed": "Lista de rostros actualizada.",
+      "listRateLimited": "Espera antes de volver a actualizar la lista de rostros.",
       "readOnly": "Solo lectura",
       "writeAccess": "Escritura",
       "updateFace": "Actualizar",
@@ -413,13 +425,23 @@
       "updateFailed": "Error al actualizar rostro.",
       "deleted": "Rostro eliminado.",
       "deleteFailed": "Error al eliminar rostro.",
+      "deleteRateLimited": "Espera antes de eliminar otro rostro.",
       "migrateAll": "Migrar todo a ArcFace",
       "migrationBannerTitle": "{count} rostros pendientes de migración",
       "migrationDesc": "Estos rostros aún usan el descriptor antiguo y deben ser recodificados a 512D ArcFace.",
       "migrationDone": "Migración completada.",
       "migrationFailed": "Migración fallida. El servidor puede no estar disponible.",
+      "migrationLocked": "La migración facial ya está en curso o en enfriamiento. Espera un momento.",
       "migrationReconnecting": "Conexión perdida. Reconectando ({attempt}/{max})...",
-      "migratingStudent": "Codificando {name}..."
+      "migratingStudent": "Codificando {name}...",
+      "ready": "Listo",
+      "pending": "Pendiente",
+      "legacy": "Legado",
+      "unregistered": "Sin registrar",
+      "ready512": "Listo 512D",
+      "pending128": "Pendiente 128D",
+      "recapture": "Recapturar rostro",
+      "testRateLimited": "El reconocimiento facial está en enfriamiento. Espera antes de intentar de nuevo."
     }
   },
   "help": {
@@ -459,12 +481,16 @@
   },
   "common": {
     "back": "Atrás",
+    "continue": "Continuar",
     "next": "Siguiente",
     "cancel": "Cancelar",
     "confirm": "Confirmar",
     "loading": "Cargando...",
     "error": "Ocurrió un error",
     "retry": "Reintentar",
+    "refresh": "Actualizar",
+    "refreshed": "Actualizado.",
+    "dismiss": "Descartar",
     "close": "Cerrar",
     "save": "Guardar",
     "delete": "Eliminar",

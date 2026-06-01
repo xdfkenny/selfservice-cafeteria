@@ -1,15 +1,7 @@
-const settings = {
-  kioskName: 'Kiosk #1',
-  language: 'es',
-  timezone: 'America/Caracas',
-}
+import type { AdminSettings } from '../../../utils/mockAdminData'
+import { updateAdminSettings } from '../../../utils/adminData'
 
 export default defineEventHandler(async (event) => {
-  const body = await readBody<Partial<typeof settings>>(event)
-
-  if (body.kioskName !== undefined) settings.kioskName = body.kioskName
-  if (body.language !== undefined) settings.language = body.language
-  if (body.timezone !== undefined) settings.timezone = body.timezone
-
-  return { settings }
+  const body = await readBody<Partial<AdminSettings>>(event)
+  return { settings: await updateAdminSettings(body) }
 })

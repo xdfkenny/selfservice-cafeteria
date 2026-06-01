@@ -91,6 +91,13 @@ def _load_providers() -> list[str]:
         return fallback
 
 
+def _resolve_model_root() -> str:
+    explicit_root = os.environ.get("KIOSK_INSIGHTFACE_ROOT") or os.environ.get("INSIGHTFACE_HOME")
+    if explicit_root:
+        return explicit_root
+    return "~/.insightface"
+
+
 def _get_engine() -> FaceAnalysis:
     global _engine
     if _engine is not None:
@@ -99,11 +106,13 @@ def _get_engine() -> FaceAnalysis:
         raise RuntimeError("insightface is not installed")
 
     providers = _load_providers()
+    model_root = _resolve_model_root()
 
     with silence_fd():
         _engine = FaceAnalysis(
             name="buffalo_l",
             providers=providers,
+            root=model_root,
         )
         _engine.prepare(ctx_id=0, det_size=(640, 640))
 

@@ -10,6 +10,7 @@
       <HelpModal
         :visible="helpVisible"
         @close="helpVisible = false"
+        @call-staff="handleHelpCall"
         @return-home="helpVisible = false"
       />
     </ClientOnly>
@@ -18,6 +19,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useHelpActions } from '~/composables/useHelpActions'
 import { useKioskStore } from '~/stores/kiosk.store'
 import { useUiStore } from '~/stores/ui.store'
 import { useCookie, useNuxtApp, useRouter } from '#imports'
@@ -26,6 +28,7 @@ const router = useRouter()
 const { $i18n } = useNuxtApp()
 const uiStore = useUiStore()
 const kioskStore = useKioskStore()
+const { notifyStaff } = useHelpActions()
 const languageCookie = useCookie<string>('kiosk-lang')
 const helpVisible = ref(false)
 const i18n = $i18n as {
@@ -50,5 +53,10 @@ async function handleLanguageSelect(code: string) {
 function handleStart() {
   kioskStore.heartbeat()
   router.push('/menu')
+}
+
+function handleHelpCall() {
+  helpVisible.value = false
+  notifyStaff()
 }
 </script>

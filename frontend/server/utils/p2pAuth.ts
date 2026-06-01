@@ -1,6 +1,15 @@
 // AGENT 1 — p2pAuth.ts
 import { createHmac, timingSafeEqual } from 'node:crypto'
+import type { H3Event } from 'h3'
 import { TOKEN_WINDOW_SECONDS } from 'shared/constants/p2p'
+
+function isProductionRuntime(): boolean {
+  return process.env.NODE_ENV === 'production'
+}
+
+export function hasSecureP2PSecret(secret: string): boolean {
+  return secret.trim().length >= 16
+}
 
 function computeToken(secret: string, window: number): string {
   return createHmac('sha256', secret)
@@ -35,14 +44,27 @@ export function verifyP2PToken(token: string, secret: string): boolean {
 }
 
 export function createP2PAuthEventHandler(
-  handler: (event: any) => any
-): (event: any) => any {
-  return defineEventHandler(async (event: any) => {
+  handler: (event: H3Event) => unknown | Promise<unknown>
+): ReturnType<typeof defineEventHandler> {
+  return defineEventHandler(async (event) => {
     const config = useRuntimeConfig(event)
-    const secret = (config.p2pSecret as string) || ''
+    const secret = String(config.p2pSecret || '').trim()
 
     if (!secret) {
+      if (isProductionRuntime()) {
+        throw createError({
+          statusCode: 503,
+          statusMessage: 'P2P authentication is not configured',
+        })
+      }
       return handler(event)
+    }
+
+    if (!hasSecureP2PSecret(secret)) {
+      throw createError({
+        statusCode: 503,
+        statusMessage: 'P2P shared secret must be at least 16 characters',
+      })
     }
 
     const token = getHeader(event, 'X-P2P-Token')

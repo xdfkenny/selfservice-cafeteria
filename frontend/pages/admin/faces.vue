@@ -201,7 +201,7 @@
         <div class="faces-sidebar__panel kiosk-sticky-panel">
           <div class="faces-sidebar__header">
             <div>
-              <el-tag>{{ t('admin.faces.mockDb') }}</el-tag>
+                <el-tag type="success">{{ t('admin.storage.persisted') }}</el-tag>
               <h2>{{ t('admin.faces.enrolled', { count: faces.length }) }}</h2>
             </div>
             <KioskIcon name="database" size="lg" tone="steel" :filled="true" />
@@ -327,7 +327,7 @@ const form = reactive({
   userId: '',
   name: '',
   grade: '',
-  pin: '123456',
+  pin: '',
   balance: 2500,
 })
 
@@ -431,12 +431,45 @@ onMounted(() => loadFaces())
 
 onBeforeUnmount(() => stopCamera())
 
+function getFacesThrottleMessage(error: any, fallbackKey: string): string {
+  const statusCode = Number(error?.statusCode ?? error?.data?.statusCode ?? error?.response?.status)
+  const errorCode = String(error?.data?.code || '')
+
+  if (statusCode !== 429) {
+    return t(fallbackKey)
+  }
+
+  if (errorCode === 'ADMIN_FACE_LIST_COOLDOWN' || errorCode === 'ADMIN_FACE_LIST_RATE_LIMITED') {
+    return t('admin.faces.listRateLimited')
+  }
+
+  if (errorCode === 'ADMIN_FACE_ENCODE_COOLDOWN' || errorCode === 'ADMIN_FACE_ENCODE_RATE_LIMITED') {
+    return t('admin.faces.saveRateLimited')
+  }
+
+  if (errorCode === 'ADMIN_FACE_DELETE_COOLDOWN' || errorCode === 'ADMIN_FACE_DELETE_RATE_LIMITED') {
+    return t('admin.faces.deleteRateLimited')
+  }
+
+  if (errorCode === 'ADMIN_FACE_MIGRATION_RUNNING' || errorCode === 'ADMIN_FACE_MIGRATION_COOLDOWN') {
+    return t('admin.faces.migrationLocked')
+  }
+
+  if (errorCode === 'FACE_RECOGNITION_COOLDOWN' || errorCode === 'FACE_RECOGNITION_RATE_LIMITED') {
+    return t('admin.faces.testRateLimited')
+  }
+
+  return t(fallbackKey)
+}
+
 async function loadFaces(notify = false) {
   loadingFaces.value = true
   try {
     const result = await $fetch<{ faces: FaceListItem[] }>('/api/admin/faces')
     faces.value = result.faces
     if (notify) toast.showSuccess(t('admin.faces.refreshed'))
+  } catch (error: any) {
+    toast.showError(getFacesThrottleMessage(error, 'common.error'))
   } finally {
     loadingFaces.value = false
   }
@@ -472,7 +505,7 @@ function resetForm() {
   form.userId = ''
   form.name = ''
   form.grade = ''
-  form.pin = '123456'
+  form.pin = ''
   form.balance = 2500
   resetMedia()
 }
@@ -580,8 +613,8 @@ async function saveFace() {
     }
     closeForm()
     await loadFaces()
-  } catch {
-    toast.showError(t('admin.faces.saveFailed'))
+  } catch (error: any) {
+    toast.showError(getFacesThrottleMessage(error, 'admin.faces.saveFailed'))
   } finally {
     saving.value = false
   }
@@ -595,8 +628,8 @@ async function deleteFace() {
     toast.showSuccess(t('admin.faces.deleted'))
     closeForm()
     await loadFaces()
-  } catch {
-    toast.showError(t('admin.faces.deleteFailed'))
+  } catch (error: any) {
+    toast.showError(getFacesThrottleMessage(error, 'admin.faces.deleteFailed'))
   } finally {
     deleting.value = false
   }
@@ -629,9 +662,21 @@ function runMigration() {
   let eventSource: EventSource | null = null
   let closedByUs = false
 
-  function connect(): void {
+  async function connect(): Promise<void> {
     if (closedByUs) return
     eventSource?.close()
+
+    try {
+      await $fetch('/api/admin/faces/migrate/sse', {
+        query: { dryRun: 'true' },
+      })
+    } catch (error: any) {
+      closedByUs = true
+      migrating.value = false
+      toast.showError(getFacesThrottleMessage(error, 'admin.faces.migrationFailed'))
+      return
+    }
+
     eventSource = new EventSource('/api/admin/faces/migrate/sse')
 
     eventSource.addEventListener('progress', (e: MessageEvent) => {
@@ -676,7 +721,7 @@ function runMigration() {
     })
   }
 
-  connect()
+  void connect()
 }
 
 // ── recapture dialog ──────────────────────────────────────────────────
@@ -745,8 +790,8 @@ async function saveRecapture() {
     recaptureVisible.value = false
     toast.showSuccess(t('admin.faces.updated', { name: recaptureTarget.value.name }))
     await loadFaces()
-  } catch {
-    toast.showError(t('admin.faces.saveFailed'))
+  } catch (error: any) {
+    toast.showError(getFacesThrottleMessage(error, 'admin.faces.saveFailed'))
   } finally {
     recaptureStream.value?.getTracks().forEach(t => t.stop())
     recaptureStream.value = null
@@ -770,8 +815,8 @@ async function testRecognition(row: FaceListItem) {
     toast.showSuccess(
       `${t('admin.faces.testMatch')}: ${result.name} (score: ${result.score.toFixed(4)})`,
     )
-  } catch {
-    toast.showError(t('admin.faces.testNoMatch'))
+  } catch (error: any) {
+    toast.showError(getFacesThrottleMessage(error, 'admin.faces.testNoMatch'))
   }
 }
 

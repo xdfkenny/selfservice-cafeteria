@@ -55,6 +55,20 @@
       <el-skeleton :rows="6" animated />
     </div>
 
+    <div v-else-if="loadError" class="account-error kiosk-surface">
+      <KioskIcon name="warning" size="xl" tone="danger" :filled="true" />
+      <h2>{{ t('common.error') }}</h2>
+      <p>{{ loadError }}</p>
+      <div class="account-error__actions">
+        <KioskButton variant="secondary" size="large" icon="home" @click="router.push('/')">
+          {{ t('help.returnToHome') }}
+        </KioskButton>
+        <KioskButton variant="primary" size="large" icon="refresh" @click="loadAccount">
+          {{ t('common.retry') }}
+        </KioskButton>
+      </div>
+    </div>
+
     <template v-else-if="userStore.profile">
       <div class="account-layout kiosk-split-layout kiosk-split-layout--side-first">
         <section class="account-side kiosk-split-side">
@@ -223,6 +237,7 @@
       <HelpModal
         :visible="helpVisible"
         @close="helpVisible = false"
+        @call-staff="handleHelpCall"
         @return-home="returnHomeFromHelp"
       />
     </ClientOnly>
@@ -232,6 +247,8 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { BALANCE_PRESENTATION } from '~/constants/kioskPresentation'
+import { useHelpActions } from '~/composables/useHelpActions'
+import { useKioskToast } from '~/composables/useKioskToast'
 import { useAuthStore } from '~/stores/auth.store'
 import { useCartStore } from '~/stores/cart.store'
 import { useKioskStore } from '~/stores/kiosk.store'
@@ -254,6 +271,8 @@ const cartStore = useCartStore()
 const productStore = useProductStore()
 const uiStore = useUiStore()
 const kioskStore = useKioskStore()
+const { notifyStaff } = useHelpActions()
+const toast = useKioskToast()
 const { $i18n } = useNuxtApp()
 const { t, locale } = useI18n()
 const languageCookie = useCookie<string>('kiosk-lang')
@@ -264,6 +283,7 @@ const i18n = $i18n as {
 
 const helpVisible = ref(false)
 const loading = ref(true)
+const loadError = ref('')
 const animatedBalance = ref(0)
 const balanceAmountRef = ref<HTMLElement | null>(null)
 const balanceCardRef = ref<HTMLElement | null>(null)
@@ -307,6 +327,11 @@ function returnHomeFromHelp() {
   router.push('/')
 }
 
+function handleHelpCall() {
+  helpVisible.value = false
+  notifyStaff()
+}
+
 function addToCartAndGo(product: Product) {
   cartStore.addItem(product, 'regular')
   router.push('/menu')
@@ -328,8 +353,9 @@ async function updatePin() {
     currentPin.value = ''
     newPin.value = ''
     confirmPin.value = ''
-  } catch {
-    pinError.value = t('common.error')
+    toast.showSuccess(t('account.pinUpdated'))
+  } catch (error: any) {
+    pinError.value = error?.statusMessage || t('common.error')
   }
 }
 
@@ -351,7 +377,10 @@ function animateBalance() {
   requestAnimationFrame(frame)
 }
 
-onMounted(async () => {
+async function loadAccount() {
+  loadError.value = ''
+  loading.value = true
+
   const userId = authStore.currentUser?.id
   if (!userId) {
     router.push('/auth')
@@ -366,9 +395,15 @@ onMounted(async () => {
       productStore.fetchProducts(),
     ])
     animateBalance()
+  } catch {
+    loadError.value = t('account.loadFailed')
   } finally {
     loading.value = false
   }
+}
+
+onMounted(() => {
+  loadAccount()
 })
 </script>
 
@@ -391,6 +426,32 @@ onMounted(async () => {
 
 .account-loading {
   padding: 24px;
+}
+
+.account-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 32px 24px;
+  text-align: center;
+}
+
+.account-error h2,
+.account-error p {
+  margin: 0;
+}
+
+.account-error p {
+  max-width: 28rem;
+  color: var(--kiosk-text-muted);
+  font-weight: 700;
+}
+
+.account-error__actions {
+  display: flex;
+  gap: 12px;
 }
 
 .account-layout {

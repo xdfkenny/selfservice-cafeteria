@@ -104,13 +104,9 @@
                 <span class="text-sm font-bold text-[#66635c] text-center">{{ t('auth.choose.manualDesc') }}</span>
               </button>
             </div>
-            <button
-              class="flex items-center gap-2 text-[#66635c] font-bold hover:text-[#146e68] transition-colors mt-2"
-              @click="router.push('/menu')"
-            >
-              <KioskIcon name="arrow_back" size="sm" tone="inherit" />
+            <KioskButton variant="ghost" size="small" icon="arrow_back" class="mt-2" @click="router.push('/menu')">
               {{ t('common.back') }}
-            </button>
+            </KioskButton>
           </div>
 
           <!-- ─── Step: Manual ID ─── -->
@@ -131,23 +127,12 @@
               <p v-if="manualLookupError" class="mt-3 text-sm font-bold text-[#d85540]">{{ manualLookupError }}</p>
             </div>
             <div class="flex gap-3">
-              <button
-                class="flex items-center gap-2 px-6 py-3 rounded-2xl font-bold text-[#66635c] border border-[#d1c5b4]/80
-                       hover:bg-[#e8e2d8] transition-colors"
-                @click="orderStep = 'choose'"
-              >
-                <KioskIcon name="arrow_back" size="sm" tone="inherit" />
+              <KioskButton variant="ghost" size="small" icon="arrow_back" @click="orderStep = 'choose'">
                 {{ t('common.back') }}
-              </button>
-              <button
-                class="flex items-center gap-2 px-8 py-3 rounded-2xl font-bold text-white bg-[#146e68]
-                       hover:bg-[#0f5a55] transition-colors disabled:opacity-40"
-                :disabled="!manualUserId.trim()"
-                @click="lookupCheckoutManualUser"
-              >
+              </KioskButton>
+              <KioskButton variant="primary" size="large" icon="arrow_forward" icon-position="trailing" :disabled="!manualUserId.trim()" @click="lookupCheckoutManualUser">
                 {{ t('auth.manual.continue') }}
-                <KioskIcon name="arrow_forward" size="sm" tone="white" />
-              </button>
+              </KioskButton>
             </div>
           </div>
 
@@ -268,12 +253,9 @@
             <h2 class="text-3xl font-black text-[#2d9f63]">{{ t('checkout.success') }}</h2>
             <p class="text-xl font-black text-[#146e68]">{{ t('checkout.orderNumber', { number: orderStore.orderNumber || 'N/A' }) }}</p>
             <p class="text-[#66635c] font-bold">{{ t('checkout.remainingBalance', { balance: formatCurrency(userStore.balance) }) }}</p>
-            <button
-              class="bg-[#146e68] hover:bg-[#0f5a55] text-white text-xl font-bold px-12 py-4 rounded-2xl shadow-lg transition-colors"
-              @click="router.push('/confirmation')"
-            >
+            <KioskButton variant="primary" size="xlarge" icon="check_circle" @click="router.push('/confirmation')">
               {{ t('checkout.done') }}
-            </button>
+            </KioskButton>
           </div>
 
           <!-- ─── Step: Error ─── -->
@@ -284,22 +266,12 @@
             <h2 class="text-2xl font-black text-[#d85540]">{{ t('common.error') }}</h2>
             <p class="text-[#66635c] font-bold text-center max-w-sm">{{ checkoutError || t('checkout.retryHint') }}</p>
             <div class="flex gap-3">
-              <button
-                class="flex items-center gap-2 px-6 py-3 rounded-2xl font-bold text-[#66635c] border border-[#d1c5b4]/80
-                       hover:bg-[#e8e2d8] transition-colors"
-                @click="router.push('/menu')"
-              >
-                <KioskIcon name="restaurant_menu" size="sm" tone="inherit" />
+              <KioskButton variant="ghost" size="small" icon="restaurant_menu" @click="router.push('/menu')">
                 {{ t('cart.addMore') }}
-              </button>
-              <button
-                class="flex items-center gap-2 px-8 py-3 rounded-2xl font-bold text-white bg-[#146e68]
-                       hover:bg-[#0f5a55] transition-colors"
-                @click="orderStep = 'choose'"
-              >
-                <KioskIcon name="replay" size="sm" tone="white" />
+              </KioskButton>
+              <KioskButton variant="primary" size="large" icon="replay" @click="orderStep = 'choose'">
                 {{ t('common.retry') }}
-              </button>
+              </KioskButton>
             </div>
           </div>
 
@@ -313,28 +285,18 @@
       class="flex-shrink-0 bg-white/98 border-t border-[#d1c5b4]/80 shadow-[0_-8px_30px_rgba(24,23,19,0.1)]
              flex items-center justify-between px-4 md:px-6 py-3"
     >
-      <button
-        class="flex items-center gap-2 px-5 py-3 rounded-2xl font-bold text-[#66635c] border border-[#d1c5b4]/80
-               hover:bg-[#e8e2d8] transition-colors"
-        @click="orderStep = 'choose'"
-      >
-        <KioskIcon name="arrow_back" size="sm" tone="inherit" />
+      <KioskButton variant="ghost" size="small" icon="arrow_back" @click="orderStep = 'choose'">
         {{ t('common.back') }}
-      </button>
+      </KioskButton>
 
       <div class="flex items-center gap-4">
         <div class="text-right">
           <span class="block text-xs font-black uppercase tracking-widest text-[#948f87]">{{ t('cart.total') }}</span>
           <strong class="text-2xl font-black text-[#ffbc0d] tabular-nums">{{ formatCurrency(currentOrder?.total ?? 0) }}</strong>
         </div>
-        <button
-          class="bg-[#da291c] hover:bg-[#b82216] active:bg-[#a31e13] text-white text-xl font-bold px-10 py-4 rounded-2xl
-                 shadow-lg transition-all duration-200 active:scale-[0.98] flex items-center gap-3"
-          @click="orderStep = 'pin'"
-        >
-          <KioskIcon name="lock" size="md" tone="white" />
+        <KioskButton variant="danger" size="xlarge" icon="lock" @click="orderStep = 'pin'">
           {{ t('checkout.confirmAndPay') }}
-        </button>
+        </KioskButton>
       </div>
     </footer>
 
@@ -342,7 +304,8 @@
       <HelpModal
         :visible="helpVisible"
         @close="helpVisible = false"
-        @return-home="helpVisible = false"
+        @call-staff="handleHelpCall"
+        @return-home="returnHomeFromHelp"
       />
     </ClientOnly>
   </div>
@@ -351,6 +314,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { CHECKOUT_STAGE_PRESENTATION } from '~/constants/kioskPresentation'
+import { useHelpActions } from '~/composables/useHelpActions'
 import { SUPPORTED_LANGUAGES } from 'shared/constants/index'
 import { useAuthStore } from '~/stores/auth.store'
 import { useCartStore } from '~/stores/cart.store'
@@ -372,6 +336,7 @@ const cartStore = useCartStore()
 const kioskStore = useKioskStore()
 const orderStore = useOrderStore()
 const userStore = useUserStore()
+const { notifyStaff } = useHelpActions()
 const { t, locale } = useI18n()
 const languageCookie = useCookie<string>('kiosk-lang')
 
@@ -488,6 +453,16 @@ function goToManual() {
   manualLookupError.value = ''
 }
 
+function handleHelpCall() {
+  helpVisible.value = false
+  notifyStaff()
+}
+
+function returnHomeFromHelp() {
+  helpVisible.value = false
+  router.push('/')
+}
+
 async function onCheckoutFaceScanned(userId: string) {
   if (!userId) return
 
@@ -516,40 +491,11 @@ async function lookupCheckoutManualUser() {
 async function onPaymentPinComplete(pin: string) {
   if (!currentOrder.value || !scannedUserId.value) return
 
-  orderStep.value = 'processing'
   checkoutError.value = ''
 
   try {
     await authStore.login(scannedUserId.value, pin)
-
-    if (userStore.balance < currentOrder.value.total) {
-      checkoutError.value = t('payment.insufficientFunds')
-      orderStep.value = 'error'
-      return
-    }
-
-    const cart: import('shared/types/index').Cart = {
-      items: cartStore.items,
-      subtotal: cartStore.subtotal,
-      discounts: cartStore.discounts,
-      tax: Math.round(cartStore.subtotal * 0.16),
-      total: cartStore.total + Math.round(cartStore.subtotal * 0.16),
-      totalCalories: cartStore.totalCalories,
-      totalProtein: cartStore.totalProtein,
-      totalCarbs: cartStore.totalCarbs,
-      totalFat: cartStore.totalFat,
-    }
-
-    const order = await orderStore.createOrder(scannedUserId.value, cart)
-    currentOrder.value = order
-    userStore.debitBalance(order.total)
-    cartStore.clearCart()
-    authStore.resetPinAttempts()
-    kioskStore.heartbeat()
-    orderStep.value = 'success'
   } catch {
-    authStore.incrementPinAttempts()
-
     if (authStore.isLocked) {
       checkoutError.value = t('auth.pin.locked')
       orderStep.value = 'error'
@@ -559,6 +505,44 @@ async function onPaymentPinComplete(pin: string) {
     orderStep.value = 'pin'
     await nextTick()
     pinKeypadRef.value?.triggerError()
+    return
+  }
+
+  if (userStore.balance < currentOrder.value.total) {
+    checkoutError.value = t('payment.insufficientFunds')
+    orderStep.value = 'error'
+    return
+  }
+
+  orderStep.value = 'processing'
+
+  const cart: import('shared/types/index').Cart = {
+    items: cartStore.items,
+    subtotal: cartStore.subtotal,
+    discounts: cartStore.discounts,
+    tax: Math.round(cartStore.subtotal * 0.16),
+    total: cartStore.total + Math.round(cartStore.subtotal * 0.16),
+    totalCalories: cartStore.totalCalories,
+    totalProtein: cartStore.totalProtein,
+    totalCarbs: cartStore.totalCarbs,
+    totalFat: cartStore.totalFat,
+  }
+
+  try {
+    const order = await orderStore.createOrder(scannedUserId.value, cart)
+    currentOrder.value = order
+    userStore.debitBalance(order.total)
+    cartStore.clearCart()
+    authStore.resetPinAttempts()
+    kioskStore.heartbeat()
+    orderStep.value = 'success'
+  } catch (error: any) {
+    const statusCode = Number(error?.statusCode ?? error?.data?.statusCode ?? error?.response?.status)
+    const statusMessage = String(error?.statusMessage ?? error?.data?.statusMessage ?? '')
+    checkoutError.value = statusCode === 409 || statusMessage.includes('Insufficient balance')
+      ? t('payment.insufficientFunds')
+      : t('common.error')
+    orderStep.value = 'error'
   }
 }
 </script>

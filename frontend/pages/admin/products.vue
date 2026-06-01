@@ -99,7 +99,7 @@
         <div class="products-sidebar__panel kiosk-sticky-panel">
           <div class="products-sidebar__header">
             <div>
-              <el-tag>{{ t('admin.faces.mockDb') }}</el-tag>
+              <el-tag type="success">{{ t('admin.storage.persisted') }}</el-tag>
               <h2>{{ t('admin.products.totalProducts', { count: products.length }) }}</h2>
             </div>
             <KioskIcon name="restaurant" size="lg" tone="steel" :filled="true" />
@@ -248,6 +248,12 @@ async function saveProduct() {
         body: { ...form },
       })
       toast.showSuccess(t('admin.products.updated'))
+    } else {
+      await $fetch('/api/admin/products', {
+        method: 'POST',
+        body: { ...form },
+      })
+      toast.showSuccess(t('admin.products.saved'))
     }
     closeForm()
     await loadProducts()

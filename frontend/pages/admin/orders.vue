@@ -62,7 +62,7 @@
         <div class="orders-sidebar__panel kiosk-sticky-panel">
           <div class="orders-sidebar__header">
             <div>
-              <el-tag>{{ t('admin.faces.mockDb') }}</el-tag>
+              <el-tag type="success">{{ t('admin.storage.persisted') }}</el-tag>
               <h2>{{ t('admin.orders.totalOrders', { count: orders.length }) }}</h2>
             </div>
             <KioskIcon name="receipt_long" size="lg" tone="steel" :filled="true" />

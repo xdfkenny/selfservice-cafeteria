@@ -205,7 +205,9 @@
     "recharge": "充值账户",
     "quickActions": "快速操作",
     "noHistory": "暂无交易记录",
-    "noFavorites": "暂无收藏"
+    "noFavorites": "暂无收藏",
+    "pinUpdated": "PIN码已更新。",
+    "loadFailed": "当前无法加载此账户。"
   },
   "payment": {
     "title": "支付",
@@ -364,6 +366,9 @@
       "saved": "设置已保存。",
       "restartRequired": "需重启生效。"
     },
+    "storage": {
+      "persisted": "持久化数据"
+    },
     "login": {
       "title": "管理员登录",
       "subtitle": "登录以管理系统",
@@ -374,6 +379,7 @@
       "enter": "进入管理面板",
       "success": "欢迎回来，管理员！",
       "invalid": "用户名或 PIN 无效",
+      "locked": "管理员登录尝试次数过多。请稍后再试。",
       "required": "请输入用户名和 PIN",
       "backToKiosk": "返回自助机"
     },
@@ -383,17 +389,21 @@
       "kiosk": "自助机",
       "refresh": "刷新",
       "panelTitle": "添加或更新人脸",
+      "enrollNew": "录入新的人脸",
+      "editFace": "编辑人脸",
       "studentId": "学生ID",
       "name": "姓名",
       "grade": "年级",
       "pin": "PIN",
       "balance": "余额",
+      "status": "状态",
+      "actions": "操作",
       "startCamera": "启动摄像头",
       "capture": "拍照",
       "uploadPhoto": "上传照片",
       "generateMock": "生成模拟人脸",
       "saveFace": "保存人脸",
-      "mockDb": "模拟人脸库",
+      "mockDb": "持久化数据",
       "empty": "还没有注册人脸。",
       "enrolled": "已注册 {count} 个",
       "sourcePhoto": "照片已就绪",
@@ -403,7 +413,9 @@
       "mockReady": "模拟描述符已就绪。请与学生信息一起保存。",
       "saved": "{name} 已用 {engine} 注册。",
       "saveFailed": "人脸注册失败。",
+      "saveRateLimited": "人脸处理正忙，请稍后再保存。",
       "refreshed": "人脸列表已刷新。",
+      "listRateLimited": "请稍后再刷新人脸列表。",
       "readOnly": "只读",
       "writeAccess": "写入",
       "updateFace": "更新",
@@ -413,13 +425,23 @@
       "updateFailed": "人脸更新失败。",
       "deleted": "人脸已删除。",
       "deleteFailed": "人脸删除失败。",
+      "deleteRateLimited": "请稍后再删除另一张人脸。",
       "migrateAll": "全部迁移至ArcFace",
       "migrationBannerTitle": "{count} 张人脸待迁移",
       "migrationDesc": "这些人脸仍在使用旧版描述符，需要重新编码为512D ArcFace。",
       "migrationDone": "迁移完成。",
       "migrationFailed": "迁移失败。服务器可能不可用。",
+      "migrationLocked": "人脸迁移已在进行中或仍处于冷却中，请稍后再试。",
       "migrationReconnecting": "连接断开。正在重连 ({attempt}/{max})...",
-      "migratingStudent": "正在编码 {name}..."
+      "migratingStudent": "正在编码 {name}...",
+      "ready": "就绪",
+      "pending": "待处理",
+      "legacy": "旧版",
+      "unregistered": "未注册",
+      "ready512": "512D 就绪",
+      "pending128": "128D 待处理",
+      "recapture": "重新采集人脸",
+      "testRateLimited": "人脸识别正在冷却中，请稍后再试。"
     }
   },
   "help": {
@@ -459,12 +481,16 @@
   },
   "common": {
     "back": "返回",
+    "continue": "继续",
     "next": "下一步",
     "cancel": "取消",
     "confirm": "确认",
     "loading": "加载中...",
     "error": "发生错误",
     "retry": "重试",
+    "refresh": "刷新",
+    "refreshed": "已刷新。",
+    "dismiss": "关闭",
     "close": "关闭",
     "save": "保存",
     "delete": "删除",

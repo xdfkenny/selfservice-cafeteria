@@ -1,5 +1,5 @@
-import { mockProducts } from '../../../utils/mockAdminData'
 import type { AdminProduct } from '../../../utils/mockAdminData'
+import { updateAdminProduct } from '../../../utils/adminData'
 
 export default defineEventHandler(async (event) => {
   const id = getRouterParam(event, 'id')
@@ -8,19 +8,7 @@ export default defineEventHandler(async (event) => {
   }
 
   const body = await readBody<Partial<AdminProduct>>(event)
-  const index = mockProducts.findIndex(p => p.id === id)
+  const product = await updateAdminProduct(id, body)
 
-  if (index === -1) {
-    throw createError({ statusCode: 404, statusMessage: 'Product not found' })
-  }
-
-  const now = new Date().toISOString()
-  mockProducts[index] = {
-    ...mockProducts[index],
-    ...body,
-    id,
-    updatedAt: now,
-  }
-
-  return { product: mockProducts[index] }
+  return { product }
 })

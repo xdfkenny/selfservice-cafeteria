@@ -69,11 +69,12 @@ export async function requestFromPeer<T>(
     }
 
     return body
-  } catch (error: any) {
-    if (error?.name === 'TimeoutError' || error?.name === 'AbortError') {
+  } catch (error: unknown) {
+    if (error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError')) {
       return null
     }
-    console.warn(`[P2P] Network error fetching ${resource} from ${peer.nodeId}: ${error?.message ?? error}`)
+    const message = error instanceof Error ? error.message : String(error)
+    console.warn(`[P2P] Network error fetching ${resource} from ${peer.nodeId}: ${message}`)
     return null
   }
 }

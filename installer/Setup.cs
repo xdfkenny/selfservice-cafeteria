@@ -39,7 +39,6 @@ namespace SelfServiceCafeteriaInstaller
             string escapedFrontendPath = EscapePowerShellSingleQuotedString(frontendPath);
             string command =
                 "$ErrorActionPreference='Continue'; " +
-                "$env:NODE_TLS_REJECT_UNAUTHORIZED='0'; " +
                 "$pnpmDir = Join-Path $env:LOCALAPPDATA 'pnpm'; " +
                 "$nodeDirs = @('C:\\Program Files\\nodejs', 'C:\\Program Files (x86)\\nodejs'); " +
                 "if ($env:ProgramFiles) { $nodeDirs += (Join-Path $env:ProgramFiles 'nodejs') }; " +
@@ -55,8 +54,8 @@ namespace SelfServiceCafeteriaInstaller
                 "  if (-not $corepackCmd) { $candidate = Join-Path $nodeDir 'corepack.cmd'; if (Test-Path $candidate) { $corepackCmd = $candidate } }; " +
                 "  if (-not $nodePnpmCmd) { $candidate = Join-Path $nodeDir 'pnpm.cmd'; if (Test-Path $candidate) { $nodePnpmCmd = $candidate } } " +
                 "}; " +
-                "if (Test-Path $pnpmLocal) { & $pnpmLocal dev } " +
-                "elseif (Test-Path $pnpmLocalCmd) { & $pnpmLocalCmd dev } " +
+                "if (Test-Path $pnpmLocalCmd) { & $pnpmLocalCmd dev } " +
+                "elseif (Test-Path $pnpmLocal) { & $pnpmLocal dev } " +
                 "elseif ($corepackCmd) { & $corepackCmd pnpm dev } " +
                 "elseif ($nodePnpmCmd) { & $nodePnpmCmd dev } " +
                 "elseif (Get-Command pnpm -ErrorAction SilentlyContinue) { pnpm dev } " +

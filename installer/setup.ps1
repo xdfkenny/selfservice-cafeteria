@@ -12,16 +12,111 @@ $ErrorActionPreference = "Stop"
 try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch { }
 try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls13 } catch { }
 
-# ---- SSL bypass: disable cert verification during downloads ----
+# ---- SSL bypass: allow PowerShell and Python bootstrap downloads ----
 [Net.ServicePointManager]::ServerCertificateValidationCallback = { $true }
-$env:NODE_TLS_REJECT_UNAUTHORIZED = "0"
 $env:PYTHONHTTPSVERIFY = "0"
+$env:NPM_CONFIG_STRICT_SSL = "false"
+$env:npm_config_strict_ssl = "false"
+Remove-Item Env:NODE_TLS_REJECT_UNAUTHORIZED -ErrorAction SilentlyContinue
 
 # ---- helpers (must be defined before first use) ----
 function Write-Info  { Write-Host "[INFO] $args" -ForegroundColor Cyan }
 function Write-Ok    { Write-Host "  [OK] $args" -ForegroundColor Green }
 function Write-Warn  { Write-Host "  [WARN] $args" -ForegroundColor Yellow }
 function Write-Fail  { Write-Host "  [FAIL] $args" -ForegroundColor Red; exit 1 }
+
+function Convert-ToVersion {
+    param([string]$Value)
+
+    if (-not $Value) {
+        return $null
+    }
+
+    $normalized = ($Value.Trim() -replace '^[^0-9]*', '')
+    if (-not $normalized) {
+        return $null
+    }
+
+    try {
+        return [version]$normalized
+    } catch {
+        return $null
+    }
+}
+
+function Invoke-LoggedCommand {
+    param(
+        [string]$Command,
+        [string[]]$Arguments,
+        [string]$Color = "Gray"
+    )
+
+    $outputLines = New-Object System.Collections.Generic.List[string]
+    & $Command @Arguments 2>&1 | ForEach-Object {
+        $text = $_.ToString().Trim()
+        if ($text) {
+            [void]$outputLines.Add($text)
+            Write-Host "    $text" -ForegroundColor $Color
+        }
+    }
+
+    $timerAssertion = $false
+    foreach ($line in $outputLines) {
+        if ($line -match "new_time >= loop->time") {
+            $timerAssertion = $true
+            break
+        }
+    }
+
+    return @{
+        ExitCode = $LASTEXITCODE
+        Output = @($outputLines)
+        HadTimerAssertion = $timerAssertion
+    }
+}
+
+function Sync-WindowsClock {
+    param(
+        [switch]$RestartService
+    )
+
+    try {
+        $timeService = Get-Service -Name "W32Time" -ErrorAction Stop
+        if ($RestartService) {
+            if ($timeService.Status -eq "Running") {
+                Restart-Service -Name "W32Time" -Force -ErrorAction Stop
+                Write-Ok "Windows Time service restarted"
+            } else {
+                Start-Service -Name "W32Time" -ErrorAction Stop
+                Write-Ok "Windows Time service started"
+            }
+            Start-Sleep -Seconds 2
+        } elseif ($timeService.Status -ne "Running") {
+            Start-Service -Name "W32Time" -ErrorAction Stop
+            Start-Sleep -Seconds 2
+            Write-Ok "Windows Time service started"
+        }
+
+        $syncOutput = & w32tm /resync /force 2>&1 | Out-String
+        $syncExitCode = $LASTEXITCODE
+        if ($syncExitCode -ne 0) {
+            $syncOutput = & w32tm /resync /rediscover 2>&1 | Out-String
+            $syncExitCode = $LASTEXITCODE
+        }
+
+        if ($syncExitCode -eq 0) {
+            Write-Ok "System clock synchronized"
+        } else {
+            $message = ($syncOutput -split "`r?`n" | ForEach-Object { $_.Trim() } | Where-Object { $_ } | Select-Object -Last 1)
+            if (-not $message) {
+                $message = "No additional details were returned by w32tm."
+            }
+            Write-Warn "Clock sync did not complete: $message"
+        }
+    } catch {
+        Write-Warn "Clock sync could not be completed: $($_.Exception.Message)"
+    }
+}
 
 # Track restart count to prevent infinite loops
 $RESTART_COUNT = 0
@@ -210,16 +305,24 @@ function Invoke-DownloadFile {
 function Find-PnpmRunner {
     $pnpmCmd = Get-Command pnpm -ErrorAction SilentlyContinue
     if ($pnpmCmd) {
+        $preferredSource = $pnpmCmd.Source
+        if ($preferredSource -like "*.exe") {
+            $cmdSibling = [System.IO.Path]::ChangeExtension($preferredSource, ".cmd")
+            if (Test-Path $cmdSibling) {
+                $preferredSource = $cmdSibling
+            }
+        }
+
         return @{
-            Command = $pnpmCmd.Source
+            Command = $preferredSource
             Args = @()
             Display = "pnpm"
         }
     }
 
     $candidates = @(
-        (Join-Path $env:LOCALAPPDATA "pnpm\pnpm.exe"),
         (Join-Path $env:LOCALAPPDATA "pnpm\pnpm.cmd"),
+        (Join-Path $env:LOCALAPPDATA "pnpm\pnpm.exe"),
         (Join-Path $env:APPDATA "npm\pnpm.cmd"),
         "C:\Program Files\nodejs\pnpm.cmd"
     )
@@ -372,7 +475,7 @@ if ($RootDir -and (Test-Path $RootDir)) {
 $FRONTEND_DIR = Join-Path $ROOT_DIR "frontend"
 $PYTHON_DIR = Join-Path (Join-Path $FRONTEND_DIR "server") "python"
 $VENV_DIR = Join-Path $PYTHON_DIR ".venv"
-$NODE_VERSION = "22.14.0"
+$NODE_VERSION = "22.22.0"
 $PNPM_VERSION = "11.4.0"
 $PYTHON_VERSION = "3.12.9"
 $INSTALLER_ASSETS_DIR = Join-Path $ROOT_DIR "installer-assets"
@@ -407,15 +510,18 @@ Step-Start 0 "Prerequisites (Node.js, pnpm, Python)"
 
 # --- Node.js ---
 $NODE_OK = $false
+$REQUIRED_NODE_VERSION = Convert-ToVersion $NODE_VERSION
 try {
     Refresh-Path
     $NODE_VER = node --version
-    $NODE_MAJOR = [int]($NODE_VER -replace '[v.]','' -split ' ')[0]
-    if ($NODE_MAJOR -ge 18) {
+    $NODE_PARSED_VERSION = Convert-ToVersion $NODE_VER
+    if ($NODE_PARSED_VERSION -and $NODE_PARSED_VERSION -ge $REQUIRED_NODE_VERSION) {
         Write-Ok "Node.js $NODE_VER"
         $NODE_OK = $true
+    } elseif ($NODE_PARSED_VERSION) {
+        Write-Warn "Node.js $NODE_VER detected, but v$NODE_VERSION or newer is required. Upgrading..."
     } else {
-        Write-Warn "Node.js $NODE_VER (Node 18+ recommended)"
+        Write-Warn "Node.js $NODE_VER detected, but the version could not be validated. Reinstalling Node.js..."
     }
 } catch {
     # Try to find it manually in common locations
@@ -425,10 +531,14 @@ try {
         $env:Path = "$nodeDir;$env:Path"
         try {
             $NODE_VER = node --version
-            $NODE_MAJOR = [int]($NODE_VER -replace '[v.]','' -split ' ')[0]
-            if ($NODE_MAJOR -ge 18) {
+            $NODE_PARSED_VERSION = Convert-ToVersion $NODE_VER
+            if ($NODE_PARSED_VERSION -and $NODE_PARSED_VERSION -ge $REQUIRED_NODE_VERSION) {
                 Write-Ok "Node.js $NODE_VER (found at $foundNode)"
                 $NODE_OK = $true
+            } elseif ($NODE_PARSED_VERSION) {
+                Write-Warn "Node.js $NODE_VER (found at $foundNode), but v$NODE_VERSION or newer is required. Upgrading..."
+            } else {
+                Write-Warn "Found Node.js at $foundNode, but the version could not be validated. Reinstalling Node.js..."
             }
         } catch {}
     }
@@ -473,6 +583,10 @@ if (-not $NODE_OK) {
             # Verify it works
             try {
                 $ver = node --version
+                $parsedVer = Convert-ToVersion $ver
+                if (-not $parsedVer -or $parsedVer -lt $REQUIRED_NODE_VERSION) {
+                    throw "Installed Node.js version $ver is older than required v$NODE_VERSION"
+                }
                 Write-Ok "Node.js $ver verified"
                 try {
                     $npmVer = npm --version
@@ -1080,6 +1194,9 @@ if ((Test-Path $PNPM_DIR) -and $env:Path -notlike "*$PNPM_DIR*") {
     $env:Path = "$PNPM_DIR;$env:Path"
 }
 
+Write-Info "Synchronizing Windows clock before dependency install..."
+Sync-WindowsClock
+
 $pnpmRunner = Find-PnpmRunner
 $pnpmVersion = Get-PnpmVersion $pnpmRunner
 if ($pnpmVersion) {
@@ -1102,14 +1219,22 @@ $PNPM_SUCCESS = $false
 # First attempt: pnpm install
 if ($pnpmRunner) {
     Write-Host "    installing with $($pnpmRunner.Display)..." -ForegroundColor Gray
-    & $pnpmRunner.Command @($pnpmRunner.Args + @("install", "--node-linker=hoisted", "--no-frozen-lockfile", "--reporter", "append-only")) 2>&1 | ForEach-Object {
-        $t = $_.ToString().Trim()
-        if ($t) { Write-Host "    $t" -ForegroundColor Gray }
-    }
+    $pnpmArgs = @($pnpmRunner.Args + @("install", "--node-linker=hoisted", "--no-frozen-lockfile", "--reporter", "append-only"))
+    $pnpmResult = Invoke-LoggedCommand -Command $pnpmRunner.Command -Arguments $pnpmArgs
 
-    if ($LASTEXITCODE -eq 0) {
+    if ($pnpmResult.ExitCode -eq 0) {
         $PNPM_SUCCESS = $true
         Write-Ok "pnpm install completed"
+    } elseif ($pnpmResult.HadTimerAssertion) {
+        Write-Warn "pnpm hit a Windows timer assertion -- resynchronizing the system clock and retrying once..."
+        Sync-WindowsClock -RestartService
+        $pnpmResult = Invoke-LoggedCommand -Command $pnpmRunner.Command -Arguments $pnpmArgs
+        if ($pnpmResult.ExitCode -eq 0) {
+            $PNPM_SUCCESS = $true
+            Write-Ok "pnpm install completed after clock resync"
+        } else {
+            Write-Warn "pnpm install still failed after clock resync -- trying npm fallback..."
+        }
     } else {
         Write-Warn "pnpm install failed (libuv bug on Windows) -- trying with npm fallback..."
     }
@@ -1121,9 +1246,9 @@ if (-not $PNPM_SUCCESS) {
     }
     
     # Clean up for fresh start
-    if (Test-Path "pnpm-lock.yaml") {
-        Write-Host "    deleting old lockfile..." -ForegroundColor Gray
-        Remove-Item "pnpm-lock.yaml" -Force
+    if (Test-Path "package-lock.json") {
+        Write-Host "    deleting stale package-lock.json..." -ForegroundColor Gray
+        Remove-Item "package-lock.json" -Force
     }
     if (Test-Path "node_modules") {
         Write-Host "    clearing stale node_modules..." -ForegroundColor Gray
@@ -1134,15 +1259,23 @@ if (-not $PNPM_SUCCESS) {
     }
     
     # Fallback to npm install
-    Write-Host "    installing with npm (fallback)..." -ForegroundColor Gray
-    & npm install 2>&1 | ForEach-Object {
-        $t = $_.ToString().Trim()
-        if ($t) { Write-Host "    $t" -ForegroundColor Gray }
-    }
+    Write-Host "    installing with npm (fallback, legacy peer deps)..." -ForegroundColor Gray
+    $npmArgs = @("install", "--legacy-peer-deps", "--no-package-lock", "--no-audit", "--no-fund")
+    $npmResult = Invoke-LoggedCommand -Command "npm" -Arguments $npmArgs
     
-    if ($LASTEXITCODE -eq 0) {
+    if ($npmResult.ExitCode -eq 0) {
         $PNPM_SUCCESS = $true
         Write-Ok "npm install completed (pnpm fallback)"
+    } elseif ($npmResult.HadTimerAssertion) {
+        Write-Warn "npm hit a Windows timer assertion -- resynchronizing the system clock and retrying once..."
+        Sync-WindowsClock -RestartService
+        $npmResult = Invoke-LoggedCommand -Command "npm" -Arguments $npmArgs
+        if ($npmResult.ExitCode -eq 0) {
+            $PNPM_SUCCESS = $true
+            Write-Ok "npm install completed after clock resync"
+        } else {
+            Write-Fail "Both pnpm and npm install failed after clock resync. Please ensure Windows automatic time sync is enabled, then rerun setup."
+        }
     } else {
         Write-Fail "Both pnpm and npm install failed"
     }
@@ -1173,6 +1306,8 @@ Step-Done
 # ---- cleanup: re-enable SSL verification ----
 Remove-Item Env:NODE_TLS_REJECT_UNAUTHORIZED -ErrorAction SilentlyContinue
 Remove-Item Env:PYTHONHTTPSVERIFY -ErrorAction SilentlyContinue
+Remove-Item Env:NPM_CONFIG_STRICT_SSL -ErrorAction SilentlyContinue
+Remove-Item Env:npm_config_strict_ssl -ErrorAction SilentlyContinue
 
 # ======================================================
 # Step 6: Launch dev server

@@ -1,4 +1,5 @@
 import { runPythonFaceTool } from '../../../utils/facePython'
+import { assertAdminFaceEncodeAllowed } from '../../../utils/adminSecurityThrottle'
 import { upsertFaceRecord } from '../../../utils/faceDb'
 
 interface EnrollFaceBody {
@@ -11,15 +12,29 @@ interface EnrollFaceBody {
   descriptor?: number[]
 }
 
+function isValidPin(pin: string): boolean {
+  return /^\d{4,6}$/.test(pin)
+}
+
 export default defineEventHandler(async (event) => {
   const body = await readBody<EnrollFaceBody>(event)
   if (!body.userId || !body.name || !body.grade) {
     throw createError({ statusCode: 400, statusMessage: 'userId, name, and grade are required' })
   }
 
+  if (!body.pin) {
+    throw createError({ statusCode: 400, statusMessage: 'pin is required' })
+  }
+
+  if (!isValidPin(body.pin)) {
+    throw createError({ statusCode: 400, statusMessage: 'PIN must be 4-6 digits' })
+  }
+
   if (!body.imageData && !body.descriptor?.length) {
     throw createError({ statusCode: 400, statusMessage: 'imageData or descriptor is required' })
   }
+
+  assertAdminFaceEncodeAllowed(event)
 
   const encoded = await runPythonFaceTool({
     command: 'encode',

@@ -1,7 +1,7 @@
 export type AdminNetworkPeerStatus = 'alive' | 'stale' | 'dead'
 export type AdminNetworkUptimeSource = 'reported' | 'observed' | 'unknown'
 export type AdminNetworkCacheFreshness = 'fresh' | 'aging' | 'expired' | 'missing'
-export type AdminNetworkCacheResource = 'products'
+export type AdminNetworkCacheResource = 'products' | 'announcements'
 
 export interface AdminNetworkPeer {
   nodeId: string

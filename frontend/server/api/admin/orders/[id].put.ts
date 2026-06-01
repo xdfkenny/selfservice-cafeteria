@@ -1,4 +1,5 @@
-import { mockOrders } from '../../../utils/mockAdminData'
+import type { OrderStatus } from 'shared/types'
+import { updateStoredOrderStatus } from '../../../utils/orderData'
 
 export default defineEventHandler(async (event) => {
   const id = getRouterParam(event, 'id')
@@ -6,19 +7,10 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, statusMessage: 'Order ID is required' })
   }
 
-  const body = await readBody<{ status?: string }>(event)
-  const index = mockOrders.findIndex(o => o.id === id)
-
-  if (index === -1) {
-    throw createError({ statusCode: 404, statusMessage: 'Order not found' })
+  const body = await readBody<{ status?: OrderStatus }>(event)
+  if (!body.status) {
+    throw createError({ statusCode: 400, statusMessage: 'Order status is required' })
   }
 
-  if (body.status) {
-    mockOrders[index] = {
-      ...mockOrders[index],
-      status: body.status,
-    }
-  }
-
-  return { order: mockOrders[index] }
+  return { order: await updateStoredOrderStatus(id, body.status) }
 })

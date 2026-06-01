@@ -2,6 +2,9 @@
   <NuxtLayout>
     <NuxtPage />
   </NuxtLayout>
+  <ClientOnly>
+    <SessionBanner />
+  </ClientOnly>
 </template>
 
 <script setup lang="ts">

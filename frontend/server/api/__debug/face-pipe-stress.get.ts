@@ -9,6 +9,7 @@
  * Set ``mock=true`` to skip the real Python subprocess entirely and
  * validate the JSON parsing logic in-process.
  */
+import { requireAdminSession } from '../../utils/adminAuth'
 import { runPythonFaceTool, type PythonFaceResult } from '../../utils/facePython'
 
 interface StressResult {
@@ -43,6 +44,12 @@ function fakeGallery(size: number) {
 }
 
 export default defineEventHandler(async (event) => {
+  if (process.env.ENABLE_FACE_PIPE_DEBUG !== 'true') {
+    throw createError({ statusCode: 404, statusMessage: 'Not found' })
+  }
+
+  requireAdminSession(event)
+
   const query = getQuery(event)
   const count = Math.min(Number(query.count) || 10, 100)
   const gallerySize = Math.min(Number(query.gallery) || 5, 50)

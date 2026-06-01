@@ -8,7 +8,7 @@ export default createP2PAuthEventHandler(
     const semaphore = useP2PSemaphore()
     await semaphore.acquire()
     try {
-      const entry = await getCached<any>('announcements')
+      const entry = await getCached<unknown>('announcements')
       if (!entry) {
         setResponseStatus(event, 204)
         return null

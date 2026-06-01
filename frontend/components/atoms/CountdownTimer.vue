@@ -16,16 +16,18 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onBeforeUnmount, onMounted } from 'vue'
+import { computed, watch } from 'vue'
 import { useI18n } from '#imports'
 
 const { t } = useI18n()
 
 const props = withDefaults(defineProps<{
   seconds: number
+  totalSeconds?: number
   warningThreshold?: number
   criticalThreshold?: number
 }>(), {
+  totalSeconds: undefined,
   warningThreshold: 10,
   criticalThreshold: 5,
 })
@@ -35,49 +37,19 @@ const emit = defineEmits<{
   tick: [seconds: number]
 }>()
 
-const remaining = ref(props.seconds)
-let timer: ReturnType<typeof setInterval> | null = null
+const remaining = computed(() => Math.max(0, props.seconds))
 
-function startTimer() {
-  stopTimer()
-  remaining.value = props.seconds
-  timer = setInterval(() => {
-    if (remaining.value <= 0) {
-      stopTimer()
-      emit('expired')
-      return
-    }
-    remaining.value--
-    emit('tick', remaining.value)
-  }, 1000)
-}
-
-function stopTimer() {
-  if (timer) {
-    clearInterval(timer)
-    timer = null
-  }
-}
-
-watch(() => props.seconds, () => {
-  remaining.value = props.seconds
-
-  if (import.meta.client) {
-    startTimer()
+watch(remaining, (value) => {
+  emit('tick', value)
+  if (value <= 0) {
+    emit('expired')
   }
 }, { immediate: true })
 
-onMounted(() => {
-  startTimer()
-})
-
-onBeforeUnmount(() => {
-  stopTimer()
-})
-
 const percentage = computed(() => {
-  if (props.seconds <= 0) return 0
-  return Math.max(0, Math.round((remaining.value / props.seconds) * 100))
+  const total = props.totalSeconds ?? props.seconds
+  if (total <= 0) return 0
+  return Math.max(0, Math.round((remaining.value / total) * 100))
 })
 
 const formatted = computed(() => {

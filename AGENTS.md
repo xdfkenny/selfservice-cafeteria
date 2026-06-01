@@ -277,3 +277,15 @@ Browser request → Product Store → $fetch('/api/products')
 | `P2P_SHARED_SECRET` | `''` (dev bypass) | HMAC-SHA256 shared secret, min 16 chars |
 | `P2P_ENABLED` | `'true'` | Set to `'false'` to disable P2P entirely (fallback to direct Andino) |
 | `NITRO_PORT` | `3000` | Nuxt HTTP port (used to announce self to peers) |
+
+---
+
+## 7. Current Hardening Baseline (2026-05-31)
+
+- Admin APIs are protected by `frontend/server/middleware/admin-auth.ts`; login requires `NUXT_ADMIN_CREDENTIALS` and `NUXT_ADMIN_SESSION_SECRET` with at least 16 characters.
+- Face/PIN flows use server-side throttles and persisted PIN hashes; new face enrollments require an explicit 4-6 digit PIN.
+- Admin products, settings, users, face records, and orders are JSON-backed under `frontend/data/`; treat these files as local runtime state unless a task explicitly asks to seed or migrate data.
+- Checkout rebuilds pricing from authoritative server product data, debits persisted face balances, and rolls back the debit if order persistence fails.
+- P2P products and announcements share disk-backed cache entries with invalidation; production P2P must not run without a secure `P2P_SHARED_SECRET`.
+- Validation commands for this hardening work are `pnpm test` and `pnpm typecheck` from `frontend/`.
+- Test helpers must remain machine-portable; do not hardcode user-specific package-manager paths.

@@ -1,6 +1,7 @@
 import type { Transaction } from 'shared/types'
 import { readFaceRecords } from '../../utils/faceDb'
 import { getAndinoPrototypeUser, isAndinoPrototypeUser } from '../../utils/andino'
+import { getStoredOrdersByUser } from '../../utils/orderData'
 
 function buildMockHistory(userId: string, balance: number): Transaction[] {
   return [
@@ -37,6 +38,10 @@ function buildMockHistory(userId: string, balance: number): Transaction[] {
   ]
 }
 
+function roundCurrency(value: number): number {
+  return Math.round(value * 100) / 100
+}
+
 export default defineEventHandler(async (event) => {
   const { userId, limit } = getQuery(event) as { userId?: string, limit?: string }
   if (!userId) {
@@ -56,10 +61,30 @@ export default defineEventHandler(async (event) => {
   if (!faceRecord) {
     throw createError({ statusCode: 404, statusMessage: 'User not found' })
   }
-  const balance = faceRecord.balance
 
   const parsedLimit = Number(limit)
-  const transactions = buildMockHistory(userId, balance)
+  let runningBalance = faceRecord.balance
+  const orderTransactions = (await getStoredOrdersByUser(userId)).map<Transaction>((order) => {
+    const balanceAfter = runningBalance
+    const balanceBefore = roundCurrency(balanceAfter + order.total)
+    runningBalance = balanceBefore
+
+    return {
+      id: `txn_${order.id}`,
+      userId,
+      orderId: order.id,
+      type: 'purchase',
+      amount: -order.total,
+      balanceBefore,
+      balanceAfter,
+      createdAt: order.createdAt,
+    }
+  })
+
+  const transactions = orderTransactions.length > 0
+    ? orderTransactions
+    : buildMockHistory(userId, faceRecord.balance)
+
   return Number.isFinite(parsedLimit) && parsedLimit > 0
     ? transactions.slice(0, parsedLimit)
     : transactions

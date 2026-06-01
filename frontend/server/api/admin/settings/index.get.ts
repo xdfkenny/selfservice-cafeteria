@@ -1,9 +1,5 @@
-const settings = {
-  kioskName: 'Kiosk #1',
-  language: 'es',
-  timezone: 'America/Caracas',
-}
+import { readAdminSettings } from '../../../utils/adminData'
 
 export default defineEventHandler(async () => {
-  return { settings }
+  return { settings: await readAdminSettings() }
 })

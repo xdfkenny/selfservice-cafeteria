@@ -183,7 +183,7 @@ const enrollmentPct = computed(() => {
 })
 
 const farDisplay = computed(() => {
-  if (stats.value.farEstimate < 0.0001) return '&lt; 0.01%'
+  if (stats.value.farEstimate < 0.0001) return '< 0.01%'
   return `${(stats.value.farEstimate * 100).toFixed(2)}%`
 })
 

@@ -33,7 +33,7 @@ try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::S
 try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls13 } catch { }
 [Net.ServicePointManager]::ServerCertificateValidationCallback = { $true }
 
-$NODE_VERSION = "22.14.0"
+$NODE_VERSION = "22.22.0"
 $PNPM_VERSION = "11.4.0"
 $PYTHON_VERSION = "3.12.9"
 $ASSET_CACHE_DIR = Join-Path $InstallerDir ".asset-cache"

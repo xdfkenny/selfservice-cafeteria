@@ -46,6 +46,7 @@
       <HelpModal
         :visible="helpVisible"
         @close="helpVisible = false"
+        @call-staff="handleHelpCall"
         @return-home="returnHomeFromHelp"
       />
     </ClientOnly>
@@ -54,11 +55,13 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
+import { useHelpActions } from '~/composables/useHelpActions'
 import { useI18n, useRoute, useRouter } from '#imports'
 
 const router = useRouter()
 const route = useRoute()
 const { t, locale } = useI18n()
+const { notifyStaff } = useHelpActions()
 const helpVisible = ref(false)
 
 onMounted(() => {
@@ -74,6 +77,11 @@ const navItems = [
   { to: '/admin/users', icon: 'people', label: 'admin.sidebar.users' },
   { to: '/admin/settings', icon: 'settings', label: 'admin.sidebar.settings' },
 ]
+
+function handleHelpCall() {
+  helpVisible.value = false
+  notifyStaff()
+}
 
 function returnHomeFromHelp() {
   helpVisible.value = false

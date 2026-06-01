@@ -1,6 +1,12 @@
 import type { Product, Order, User } from 'shared/types'
 import type { FaceRecord } from './faceDb'
 
+export interface AdminSettings {
+  kioskName: string
+  language: string
+  timezone: string
+}
+
 export interface AdminProduct {
   id: string
   name: string  // display name (not i18n)
@@ -64,3 +70,9 @@ export const mockAdminUsers: AdminUser[] = [
   { id: 'user-4', name: 'Jordan Lee', grade: '12', balance: 12.75, active: false, faceStatus: 'none', createdAt: '2025-01-05T06:00:00Z' },
   { id: 'user-5', name: 'Sofia Martinez', grade: '10', balance: 55.00, active: true, faceStatus: 'arcface', createdAt: '2025-04-01T08:00:00Z' },
 ]
+
+export const defaultAdminSettings: AdminSettings = {
+  kioskName: 'Kiosk #1',
+  language: 'es',
+  timezone: 'America/Caracas',
+}

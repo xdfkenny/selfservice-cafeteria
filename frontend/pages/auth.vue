@@ -168,6 +168,7 @@
       <HelpModal
         :visible="helpVisible"
         @close="helpVisible = false"
+        @call-staff="handleHelpCall"
         @return-home="returnHomeFromHelp"
       />
     </ClientOnly>
@@ -177,6 +178,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { BALANCE_PRESENTATION } from '~/constants/kioskPresentation'
+import { useHelpActions } from '~/composables/useHelpActions'
 import { useAuthStore } from '~/stores/auth.store'
 import { useKioskStore } from '~/stores/kiosk.store'
 import { useUserStore } from '~/stores/user.store'
@@ -191,6 +193,7 @@ const router = useRouter()
 const route = useRoute()
 const authStore = useAuthStore()
 const kioskStore = useKioskStore()
+const { notifyStaff } = useHelpActions()
 const userStore = useUserStore()
 const { t } = useI18n()
 
@@ -294,8 +297,6 @@ async function onPinComplete(pin: string) {
 
     router.push(getPostLoginTarget())
   } catch {
-    authStore.incrementPinAttempts()
-
     if (authStore.isLocked) {
       step.value = 'locked'
       return
@@ -312,6 +313,11 @@ function handleCancel() {
 function returnHomeFromHelp() {
   helpVisible.value = false
   router.push('/')
+}
+
+function handleHelpCall() {
+  helpVisible.value = false
+  notifyStaff()
 }
 
 function goToFace() {

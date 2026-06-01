@@ -69,6 +69,11 @@ export async function setCached<T>(resource: string, data: T, ttlSeconds: number
   return setCachedEntry(resource, entry)
 }
 
+export async function removeCached(resource: string): Promise<void> {
+  if (!storage) return
+  await storage.removeItem(resource).catch(() => {})
+}
+
 export async function getOrFetch<T>(
   resource: string,
   fetcher: () => Promise<T>,

@@ -1,0 +1,327 @@
+# Phase 2 - Assemble a Velopack-ready app folder with private runtimes.
+
+param(
+    [string]$RepoRoot = "",
+    [string]$OutputDir = "",
+    [string]$NodeVersion = "22.22.0",
+    [string]$NodeArch = "x64",
+    [string]$ModelName = "buffalo_l",
+    [string]$LauncherVersion = "0.1.0",
+    [switch]$SkipBuild,
+    [switch]$SkipSmokeTest
+)
+
+$ErrorActionPreference = "Stop"
+
+function Write-Info($message) {
+    Write-Host "[bundle] $message" -ForegroundColor Cyan
+}
+
+function Write-Ok($message) {
+    Write-Host "[bundle] $message" -ForegroundColor Green
+}
+
+function Write-Warn($message) {
+    Write-Host "[bundle] $message" -ForegroundColor Yellow
+}
+
+function Fail($message) {
+    throw $message
+}
+
+function Copy-Directory($source, $destination) {
+    if (-not (Test-Path $source)) {
+        Fail "Missing directory: $source"
+    }
+
+    New-Item -ItemType Directory -Path $destination -Force | Out-Null
+    & robocopy $source $destination /E /NFL /NDL /NJH /NJS /NC /NS /NP /R:2 /W:1 | Out-Null
+    $exitCode = $LASTEXITCODE
+    if ($exitCode -gt 7) {
+        Fail "robocopy failed while copying $source to $destination (exit code $exitCode)"
+    }
+}
+
+function Ensure-FileDownloaded($url, $destination) {
+    if ((Test-Path $destination) -and (Get-Item $destination).Length -gt 0) {
+        return
+    }
+
+    $destinationDir = Split-Path -Parent $destination
+    New-Item -ItemType Directory -Path $destinationDir -Force | Out-Null
+
+    Write-Info "Downloading $url"
+    $curl = Get-Command curl.exe -ErrorAction SilentlyContinue
+    if ($curl) {
+        & $curl.Source -fL --retry 3 --retry-all-errors --connect-timeout 30 --max-time 1800 -o $destination $url
+        if ($LASTEXITCODE -eq 0 -and (Test-Path $destination) -and (Get-Item $destination).Length -gt 0) {
+            return
+        }
+    }
+
+    Invoke-WebRequest -Uri $url -OutFile $destination -UseBasicParsing -TimeoutSec 1800
+    if (-not (Test-Path $destination) -or (Get-Item $destination).Length -le 0) {
+        Fail "Download did not produce a valid file: $destination"
+    }
+}
+
+function Expand-NodeRuntime($zipPath, $destination) {
+    $extractRoot = Join-Path $env:TEMP ("cafeteria-node-" + [guid]::NewGuid().ToString("N"))
+    New-Item -ItemType Directory -Path $extractRoot -Force | Out-Null
+
+    try {
+        Expand-Archive -Path $zipPath -DestinationPath $extractRoot -Force
+        $expandedDir = Get-ChildItem $extractRoot -Directory | Select-Object -First 1
+        if (-not $expandedDir) {
+            Fail "Node archive did not extract a top-level directory."
+        }
+
+        Copy-Directory $expandedDir.FullName $destination
+    } finally {
+        Remove-Item $extractRoot -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+
+function Update-PyVenvConfig($configPath, $pythonBaseDir) {
+    if (-not (Test-Path $configPath)) {
+        Fail "Missing pyvenv.cfg at $configPath"
+    }
+
+    $existingLines = Get-Content $configPath
+    $newLines = foreach ($line in $existingLines) {
+        if ($line -like "home = *") {
+            "home = $pythonBaseDir"
+        } elseif ($line -like "executable = *") {
+            "executable = $(Join-Path $pythonBaseDir 'python.exe')"
+        } elseif ($line -like "command = *") {
+            "command = bundled-runtime"
+        } else {
+            $line
+        }
+    }
+
+    if (-not ($newLines | Where-Object { $_ -like "home = *" })) {
+        $newLines += "home = $pythonBaseDir"
+    }
+
+    if (-not ($newLines | Where-Object { $_ -like "executable = *" })) {
+        $newLines += "executable = $(Join-Path $pythonBaseDir 'python.exe')"
+    }
+
+    if (-not ($newLines | Where-Object { $_ -like "command = *" })) {
+        $newLines += "command = bundled-runtime"
+    }
+
+    Set-Content -Path $configPath -Value ($newLines -join "`r`n") -Encoding ascii
+}
+
+function Write-JsonFile($path, $value) {
+    $json = $value | ConvertTo-Json -Depth 10
+    Set-Content -Path $path -Value ($json + "`r`n") -Encoding utf8
+}
+
+$scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+if (-not $RepoRoot) {
+    $RepoRoot = Resolve-Path (Join-Path $scriptDir "..\..")
+}
+if (-not $OutputDir) {
+    $OutputDir = Join-Path $RepoRoot "dist\windows-app"
+}
+
+$frontendDir = Join-Path $RepoRoot "frontend"
+$pythonSourceDir = Join-Path $frontendDir "server\python"
+$pythonVenvDir = Join-Path $pythonSourceDir ".venv"
+$pythonVenvExe = Join-Path $pythonVenvDir "Scripts\python.exe"
+$nodeCacheDir = Join-Path $scriptDir ".runtime-cache\node"
+$nodeZipPath = Join-Path $nodeCacheDir "node-v$NodeVersion-win-$NodeArch.zip"
+$nodeUrl = "https://nodejs.org/dist/v$NodeVersion/node-v$NodeVersion-win-$NodeArch.zip"
+$modelSourceDir = Join-Path $env:USERPROFILE ".insightface\models\$ModelName"
+$templatesDir = Join-Path $scriptDir "templates"
+$launcherBuildScript = Join-Path $scriptDir "launcher\build-launcher.ps1"
+$bundleRoot = Join-Path $OutputDir "app"
+$bundleNodeDir = Join-Path $bundleRoot "runtimes\node"
+$bundlePythonBaseDir = Join-Path $bundleRoot "runtimes\python\base"
+$bundleVenvDir = Join-Path $bundleRoot "server\python\.venv"
+$bundleVenvExe = Join-Path $bundleVenvDir "Scripts\python.exe"
+$bundleModelDir = Join-Path $bundleRoot "models\insightface\models\$ModelName"
+
+Write-Host ""
+Write-Host "==========================================" -ForegroundColor Cyan
+Write-Host "  Bundled Windows App Build" -ForegroundColor Cyan
+Write-Host "==========================================" -ForegroundColor Cyan
+Write-Host ""
+
+if (-not (Test-Path $frontendDir)) {
+    Fail "Frontend directory not found: $frontendDir"
+}
+
+if (-not (Test-Path $pythonVenvExe)) {
+    Fail "Python virtual environment is missing at $pythonVenvExe. Run setup first."
+}
+
+if (-not (Test-Path $modelSourceDir)) {
+    Fail "InsightFace model cache is missing at $modelSourceDir. Warm the model before bundling."
+}
+
+if (-not (Test-Path (Join-Path $templatesDir "start-app.ps1"))) {
+    Fail "Missing bundled app launcher template in $templatesDir"
+}
+
+if (-not (Test-Path $launcherBuildScript)) {
+    Fail "Missing Windows launcher build script at $launcherBuildScript"
+}
+
+if (-not $SkipBuild) {
+    Write-Info "Running production build in $frontendDir"
+    Push-Location $frontendDir
+    try {
+        & pnpm build
+        if ($LASTEXITCODE -ne 0) {
+            Fail "pnpm build failed with exit code $LASTEXITCODE"
+        }
+    } finally {
+        Pop-Location
+    }
+}
+
+$outputEntry = Join-Path $frontendDir ".output\server\index.mjs"
+if (-not (Test-Path $outputEntry)) {
+    Fail "Missing production server entry: $outputEntry"
+}
+
+$pythonBaseDir = (& $pythonVenvExe -c "import sys; print(sys.base_prefix)") | Select-Object -First 1
+$pythonVersion = (& $pythonVenvExe -c "import sys; print('.'.join(map(str, sys.version_info[:3])))") | Select-Object -First 1
+
+if (-not $pythonBaseDir -or -not (Test-Path $pythonBaseDir)) {
+    Fail "Could not resolve the Python base runtime for the current virtual environment."
+}
+
+Write-Info "Preparing output directory at $OutputDir"
+if (Test-Path $OutputDir) {
+    Remove-Item $OutputDir -Recurse -Force
+}
+
+New-Item -ItemType Directory -Path $bundleRoot -Force | Out-Null
+
+Write-Info "Acquiring private Node runtime $NodeVersion"
+Ensure-FileDownloaded -url $nodeUrl -destination $nodeZipPath
+Expand-NodeRuntime -zipPath $nodeZipPath -destination $bundleNodeDir
+
+$bundledNodeExe = Join-Path $bundleNodeDir "node.exe"
+if (-not (Test-Path $bundledNodeExe)) {
+    Fail "Bundled Node executable was not found at $bundledNodeExe"
+}
+
+Write-Info "Copying Python base runtime from $pythonBaseDir"
+Copy-Directory $pythonBaseDir $bundlePythonBaseDir
+
+Write-Info "Copying Python virtual environment"
+Copy-Directory $pythonVenvDir $bundleVenvDir
+Update-PyVenvConfig -configPath (Join-Path $bundleVenvDir "pyvenv.cfg") -pythonBaseDir $bundlePythonBaseDir
+
+if (-not (Test-Path $bundleVenvExe)) {
+    Fail "Bundled Python virtual environment is missing python.exe"
+}
+
+$bundledBasePrefix = (& $bundleVenvExe -c "import sys; print(sys.base_prefix)") | Select-Object -First 1
+if ($bundledBasePrefix -ne $bundlePythonBaseDir) {
+    Fail "Bundled Python virtual environment still points to $bundledBasePrefix instead of $bundlePythonBaseDir"
+}
+
+Write-Info "Copying built Nuxt/Nitro output"
+Copy-Directory (Join-Path $frontendDir ".output") (Join-Path $bundleRoot ".output")
+
+Write-Info "Copying runtime Node dependencies"
+Copy-Directory (Join-Path $frontendDir "node_modules") (Join-Path $bundleRoot "node_modules")
+
+Write-Info "Copying Python service sources"
+$bundlePythonSourceDir = Join-Path $bundleRoot "server\python"
+New-Item -ItemType Directory -Path $bundlePythonSourceDir -Force | Out-Null
+Get-ChildItem $pythonSourceDir -Force | Where-Object { $_.Name -notin @(".venv", "__pycache__") } | ForEach-Object {
+    $destination = Join-Path $bundlePythonSourceDir $_.Name
+    if ($_.PSIsContainer) {
+        Copy-Directory $_.FullName $destination
+    } else {
+        Copy-Item $_.FullName $destination -Force
+    }
+}
+
+Write-Info "Copying mutable data scaffolding"
+New-Item -ItemType Directory -Path (Join-Path $bundleRoot "data") -Force | Out-Null
+New-Item -ItemType Directory -Path (Join-Path $bundleRoot "server\data") -Force | Out-Null
+if (Test-Path (Join-Path $frontendDir "server\data")) {
+    Copy-Directory (Join-Path $frontendDir "server\data") (Join-Path $bundleRoot "server\data")
+}
+
+Write-Info "Copying cached face model $ModelName"
+Copy-Directory $modelSourceDir $bundleModelDir
+
+Write-Info "Copying app startup assets"
+New-Item -ItemType Directory -Path (Join-Path $bundleRoot "scripts") -Force | Out-Null
+New-Item -ItemType Directory -Path (Join-Path $bundleRoot "tools") -Force | Out-Null
+Copy-Item (Join-Path $frontendDir "scripts\start-production.mjs") (Join-Path $bundleRoot "scripts\start-production.mjs") -Force
+Copy-Item (Join-Path $templatesDir "start-app.ps1") (Join-Path $bundleRoot "start.ps1") -Force
+Copy-Item (Join-Path $templatesDir "start-app.cmd") (Join-Path $bundleRoot "start.cmd") -Force
+Copy-Item (Join-Path $RepoRoot "installer\smoke-test.ps1") (Join-Path $bundleRoot "tools\smoke-test.ps1") -Force
+
+Write-Info "Copying environment files"
+Copy-Item (Join-Path $frontendDir "package.json") (Join-Path $bundleRoot "package.json") -Force
+foreach ($envFile in @(".env", ".env.local", ".env.example")) {
+    $sourcePath = Join-Path $frontendDir $envFile
+    if (Test-Path $sourcePath) {
+        Copy-Item $sourcePath (Join-Path $bundleRoot $envFile) -Force
+    }
+}
+
+Write-Info "Compiling Windows launcher"
+& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $launcherBuildScript -AppDir $bundleRoot -Version $LauncherVersion
+if ($LASTEXITCODE -ne 0) {
+    Fail "Launcher build failed with exit code $LASTEXITCODE"
+}
+
+$manifest = [ordered]@{
+    schemaVersion = 1
+    appName = "Self-Service Cafeteria"
+    generatedAt = (Get-Date).ToString("o")
+    layout = [ordered]@{
+        appRoot = "."
+        nodeExecutable = "runtimes/node/node.exe"
+        pythonBaseDir = "runtimes/python/base"
+        pythonExecutable = "server/python/.venv/Scripts/python.exe"
+        serverEntry = ".output/server/index.mjs"
+        startScript = "scripts/start-production.mjs"
+        mainExecutable = "CafeteriaLauncher.exe"
+        faceService = "server/python/face_service.py"
+        faceModelRoot = "models/insightface"
+        envFiles = @(".env.local", ".env", ".env.example")
+        smokeTest = "tools/smoke-test.ps1"
+        mutableDirs = @("data", "server/data")
+    }
+    versions = [ordered]@{
+        node = $NodeVersion
+        python = $pythonVersion
+        faceModel = $ModelName
+    }
+}
+
+Write-Info "Writing runtime manifest"
+Write-JsonFile -path (Join-Path $bundleRoot "runtime-manifest.json") -value $manifest
+
+Write-Ok "Bundled app assembled at $bundleRoot"
+
+if (-not $SkipSmokeTest) {
+    Write-Info "Running bundled app smoke test"
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $scriptDir "smoke-test-app-bundle.ps1") -AppDir $bundleRoot
+    if ($LASTEXITCODE -ne 0) {
+        Fail "Bundled app smoke test failed with exit code $LASTEXITCODE"
+    }
+}
+
+Write-Host ""
+Write-Host "==========================================" -ForegroundColor Green
+Write-Host "  Bundled App Ready" -ForegroundColor Green
+Write-Host "==========================================" -ForegroundColor Green
+Write-Host ""
+Write-Host "Output: $bundleRoot" -ForegroundColor Cyan
+Write-Host "Launch: [app]/CafeteriaLauncher.exe or [app]/start.cmd" -ForegroundColor Gray
+Write-Host ""

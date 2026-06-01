@@ -1,4 +1,6 @@
+// AGENT 4 — adminSession.ts
 import { createHmac } from 'node:crypto'
+import type { H3Event } from 'h3'
 
 export interface AdminSession {
   username: string
@@ -38,7 +40,7 @@ export function verifyToken(token: string, secret: string): AdminSession | null 
   }
 }
 
-export function createAdminSession(event: any, username: string, secret: string): void {
+export function createAdminSession(event: H3Event, username: string, secret: string): void {
   const now = Date.now()
   const payload: AdminSession = {
     username,
@@ -58,13 +60,13 @@ export function createAdminSession(event: any, username: string, secret: string)
   })
 }
 
-export function getAdminSession(event: any, secret: string): AdminSession | null {
+export function getAdminSession(event: H3Event, secret: string): AdminSession | null {
   const token = getCookie(event, COOKIE_NAME)
   if (!token) return null
   return verifyToken(token, secret)
 }
 
-export function clearAdminSession(event: any): void {
+export function clearAdminSession(event: H3Event): void {
   deleteCookie(event, COOKIE_NAME, { path: '/' })
 }
 

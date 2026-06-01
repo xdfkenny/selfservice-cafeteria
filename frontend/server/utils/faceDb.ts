@@ -1,7 +1,12 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
-import { dirname, join } from 'node:path'
+import { dirname } from 'node:path'
 import type { User } from 'shared/types'
 import { hashPin } from './pin'
+import { resolveKioskPath } from './runtimePaths'
+
+function roundCurrency(value: number): number {
+  return Math.round(value * 100) / 100
+}
 
 // Serialize read-modify-write cycles to prevent concurrent write interleaving
 let _lock: Promise<void> = Promise.resolve()
@@ -29,7 +34,7 @@ export interface FaceRecord {
   updatedAt: string
 }
 
-const dbPath = join(process.cwd(), 'server', 'data', 'faces.json')
+const dbPath = resolveKioskPath('server', 'data', 'faces.json')
 
 async function ensureDb() {
   await mkdir(dirname(dbPath), { recursive: true })
@@ -76,6 +81,14 @@ export async function upsertFaceRecord(input: {
     const now = new Date().toISOString()
     const existingIndex = records.findIndex(record => record.userId === input.userId)
     const existing = existingIndex >= 0 ? records[existingIndex] : null
+    const pinHash = input.pin
+      ? hashPin(input.pin)
+      : existing?.pinHash
+
+    if (!pinHash) {
+      throw createError({ statusCode: 400, statusMessage: 'PIN is required for new face records' })
+    }
+
     const record: FaceRecord = {
       id: existing?.id ?? `face_${Date.now()}_${Math.random().toString(36).slice(2)}`,
       userId: input.userId,
@@ -85,7 +98,7 @@ export async function upsertFaceRecord(input: {
       imagePreview: input.imagePreview || existing?.imagePreview,
       descriptor: input.descriptor,
       engine: input.engine,
-      pinHash: input.pin ? hashPin(input.pin) : existing?.pinHash ?? hashPin('123456'),
+      pinHash,
       balance: input.balance ?? existing?.balance ?? 2500,
       isSubsidized: existing?.isSubsidized ?? false,
       dietaryRestrictions: existing?.dietaryRestrictions ?? [],
@@ -101,6 +114,53 @@ export async function upsertFaceRecord(input: {
     }
     await writeFaceRecords(records)
     return record
+  })
+}
+
+export async function updateFaceRecordPin(userId: string, pin: string): Promise<void> {
+  await serialized(async () => {
+    const records = await readPersistedFaceRecords()
+    const index = records.findIndex((record) => record.userId === userId)
+    if (index < 0) {
+      throw createError({ statusCode: 404, statusMessage: 'User not found' })
+    }
+
+    records[index] = {
+      ...records[index],
+      pinHash: hashPin(pin),
+      updatedAt: new Date().toISOString(),
+    }
+
+    await writeFaceRecords(records)
+  })
+}
+
+export async function applyFaceRecordBalanceDelta(userId: string, delta: number): Promise<FaceRecord> {
+  if (!Number.isFinite(delta)) {
+    throw createError({ statusCode: 400, statusMessage: 'Balance delta must be a finite number' })
+  }
+
+  return serialized(async () => {
+    const records = await readPersistedFaceRecords()
+    const index = records.findIndex((record) => record.userId === userId)
+    if (index < 0) {
+      throw createError({ statusCode: 404, statusMessage: 'User not found' })
+    }
+
+    const current = records[index]
+    const nextBalance = roundCurrency(current.balance + delta)
+    if (nextBalance < 0) {
+      throw createError({ statusCode: 409, statusMessage: 'Insufficient balance' })
+    }
+
+    records[index] = {
+      ...current,
+      balance: nextBalance,
+      updatedAt: new Date().toISOString(),
+    }
+
+    await writeFaceRecords(records)
+    return records[index]
   })
 }
 

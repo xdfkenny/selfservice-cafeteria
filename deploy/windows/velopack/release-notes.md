@@ -1,0 +1,8 @@
+# Self-Service Cafeteria 0.1.0 Alpha
+
+- switches Windows distribution to the bundled production app flow
+- adds `CafeteriaLauncher.exe` as the primary packaged entrypoint
+- bundles private Node and Python runtimes for kiosk startup
+- keeps the existing smoke-test coverage in the packaged app output
+- hardens admin, PIN, biometric, checkout, and P2P cache flows
+- adds focused security and integration coverage for the kiosk backend

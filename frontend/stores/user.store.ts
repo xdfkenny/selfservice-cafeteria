@@ -61,14 +61,17 @@ export const useUserStore = defineStore('user', () => {
     if (!profile.value) {
       throw new Error('No active profile')
     }
-    const result = await $fetch<{ valid: boolean }>('/api/auth/verify-pin', {
+
+    await $fetch<{ ok: boolean }>('/api/auth/update-pin', {
       method: 'POST',
-      body: { userId: profile.value.id, pin: currentPin },
+      body: {
+        userId: profile.value.id,
+        currentPin,
+        newPin,
+      },
     })
-    if (!result.valid) {
-      throw new Error('Current PIN is incorrect')
-    }
-    return newPin.length >= 4
+
+    return true
   }
 
   const balanceStatus = computed<'healthy' | 'warning' | 'critical'>(() => {

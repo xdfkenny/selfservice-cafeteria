@@ -93,7 +93,10 @@ async function handleLogin() {
     const redirect = String(route.query.redirect || '/admin')
     router.push(redirect)
   } catch (err: any) {
-    error.value = err?.statusMessage || t('admin.login.invalid')
+    const statusCode = Number(err?.statusCode ?? err?.data?.statusCode ?? err?.response?.status)
+    error.value = statusCode === 429
+      ? t('admin.login.locked')
+      : t('admin.login.invalid')
   } finally {
     loading.value = false
   }

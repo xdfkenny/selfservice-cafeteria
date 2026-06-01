@@ -1,5 +1,5 @@
-import { mockAdminUsers } from '../../../utils/mockAdminData'
 import type { AdminUser } from '../../../utils/mockAdminData'
+import { updateAdminUser } from '../../../utils/adminData'
 
 export default defineEventHandler(async (event) => {
   const id = getRouterParam(event, 'id')
@@ -8,17 +8,7 @@ export default defineEventHandler(async (event) => {
   }
 
   const body = await readBody<Partial<AdminUser>>(event)
-  const index = mockAdminUsers.findIndex(u => u.id === id)
+  const user = await updateAdminUser(id, body)
 
-  if (index === -1) {
-    throw createError({ statusCode: 404, statusMessage: 'User not found' })
-  }
-
-  mockAdminUsers[index] = {
-    ...mockAdminUsers[index],
-    ...body,
-    id,
-  }
-
-  return { user: mockAdminUsers[index] }
+  return { user }
 })

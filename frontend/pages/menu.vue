@@ -92,13 +92,9 @@
         >
           <KioskIcon name="warning" size="xl" tone="danger" :filled="true" />
           <p class="font-bold text-lg text-[#1a202c]">{{ t('common.error') }}</p>
-          <button
-            class="bg-[#146e68] text-white px-8 py-3 rounded-2xl font-bold text-base shadow-md
-                   hover:bg-[#0f5a55] transition-colors"
-            @click="loadProducts"
-          >
+          <KioskButton variant="primary" size="large" icon="refresh" @click="loadProducts">
             {{ t('common.retry') }}
-          </button>
+          </KioskButton>
         </div>
 
         <!-- Loaded: Search + Content -->
@@ -155,14 +151,9 @@
         </strong>
       </div>
 
-      <button
-        class="bg-[#da291c] hover:bg-[#b82216] active:bg-[#a31e13] text-white text-xl font-bold px-10 py-4 rounded-2xl
-               shadow-lg transition-colors duration-200 flex items-center gap-3"
-        @click="router.push('/checkout')"
-      >
-        <KioskIcon name="shopping_cart_checkout" size="md" tone="white" />
+      <KioskButton variant="danger" size="xlarge" icon="shopping_cart_checkout" @click="router.push('/checkout')">
         {{ t('cart.checkout') }}
-      </button>
+      </KioskButton>
     </footer>
   </div>
 </template>

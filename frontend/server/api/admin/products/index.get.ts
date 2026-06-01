@@ -1,10 +1,10 @@
-import { mockProducts } from '../../../utils/mockAdminData'
+import { readAdminProducts } from '../../../utils/adminData'
 
 export default defineEventHandler(async (event) => {
   const query = getQuery(event)
   const search = String(query.search || '').toLowerCase().trim()
 
-  let result = [...mockProducts]
+  let result = await readAdminProducts()
   if (search) {
     result = result.filter(p =>
       p.name.toLowerCase().includes(search) ||

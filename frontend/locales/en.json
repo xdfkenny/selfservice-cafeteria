@@ -205,7 +205,9 @@
     "recharge": "Recharge Account",
     "quickActions": "Quick Actions",
     "noHistory": "No transactions yet",
-    "noFavorites": "No favorites yet"
+    "noFavorites": "No favorites yet",
+    "pinUpdated": "PIN updated.",
+    "loadFailed": "We could not load this account right now."
   },
   "payment": {
     "title": "Payment",
@@ -364,6 +366,9 @@
       "saved": "Settings saved.",
       "restartRequired": "Restart required to apply."
     },
+    "storage": {
+      "persisted": "Persistent Data"
+    },
     "login": {
       "title": "Admin Login",
       "subtitle": "Sign in to manage the cafeteria system",
@@ -374,6 +379,7 @@
       "enter": "Enter Admin Panel",
       "success": "Welcome back, admin!",
       "invalid": "Invalid username or PIN",
+      "locked": "Too many admin login attempts. Please wait and try again.",
       "required": "Please enter both username and PIN",
       "backToKiosk": "Back to Kiosk"
     },
@@ -383,17 +389,21 @@
       "kiosk": "Kiosk",
       "refresh": "Refresh",
       "panelTitle": "Add or Update Face",
+      "enrollNew": "Enroll New Face",
+      "editFace": "Edit Face",
       "studentId": "Student ID",
       "name": "Name",
       "grade": "Grade",
       "pin": "PIN",
       "balance": "Balance",
+      "status": "Status",
+      "actions": "Actions",
       "startCamera": "Start Camera",
       "capture": "Capture",
       "uploadPhoto": "Upload Photo",
       "generateMock": "Generate Mock Face",
       "saveFace": "Save Face",
-      "mockDb": "Mock Face DB",
+      "mockDb": "Persistent Data",
       "empty": "No faces enrolled yet.",
       "enrolled": "{count} enrolled",
       "sourcePhoto": "Photo ready",
@@ -403,7 +413,9 @@
       "mockReady": "Mock descriptor ready. Save it with the student info.",
       "saved": "{name} enrolled with {engine}.",
       "saveFailed": "Face enrollment failed.",
+      "saveRateLimited": "Face processing is busy. Please wait before saving again.",
       "refreshed": "Face list refreshed.",
+      "listRateLimited": "Please wait before refreshing the face list again.",
       "readOnly": "Read",
       "writeAccess": "Write",
       "updateFace": "Update",
@@ -413,13 +425,23 @@
       "updateFailed": "Face update failed.",
       "deleted": "Face deleted.",
       "deleteFailed": "Face deletion failed.",
+      "deleteRateLimited": "Please wait before deleting another face.",
       "migrateAll": "Migrate All to ArcFace",
       "migrationBannerTitle": "{count} faces pending migration",
       "migrationDesc": "These faces still use the legacy descriptor and need to be re-encoded to 512D ArcFace.",
       "migrationDone": "Migration complete.",
       "migrationFailed": "Migration failed. The server may be unavailable.",
+      "migrationLocked": "Face migration is already running or cooling down. Please wait.",
       "migrationReconnecting": "Connection lost. Reconnecting ({attempt}/{max})...",
-      "migratingStudent": "Encoding {name}..."
+      "migratingStudent": "Encoding {name}...",
+      "ready": "Ready",
+      "pending": "Pending",
+      "legacy": "Legacy",
+      "unregistered": "Unregistered",
+      "ready512": "Ready 512D",
+      "pending128": "Pending 128D",
+      "recapture": "Recapture Face",
+      "testRateLimited": "Face recognition is cooling down. Please wait and try again."
     }
   },
   "help": {
@@ -459,12 +481,16 @@
   },
   "common": {
     "back": "Back",
+    "continue": "Continue",
     "next": "Next",
     "cancel": "Cancel",
     "confirm": "Confirm",
     "loading": "Loading...",
     "error": "An error occurred",
     "retry": "Retry",
+    "refresh": "Refresh",
+    "refreshed": "Refreshed.",
+    "dismiss": "Dismiss",
     "close": "Close",
     "save": "Save",
     "delete": "Delete",

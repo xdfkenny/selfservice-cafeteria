@@ -16,7 +16,7 @@ export interface P2PCacheEntry<T = unknown> {
 }
 
 export interface P2PMessage {
-  type: 'heartbeat' | 'cache:need' | 'cache:ready' | 'peer:leave'
+  type: 'heartbeat' | 'cache:need' | 'cache:ready' | 'cache:invalidated' | 'peer:leave'
   resource?: string
   requestId?: string
   nodeId?: string

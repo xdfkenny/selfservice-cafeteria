@@ -25,6 +25,7 @@
       <HelpModal
         :visible="helpVisible"
         @close="helpVisible = false"
+        @call-staff="handleHelpCall"
         @return-home="returnHomeFromHelp"
       />
     </ClientOnly>
@@ -32,14 +33,21 @@
 </template>
 
 <script setup lang="ts">
+import { useHelpActions } from '~/composables/useHelpActions'
 import { ref } from 'vue'
 import { useKioskStore } from '~/stores/kiosk.store'
 import { useI18n, useRouter } from '#imports'
 
 const router = useRouter()
 const kioskStore = useKioskStore()
+const { notifyStaff } = useHelpActions()
 const { t } = useI18n()
 const helpVisible = ref(false)
+
+function handleHelpCall() {
+  helpVisible.value = false
+  notifyStaff()
+}
 
 function returnHomeFromHelp() {
   helpVisible.value = false

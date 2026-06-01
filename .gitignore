@@ -40,3 +40,10 @@ __pycache__/
 
 # Installer build artifacts
 installer/project.zip
+installer/.asset-cache/
+deploy/windows/.runtime-cache/
+
+# Runtime/generated kiosk state
+frontend/data/
+frontend/.smoke-*.out
+frontend/.smoke-*.err

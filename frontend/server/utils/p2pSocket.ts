@@ -4,7 +4,8 @@ import { Server as SioServer } from 'socket.io'
 import { io as SioClient } from 'socket.io-client'
 import { HEARTBEAT_INTERVAL_MS } from 'shared/constants/p2p'
 import { generateP2PToken, verifyP2PToken } from './p2pAuth'
-import { getCached } from './p2pCache'
+import { getCached, removeCached } from './p2pCache'
+import { getP2PCacheReadyHandler } from './p2pRuntime'
 import type { PeerState } from './p2pPeerState'
 import type { PeerInfo, P2PMessage, P2PServiceConfig } from './p2pTypes'
 
@@ -52,7 +53,7 @@ export function startP2PSocket(
   function resolveCacheReady(message: P2PMessage, fallbackNodeId?: string): void {
     if (!message.requestId) return
 
-    const handler = (globalThis as any).__p2pCacheReadyHandler
+    const handler = getP2PCacheReadyHandler()
     if (typeof handler === 'function') {
       handler(message.nodeId || fallbackNodeId || '', message.requestId, message.versionHash || '')
     }
@@ -83,6 +84,11 @@ export function startP2PSocket(
     })
   }
 
+  async function invalidateLocalCache(message: P2PMessage): Promise<void> {
+    if (!message.resource) return
+    await removeCached(message.resource)
+  }
+
   io.on('connection', (socket) => {
     socket.on('p2p:heartbeat', (data: { nodeId: string }) => {
       if (data?.nodeId) {
@@ -98,6 +104,11 @@ export function startP2PSocket(
     socket.on('cache:ready', (message: P2PMessage) => {
       resolveCacheReady(message)
       socket.broadcast.emit('cache:ready', message)
+    })
+
+    socket.on('cache:invalidated', (message: P2PMessage) => {
+      void invalidateLocalCache(message)
+      socket.broadcast.emit('cache:invalidated', message)
     })
 
     socket.on('peer:leave', (data: { nodeId: string }) => {
@@ -160,6 +171,10 @@ export function startP2PSocket(
 
     socket.on('cache:ready', (message: P2PMessage) => {
       resolveCacheReady(message, peer.nodeId)
+    })
+
+    socket.on('cache:invalidated', (message: P2PMessage) => {
+      void invalidateLocalCache(message)
     })
 
     socket.on('disconnect', () => {

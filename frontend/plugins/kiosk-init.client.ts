@@ -1,26 +1,18 @@
-import { defineNuxtPlugin, navigateTo, useAuthStore, useKioskStore } from '#imports'
+import { watch } from 'vue'
+import { defineNuxtPlugin, navigateTo, useAuthStore, useCartStore, useKioskStore, useOrderStore } from '#imports'
 
 export default defineNuxtPlugin({
   name: 'kiosk-init',
   enforce: 'post',
   setup() {
-    let idleTimer: ReturnType<typeof setTimeout> | null = null
     let sessionTimer: ReturnType<typeof setInterval> | null = null
-
-    function resetIdleTimer() {
-      if (idleTimer !== null) {
-        clearTimeout(idleTimer)
-      }
-      idleTimer = setTimeout(() => {
-        const kioskStore = useKioskStore()
-        kioskStore.heartbeat()
-      }, 30000)
-    }
+    let stopIdleWatch: (() => void) | null = null
+    const authStore = useAuthStore()
+    const cartStore = useCartStore()
+    const kioskStore = useKioskStore()
+    const orderStore = useOrderStore()
 
     function syncSessionTimer() {
-      const authStore = useAuthStore()
-      const kioskStore = useKioskStore()
-
       if (!authStore.isAuthenticated || !authStore.sessionExpiry) {
         kioskStore.setSessionRemaining(0)
         return
@@ -52,7 +44,6 @@ export default defineNuxtPlugin({
       try {
         if (document.fullscreenEnabled && !document.fullscreenElement) {
           await document.documentElement.requestFullscreen()
-          const kioskStore = useKioskStore()
           kioskStore.isFullscreen = true
         }
       } catch {
@@ -71,40 +62,57 @@ export default defineNuxtPlugin({
             return
           }
         }
-        resetIdleTimer()
+        kioskStore.heartbeat()
         syncSessionTimer()
       }
     }
 
-    function handleTouch() {
-      resetIdleTimer()
+    function handleActivity() {
+      kioskStore.heartbeat()
       syncSessionTimer()
     }
 
+    async function handleIdleState(isIdle: boolean) {
+      if (!isIdle) return
+
+      authStore.logout()
+      cartStore.clearCart()
+      orderStore.clearCurrentOrder()
+      kioskStore.clearIdleTimer()
+      await navigateTo('/')
+    }
+
+    function handleFullscreenChange() {
+      kioskStore.isFullscreen = !!document.fullscreenElement
+    }
+
     function cleanup() {
-      if (idleTimer !== null) {
-        clearTimeout(idleTimer)
-      }
       if (sessionTimer !== null) {
         clearInterval(sessionTimer)
       }
-      document.removeEventListener('touchstart', handleTouch)
+      document.removeEventListener('touchstart', handleActivity)
+      document.removeEventListener('mousedown', handleActivity)
+      document.removeEventListener('keydown', handleActivity)
       document.removeEventListener('visibilitychange', handleVisibilityChange)
+      document.removeEventListener('fullscreenchange', handleFullscreenChange)
+      window.removeEventListener('beforeunload', cleanup)
+      if (stopIdleWatch) {
+        stopIdleWatch()
+        stopIdleWatch = null
+      }
     }
 
     if (import.meta.client) {
       enterKioskFullscreen()
-      resetIdleTimer()
       startSessionTimer()
+      stopIdleWatch = watch(() => kioskStore.isIdle, handleIdleState)
 
-      document.addEventListener('touchstart', handleTouch, { passive: true })
+      document.addEventListener('touchstart', handleActivity, { passive: true })
+      document.addEventListener('mousedown', handleActivity)
+      document.addEventListener('keydown', handleActivity)
       document.addEventListener('visibilitychange', handleVisibilityChange)
       window.addEventListener('beforeunload', cleanup)
-
-      document.addEventListener('fullscreenchange', () => {
-        const kioskStore = useKioskStore()
-        kioskStore.isFullscreen = !!document.fullscreenElement
-      })
+      document.addEventListener('fullscreenchange', handleFullscreenChange)
     }
   }
 })

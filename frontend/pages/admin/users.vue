@@ -64,7 +64,7 @@
         <div class="users-sidebar__panel kiosk-sticky-panel">
           <div class="users-sidebar__header">
             <div>
-              <el-tag>{{ t('admin.faces.mockDb') }}</el-tag>
+              <el-tag type="success">{{ t('admin.storage.persisted') }}</el-tag>
               <h2>{{ t('admin.users.totalUsers', { count: users.length }) }}</h2>
             </div>
             <KioskIcon name="people" size="lg" tone="steel" :filled="true" />

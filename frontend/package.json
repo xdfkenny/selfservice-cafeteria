@@ -7,6 +7,9 @@
     "build": "nuxt build",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
+    "start": "node scripts/start-production.mjs",
+    "start:production": "node scripts/start-production.mjs",
+    "test": "node --experimental-strip-types --experimental-specifier-resolution=node --test \"tests/*.test*.mjs\"",
     "typecheck": "nuxi typecheck",
     "lint": "eslint . --ext .vue,.js,.ts --fix"
   },
@@ -32,7 +35,7 @@
     "howler": "^2.2.0",
     "jsbarcode": "^3.11.0",
     "multicast-dns": "^7.2.5",
-    "nuxt": "^3.15.0",
+    "nuxt": "^3.21.6",
     "pinia": "^2.3.0",
     "print-js": "^1.6.0",
     "qrcode.vue": "^3.4.0",

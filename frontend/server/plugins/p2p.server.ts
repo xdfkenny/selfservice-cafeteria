@@ -7,6 +7,9 @@ import { usePeerState } from '../utils/p2pPeerState'
 import { startDiscovery } from '../utils/p2pDiscovery'
 import { startP2PSocket } from '../utils/p2pSocket'
 import { initP2PCache } from '../utils/p2pCache'
+import { hasSecureP2PSecret } from '../utils/p2pAuth'
+import { setP2PCacheReadyHandler, setP2PSocketManager } from '../utils/p2pRuntime'
+import { resolveKioskPath } from '../utils/runtimePaths'
 import { HEARTBEAT_INTERVAL_MS } from '../../../shared/constants/p2p'
 import type { P2PServiceConfig, PeerInfo } from '../../../shared/types/p2p'
 
@@ -27,13 +30,25 @@ function registerCacheReadyWaiter(requestId: string, timeoutMs: number): Promise
 }
 
 export default defineNitroPlugin(async (nitroApp) => {
-  const p2pEnabled = process.env.P2P_ENABLED !== 'false'
+  const runtimeConfig = useRuntimeConfig() as {
+    p2pSecret?: string
+    public?: {
+      p2pEnabled?: boolean
+      p2pPort?: number
+    }
+  }
+  const p2pEnabled = Boolean(runtimeConfig.public?.p2pEnabled)
   if (!p2pEnabled) {
     console.log('[P2P] Disabled by config')
     return
   }
 
-  const dataDir = resolve('./data')
+  const sharedSecret = String(runtimeConfig.p2pSecret || '').trim()
+  if (process.env.NODE_ENV === 'production' && !hasSecureP2PSecret(sharedSecret)) {
+    throw new Error('[P2P] P2P_SHARED_SECRET must be set to at least 16 characters when P2P is enabled in production')
+  }
+
+  const dataDir = resolveKioskPath('data')
   if (!existsSync(dataDir)) {
     mkdirSync(dataDir, { recursive: true })
   }
@@ -47,8 +62,7 @@ export default defineNitroPlugin(async (nitroApp) => {
     writeFileSync(idPath, nodeId, 'utf-8')
   }
 
-  const p2pPort = Number(process.env.P2P_PORT) || 3001
-  const sharedSecret = String(process.env.P2P_SHARED_SECRET || '')
+  const p2pPort = Number(runtimeConfig.public?.p2pPort) || 3001
 
   const p2pConfig: P2PServiceConfig = {
     nodeId,
@@ -63,8 +77,8 @@ export default defineNitroPlugin(async (nitroApp) => {
   await initP2PCache(p2pConfig.dataDir)
 
   const socketManager = startP2PSocket(p2pConfig, peerState)
-  ;(nitroApp as any).p2pSocketManager = socketManager
-  ;(globalThis as any).__p2pSocketManager = socketManager
+  ;(nitroApp as typeof nitroApp & { p2pSocketManager?: typeof socketManager }).p2pSocketManager = socketManager
+  setP2PSocketManager(socketManager)
 
   function handleCacheReady(nodeId: string, requestId: string, versionHash: string) {
     const waiter = cacheReadyWaiters.get(requestId)
@@ -75,10 +89,14 @@ export default defineNitroPlugin(async (nitroApp) => {
     }
   }
   handleCacheReady.registerWaiter = registerCacheReadyWaiter
-  ;(globalThis as any).__p2pCacheReadyHandler = handleCacheReady
+  setP2PCacheReadyHandler(handleCacheReady)
 
   peerState.on('peer:join', (peer: PeerInfo) => {
     socketManager.connectToPeer(peer)
+  })
+
+  peerState.on('peer:leave', (peer: PeerInfo) => {
+    socketManager.disconnectFromPeer(peer.nodeId)
   })
 
   const discovery = startDiscovery(p2pConfig, (peer) => {
