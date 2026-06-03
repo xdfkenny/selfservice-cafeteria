@@ -178,6 +178,7 @@ if (-not $AppDir) {
 $AppDir = Resolve-Path $AppDir
 
 $nodeExe = Join-Path $AppDir "runtimes\node\node.exe"
+$firstRunInstallScript = Join-Path $AppDir "scripts\first-run-install.mjs"
 $entryScript = Join-Path $AppDir "scripts\start-production.mjs"
 $smokeScript = Join-Path $AppDir "tools\smoke-test.ps1"
 $logId = [guid]::NewGuid().ToString("N")
@@ -190,6 +191,10 @@ if (-not (Test-Path $nodeExe)) {
 
 if (-not (Test-Path $entryScript)) {
     throw "Bundled production entrypoint not found: $entryScript"
+}
+
+if (-not (Test-Path $firstRunInstallScript)) {
+    throw "Bundled dependency bootstrap script not found: $firstRunInstallScript"
 }
 
 if (-not (Test-Path $smokeScript)) {
@@ -206,6 +211,12 @@ if (-not $P2PUrl) {
 
 Push-Location $AppDir
 try {
+    Write-Info "Preparing bundled app Node dependencies"
+    & $nodeExe $firstRunInstallScript
+    if ($LASTEXITCODE -ne 0) {
+        throw "Bundled dependency bootstrap failed with exit code $LASTEXITCODE."
+    }
+
     Write-Info "Starting bundled app from $entryScript"
     Write-Info "Smoke target main server: $BaseUrl"
     Write-Info "Smoke target P2P server: $P2PUrl"

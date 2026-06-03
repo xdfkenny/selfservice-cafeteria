@@ -9,6 +9,7 @@ internal sealed class BundledAppLayout
     private BundledAppLayout(
         string appRoot,
         string nodeExe,
+        string firstRunInstallScript,
         string entryScript,
         string pythonExe,
         string modelRoot,
@@ -17,6 +18,7 @@ internal sealed class BundledAppLayout
     {
         AppRoot = appRoot;
         NodeExe = nodeExe;
+        FirstRunInstallScript = firstRunInstallScript;
         EntryScript = entryScript;
         PythonExe = pythonExe;
         ModelRoot = modelRoot;
@@ -27,6 +29,8 @@ internal sealed class BundledAppLayout
     public string AppRoot { get; }
 
     public string NodeExe { get; }
+
+    public string FirstRunInstallScript { get; }
 
     public string EntryScript { get; }
 
@@ -49,6 +53,7 @@ internal sealed class BundledAppLayout
         return new BundledAppLayout(
             appRoot,
             Path.Combine(appRoot, "runtimes", "node", "node.exe"),
+            Path.Combine(appRoot, "scripts", "first-run-install.mjs"),
             Path.Combine(appRoot, "scripts", "start-production.mjs"),
             Path.Combine(appRoot, "server", "python", ".venv", "Scripts", "python.exe"),
             Path.Combine(appRoot, "models", "insightface"),
@@ -71,6 +76,11 @@ internal sealed class BundledAppLayout
         if (!File.Exists(EntryScript))
         {
             throw new FileNotFoundException("Bundled production entrypoint not found.", EntryScript);
+        }
+
+        if (!File.Exists(FirstRunInstallScript))
+        {
+            throw new FileNotFoundException("Bundled dependency bootstrap script not found.", FirstRunInstallScript);
         }
     }
 
