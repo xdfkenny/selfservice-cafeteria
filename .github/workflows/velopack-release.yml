@@ -1,0 +1,141 @@
+name: Velopack Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version, for example 0.1.0-alpha.2'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  package-windows:
+    runs-on: windows-latest
+    timeout-minutes: 120
+
+    env:
+      NUXT_ADMIN_CREDENTIALS: admin:1234
+      NUXT_ADMIN_SESSION_SECRET: 1234567890abcdef
+      P2P_ENABLED: 'false'
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Resolve version
+        shell: pwsh
+        run: |
+          if ('${{ github.event_name }}' -eq 'workflow_dispatch') {
+            $version = '${{ inputs.version }}'
+          } else {
+            $version = '${{ github.ref_name }}' -replace '^v', ''
+          }
+          if (-not ($version -match '^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$')) {
+            throw "Invalid Velopack version: $version"
+          }
+          "PACK_VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "RELEASE_TAG=v$version" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "IS_PRERELEASE=$($version.Contains('-').ToString().ToLowerInvariant())" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.0'
+
+      - name: Setup pnpm
+        shell: pwsh
+        run: |
+          corepack enable
+          corepack prepare pnpm@11.4.0 --activate
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Install Velopack CLI
+        shell: pwsh
+        run: dotnet tool install -g vpk
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        shell: pwsh
+        run: pnpm install --frozen-lockfile
+
+      - name: Prepare Python face runtime
+        working-directory: frontend/server/python
+        shell: pwsh
+        run: |
+          python -m venv .venv
+          .\.venv\Scripts\python.exe -m pip install --upgrade pip
+          .\.venv\Scripts\python.exe -m pip install -r requirements-bundle.txt
+          Set-Content -Path .provider -Value 'CPUExecutionProvider' -Encoding ascii
+
+      - name: Warm InsightFace model cache
+        working-directory: frontend/server/python
+        shell: pwsh
+        run: |
+          .\.venv\Scripts\python.exe -c "from insightface.app import FaceAnalysis; app=FaceAnalysis(name='buffalo_l', providers=['CPUExecutionProvider'], allowed_modules=['detection','recognition']); app.prepare(ctx_id=0, det_size=(640,640)); print('MODEL_OK')"
+
+      - name: Test frontend
+        working-directory: frontend
+        shell: pwsh
+        run: pnpm test
+
+      - name: Typecheck frontend
+        working-directory: frontend
+        shell: pwsh
+        run: pnpm typecheck
+
+      - name: Build Velopack package
+        shell: pwsh
+        run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\deploy\windows\velopack\pack-velopack.ps1 -PackVersion "$env:PACK_VERSION"
+
+      - name: Publish GitHub release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $assets = @(
+            'dist\velopack\ColegioInternacionalCaracas.SelfServiceCafeteria-win-Setup.exe',
+            "dist\velopack\ColegioInternacionalCaracas.SelfServiceCafeteria-$env:PACK_VERSION-full.nupkg",
+            'dist\velopack\RELEASES',
+            'dist\velopack\releases.win.json',
+            'dist\velopack\assets.win.json'
+          )
+
+          $missing = $assets | Where-Object { -not (Test-Path $_) }
+          if ($missing) {
+            throw "Missing release assets: $($missing -join ', ')"
+          }
+
+          $releaseArgs = @(
+            $env:RELEASE_TAG,
+            '--target', $env:GITHUB_SHA,
+            '--title', "Self-Service Cafeteria $env:PACK_VERSION",
+            '--notes-file', 'deploy\windows\velopack\release-notes.md'
+          )
+
+          if ($env:IS_PRERELEASE -eq 'true') {
+            $releaseArgs += '--prerelease'
+          }
+
+          gh release view $env:RELEASE_TAG *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $env:RELEASE_TAG @assets --clobber
+            gh release edit $env:RELEASE_TAG --target $env:GITHUB_SHA --title "Self-Service Cafeteria $env:PACK_VERSION" --notes-file 'deploy\windows\velopack\release-notes.md'
+          } else {
+            gh release create @releaseArgs @assets
+          }

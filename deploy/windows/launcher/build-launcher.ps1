@@ -37,7 +37,8 @@ function Find-CSharpCompiler {
 }
 
 function Get-AssemblyVersion($version) {
-    $segments = $version.Split(".")
+    $normalized = ($version -split "[-+]", 2)[0]
+    $segments = $normalized.Split(".")
     while ($segments.Count -lt 4) {
         $segments += "0"
     }
@@ -63,6 +64,7 @@ if (-not $compiler) {
 $sourceFiles = @(
     (Join-Path $scriptDir "Program.cs"),
     (Join-Path $scriptDir "BundledAppLayout.cs"),
+    (Join-Path $scriptDir "GitHubReleaseUpdater.cs"),
     (Join-Path $scriptDir "LauncherForm.cs")
 )
 
@@ -111,6 +113,7 @@ using System.Reflection;
         "/reference:System.Core.dll",
         "/reference:System.Drawing.dll",
         "/reference:System.Net.Http.dll",
+        "/reference:System.Web.Extensions.dll",
         "/reference:System.Windows.Forms.dll"
     ) + ($sourceFiles | ForEach-Object { "`"$_`"" }) + @("`"$versionFile`"")
 

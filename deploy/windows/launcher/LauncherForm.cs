@@ -30,19 +30,24 @@ internal sealed class LauncherForm : Form
     private readonly Button restartButton;
     private readonly Button openButton;
     private readonly Button smokeButton;
+    private readonly Button updateButton;
     private readonly Button clearLogButton;
     private readonly RichTextBox logBox;
+    private readonly Timer updateTimer;
+    private readonly GitHubReleaseUpdater updater;
 
     private Process appProcess;
     private Process smokeProcess;
     private bool stopRequested;
     private bool restartPending;
     private bool keepServerRunningOnClose;
+    private bool updateInProgress;
     private int restartAttempts;
 
     public LauncherForm()
     {
         layout = BundledAppLayout.Resolve(AppDomain.CurrentDomain.BaseDirectory);
+        updater = GitHubReleaseUpdater.FromLayout(layout);
         httpClient = new HttpClient
         {
             Timeout = TimeSpan.FromSeconds(3),
@@ -103,7 +108,10 @@ internal sealed class LauncherForm : Form
         smokeButton = CreateButton("Run Smoke", new Point(510, 188), AccentColor);
         smokeButton.Click += async (_, _) => await RunSmokeTestAsync();
 
-        clearLogButton = CreateButton("Clear Log", new Point(630, 188), PanelColor);
+        updateButton = CreateButton("Update", new Point(630, 188), SuccessColor);
+        updateButton.Click += async (_, _) => await CheckForUpdatesAsync(true);
+
+        clearLogButton = CreateButton("Clear Log", new Point(750, 188), PanelColor);
         clearLogButton.ForeColor = ForegroundColor;
         clearLogButton.Click += (_, _) => logBox.Clear();
 
@@ -127,6 +135,7 @@ internal sealed class LauncherForm : Form
         Controls.Add(restartButton);
         Controls.Add(openButton);
         Controls.Add(smokeButton);
+        Controls.Add(updateButton);
         Controls.Add(clearLogButton);
         Controls.Add(logBox);
 
@@ -135,6 +144,12 @@ internal sealed class LauncherForm : Form
             Interval = 3000,
         };
         statusTimer.Tick += async (_, _) => await RefreshStatusAsync();
+
+        updateTimer = new Timer
+        {
+            Interval = (int)Math.Min(int.MaxValue, updater.PollInterval.TotalMilliseconds),
+        };
+        updateTimer.Tick += async (_, _) => await CheckForUpdatesAsync(false);
 
         Load += async (_, _) => await OnLoadAsync();
         FormClosing += LauncherForm_FormClosing;
@@ -150,11 +165,20 @@ internal sealed class LauncherForm : Form
         {
             layout.Validate();
             Log("Bundled app layout is valid.", SuccessColor);
+            Log($"Launcher version: {updater.CurrentVersion}");
             Log($"Node runtime: {layout.NodeExe}");
             Log($"Production entrypoint: {layout.EntryScript}");
+            Log(updater.Enabled
+                ? $"Updates enabled from {updater.SourceDescription} ({(updater.AutoApply ? "auto" : "prompt")})."
+                : "Updates are disabled.", updater.Enabled ? ForegroundColor : WarningColor);
             UpdateStatus("Starting bundled app...", AccentColor);
             statusTimer.Start();
+            if (updater.Enabled)
+            {
+                updateTimer.Start();
+            }
             await StartAppAsync(true);
+            await CheckForUpdatesAsync(false);
         }
         catch (Exception ex)
         {
@@ -207,7 +231,9 @@ internal sealed class LauncherForm : Form
     private void LauncherForm_FormClosed(object sender, FormClosedEventArgs eventArgs)
     {
         statusTimer.Dispose();
+        updateTimer.Dispose();
         httpClient.Dispose();
+        updater.Dispose();
     }
 
     private Button CreateButton(string text, Point location, Color backColor)
@@ -440,6 +466,90 @@ internal sealed class LauncherForm : Form
         }
     }
 
+    private async Task CheckForUpdatesAsync(bool manual)
+    {
+        if (!updater.Enabled)
+        {
+            if (manual)
+            {
+                Log("Updates are disabled. Set KIOSK_UPDATE_ENABLED=true to enable GitHub release updates.", WarningColor);
+            }
+
+            return;
+        }
+
+        if (updateInProgress)
+        {
+            return;
+        }
+
+        updateInProgress = true;
+        updateButton.Enabled = false;
+
+        try
+        {
+            if (manual)
+            {
+                UpdateStatus("Checking GitHub Releases for updates...", AccentColor);
+            }
+
+            var update = await updater.CheckForUpdatesAsync();
+            if (update == null)
+            {
+                if (manual)
+                {
+                    Log("No newer GitHub release is available.", SuccessColor);
+                }
+
+                return;
+            }
+
+            Log($"Update available: {update.Version} ({update.TagName}).", SuccessColor);
+            var shouldApply = updater.AutoApply;
+            if (!shouldApply)
+            {
+                var result = MessageBox.Show(
+                    $"Version {update.Version} is available.\n\nDownload and run the Velopack setup updater now?",
+                    "Update available",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Information);
+                shouldApply = result == DialogResult.Yes;
+            }
+
+            if (shouldApply)
+            {
+                await ApplyUpdateAsync(update);
+            }
+        }
+        catch (Exception ex)
+        {
+            Log($"Update check failed: {ex.Message}", manual ? ErrorColor : WarningColor);
+        }
+        finally
+        {
+            updateInProgress = false;
+            await RefreshStatusAsync();
+        }
+    }
+
+    private async Task ApplyUpdateAsync(GitHubReleaseUpdate update)
+    {
+        UpdateStatus($"Downloading update {update.Version}...", AccentColor);
+        var setupPath = await updater.DownloadSetupAsync(update);
+        Log($"Downloaded update installer: {setupPath}", SuccessColor);
+
+        await StopAppAsync();
+
+        Process.Start(new ProcessStartInfo
+        {
+            FileName = setupPath,
+            UseShellExecute = true,
+        });
+
+        Log("Velopack setup updater launched. Exiting launcher so the update can apply.", WarningColor);
+        Application.Exit();
+    }
+
     private async Task OnAppExitedAsync()
     {
         var exitCode = appProcess != null ? appProcess.ExitCode : -1;
@@ -550,6 +660,7 @@ internal sealed class LauncherForm : Form
         restartButton.Enabled = isRunning;
         openButton.Enabled = true;
         smokeButton.Enabled = !smokeRunning;
+        updateButton.Enabled = updater.Enabled && !updateInProgress;
         clearLogButton.Enabled = true;
     }
 

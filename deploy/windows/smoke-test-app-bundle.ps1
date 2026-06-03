@@ -124,7 +124,7 @@ function ConvertTo-ProcessArgumentString([string[]]$argumentList) {
     return [string]::Join(' ', $quoted)
 }
 
-function Start-BackgroundProcess($filePath, $workingDirectory, [string[]]$argumentList) {
+function Start-BackgroundProcess($filePath, $workingDirectory, [string[]]$argumentList, [string]$stdoutPath = "", [string]$stderrPath = "") {
     $startInfo = New-Object System.Diagnostics.ProcessStartInfo
     $startInfo.FileName = $filePath
     $startInfo.Arguments = ConvertTo-ProcessArgumentString $argumentList
@@ -132,11 +132,49 @@ function Start-BackgroundProcess($filePath, $workingDirectory, [string[]]$argume
     $startInfo.UseShellExecute = $false
     $startInfo.CreateNoWindow = $true
 
+    $captureStdout = -not [string]::IsNullOrWhiteSpace($stdoutPath)
+    $captureStderr = -not [string]::IsNullOrWhiteSpace($stderrPath)
+    $startInfo.RedirectStandardOutput = $captureStdout
+    $startInfo.RedirectStandardError = $captureStderr
+
+    if ([string]::IsNullOrWhiteSpace($startInfo.EnvironmentVariables["P2P_SHARED_SECRET"]) -and [string]::IsNullOrWhiteSpace($startInfo.EnvironmentVariables["NUXT_P2P_SECRET"])) {
+        $startInfo.EnvironmentVariables["P2P_ENABLED"] = "false"
+        $startInfo.EnvironmentVariables["NUXT_PUBLIC_P2P_ENABLED"] = "false"
+    }
+
     $process = New-Object System.Diagnostics.Process
     $process.StartInfo = $startInfo
 
+    if ($captureStdout) {
+        New-Item -ItemType File -Path $stdoutPath -Force | Out-Null
+        $process.add_OutputDataReceived({
+            param($sender, $eventArgs)
+            if ($eventArgs.Data -ne $null) {
+                Add-Content -Path $stdoutPath -Value $eventArgs.Data -Encoding utf8
+            }
+        })
+    }
+
+    if ($captureStderr) {
+        New-Item -ItemType File -Path $stderrPath -Force | Out-Null
+        $process.add_ErrorDataReceived({
+            param($sender, $eventArgs)
+            if ($eventArgs.Data -ne $null) {
+                Add-Content -Path $stderrPath -Value $eventArgs.Data -Encoding utf8
+            }
+        })
+    }
+
     if (-not $process.Start()) {
         throw "Failed to start process: $filePath"
+    }
+
+    if ($captureStdout) {
+        $process.BeginOutputReadLine()
+    }
+
+    if ($captureStderr) {
+        $process.BeginErrorReadLine()
     }
 
     return $process
@@ -211,7 +249,7 @@ try {
     Write-Info "Smoke target P2P server: $P2PUrl"
     $serverProcess = Start-BackgroundProcess -filePath $nodeExe -workingDirectory $AppDir -argumentList @(
         $entryScript
-    )
+    ) -stdoutPath $stdoutLog -stderrPath $stderrLog
 
     try {
         $serverReady = $false

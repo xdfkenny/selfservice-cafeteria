@@ -42,6 +42,99 @@ function Copy-Directory($source, $destination) {
     }
 }
 
+function Remove-DirectoryIfExists($path) {
+    if (Test-Path $path) {
+        Remove-Item $path -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+
+function Remove-FilePattern($root, $pattern) {
+    if (Test-Path $root) {
+        Get-ChildItem $root -Recurse -File -Filter $pattern -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
+    }
+}
+
+function Prune-NodeRuntime($nodeDir) {
+    Write-Info "Pruning Node package-manager files"
+
+    foreach ($path in @(
+        (Join-Path $nodeDir "node_modules"),
+        (Join-Path $nodeDir "npm"),
+        (Join-Path $nodeDir "npm.cmd"),
+        (Join-Path $nodeDir "npm.ps1"),
+        (Join-Path $nodeDir "npx"),
+        (Join-Path $nodeDir "npx.cmd"),
+        (Join-Path $nodeDir "npx.ps1"),
+        (Join-Path $nodeDir "corepack"),
+        (Join-Path $nodeDir "corepack.cmd"),
+        (Join-Path $nodeDir "corepack.ps1"),
+        (Join-Path $nodeDir "include"),
+        (Join-Path $nodeDir "node.lib")
+    )) {
+        Remove-DirectoryIfExists $path
+    }
+
+    Remove-FilePattern $nodeDir "*.pdb"
+}
+
+function Prune-PythonRuntime($pythonBaseDir, $venvDir) {
+    Write-Info "Pruning non-runtime Python files"
+
+    foreach ($path in @(
+        (Join-Path $pythonBaseDir "Doc"),
+        (Join-Path $pythonBaseDir "include"),
+        (Join-Path $pythonBaseDir "libs"),
+        (Join-Path $pythonBaseDir "Scripts"),
+        (Join-Path $pythonBaseDir "tcl"),
+        (Join-Path $pythonBaseDir "Lib\ensurepip"),
+        (Join-Path $pythonBaseDir "Lib\venv"),
+        (Join-Path $pythonBaseDir "Lib\test"),
+        (Join-Path $pythonBaseDir "Lib\idlelib"),
+        (Join-Path $pythonBaseDir "Lib\tkinter"),
+        (Join-Path $venvDir "Lib\site-packages\pip"),
+        (Join-Path $venvDir "Lib\site-packages\pip-*.dist-info")
+    )) {
+        Remove-DirectoryIfExists $path
+    }
+
+    if (Test-Path (Join-Path $venvDir "Lib\site-packages")) {
+        Get-ChildItem (Join-Path $venvDir "Lib\site-packages") -Recurse -Directory -ErrorAction SilentlyContinue |
+            Where-Object { $_.Name -in @("__pycache__", "tests", "test") } |
+            ForEach-Object { Remove-DirectoryIfExists $_.FullName }
+    }
+
+    $venvScriptsDir = Join-Path $venvDir "Scripts"
+    if (Test-Path $venvScriptsDir) {
+        Get-ChildItem $venvScriptsDir -File -ErrorAction SilentlyContinue |
+            Where-Object { $_.Name -notin @("python.exe", "pythonw.exe") } |
+            Remove-Item -Force -ErrorAction SilentlyContinue
+    }
+
+    Remove-FilePattern $pythonBaseDir "*.pyc"
+    Remove-FilePattern $pythonBaseDir "*.pyo"
+    Remove-FilePattern $pythonBaseDir "*.pdb"
+    Remove-FilePattern $venvDir "*.pyc"
+    Remove-FilePattern $venvDir "*.pyo"
+    Remove-FilePattern $venvDir "*.pdb"
+    Remove-FilePattern $venvDir "*.pyi"
+}
+
+function Prune-FaceModelBundle($modelDir) {
+    Write-Info "Pruning unused InsightFace model modules"
+
+    $requiredModels = @("det_10g.onnx", "w600k_r50.onnx")
+    foreach ($modelName in $requiredModels) {
+        $modelPath = Join-Path $modelDir $modelName
+        if (-not (Test-Path $modelPath)) {
+            Fail "Required InsightFace model file is missing: $modelPath"
+        }
+    }
+
+    Get-ChildItem $modelDir -File -Filter "*.onnx" -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -notin $requiredModels } |
+        Remove-Item -Force -ErrorAction SilentlyContinue
+}
+
 function Ensure-FileDownloaded($url, $destination) {
     if ((Test-Path $destination) -and (Get-Item $destination).Length -gt 0) {
         return
@@ -206,6 +299,7 @@ New-Item -ItemType Directory -Path $bundleRoot -Force | Out-Null
 Write-Info "Acquiring private Node runtime $NodeVersion"
 Ensure-FileDownloaded -url $nodeUrl -destination $nodeZipPath
 Expand-NodeRuntime -zipPath $nodeZipPath -destination $bundleNodeDir
+Prune-NodeRuntime -nodeDir $bundleNodeDir
 
 $bundledNodeExe = Join-Path $bundleNodeDir "node.exe"
 if (-not (Test-Path $bundledNodeExe)) {
@@ -218,6 +312,7 @@ Copy-Directory $pythonBaseDir $bundlePythonBaseDir
 Write-Info "Copying Python virtual environment"
 Copy-Directory $pythonVenvDir $bundleVenvDir
 Update-PyVenvConfig -configPath (Join-Path $bundleVenvDir "pyvenv.cfg") -pythonBaseDir $bundlePythonBaseDir
+Prune-PythonRuntime -pythonBaseDir $bundlePythonBaseDir -venvDir $bundleVenvDir
 
 if (-not (Test-Path $bundleVenvExe)) {
     Fail "Bundled Python virtual environment is missing python.exe"
@@ -227,17 +322,21 @@ $bundledBasePrefix = (& $bundleVenvExe -c "import sys; print(sys.base_prefix)") 
 if ($bundledBasePrefix -ne $bundlePythonBaseDir) {
     Fail "Bundled Python virtual environment still points to $bundledBasePrefix instead of $bundlePythonBaseDir"
 }
+Prune-PythonRuntime -pythonBaseDir $bundlePythonBaseDir -venvDir $bundleVenvDir
 
 Write-Info "Copying built Nuxt/Nitro output"
 Copy-Directory (Join-Path $frontendDir ".output") (Join-Path $bundleRoot ".output")
 
-Write-Info "Copying runtime Node dependencies"
-Copy-Directory (Join-Path $frontendDir "node_modules") (Join-Path $bundleRoot "node_modules")
+Write-Info "Using Nitro output runtime dependencies"
+if (-not (Test-Path (Join-Path $bundleRoot ".output\server\node_modules"))) {
+    Fail "Nitro output did not include server runtime dependencies. Refusing to copy full development node_modules."
+}
 
 Write-Info "Copying Python service sources"
 $bundlePythonSourceDir = Join-Path $bundleRoot "server\python"
 New-Item -ItemType Directory -Path $bundlePythonSourceDir -Force | Out-Null
-Get-ChildItem $pythonSourceDir -Force | Where-Object { $_.Name -notin @(".venv", "__pycache__") } | ForEach-Object {
+$excludedPythonSourceNames = @(".venv", "__pycache__", "test_ipc_stress.py", "test_pipe_stress.py")
+Get-ChildItem $pythonSourceDir -Force | Where-Object { $_.Name -notin $excludedPythonSourceNames } | ForEach-Object {
     $destination = Join-Path $bundlePythonSourceDir $_.Name
     if ($_.PSIsContainer) {
         Copy-Directory $_.FullName $destination
@@ -255,6 +354,7 @@ if (Test-Path (Join-Path $frontendDir "server\data")) {
 
 Write-Info "Copying cached face model $ModelName"
 Copy-Directory $modelSourceDir $bundleModelDir
+Prune-FaceModelBundle -modelDir $bundleModelDir
 
 Write-Info "Copying app startup assets"
 New-Item -ItemType Directory -Path (Join-Path $bundleRoot "scripts") -Force | Out-Null

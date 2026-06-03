@@ -51,8 +51,14 @@ process.env.NITRO_HOST = process.env.NITRO_HOST || process.env.HOST || '0.0.0.0'
 process.env.HOST = process.env.NITRO_HOST
 process.env.NITRO_PORT = process.env.NITRO_PORT || process.env.PORT || '3000'
 process.env.PORT = process.env.NITRO_PORT
+const defaultP2PEnabled = process.env.NODE_ENV === 'production' ? 'false' : 'true'
 process.env.P2P_PORT = process.env.P2P_PORT || '3001'
-process.env.P2P_ENABLED = process.env.P2P_ENABLED || 'true'
+process.env.P2P_ENABLED = process.env.P2P_ENABLED || defaultP2PEnabled
+process.env.NUXT_PUBLIC_P2P_ENABLED = process.env.NUXT_PUBLIC_P2P_ENABLED || process.env.P2P_ENABLED
+process.env.NUXT_PUBLIC_P2P_PORT = process.env.NUXT_PUBLIC_P2P_PORT || process.env.P2P_PORT
+if (process.env.P2P_SHARED_SECRET && !process.env.NUXT_P2P_SECRET) {
+  process.env.NUXT_P2P_SECRET = process.env.P2P_SHARED_SECRET
+}
 process.env.KIOSK_ROOT = projectRoot
 
 if (!process.env.KIOSK_PYTHON_EXE && existsSync(bundledPython)) {

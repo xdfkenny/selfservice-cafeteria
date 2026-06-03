@@ -113,6 +113,7 @@ def _get_engine() -> FaceAnalysis:
             name="buffalo_l",
             providers=providers,
             root=model_root,
+            allowed_modules=["detection", "recognition"],
         )
         _engine.prepare(ctx_id=0, det_size=(640, 640))
 

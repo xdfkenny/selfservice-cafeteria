@@ -13,7 +13,13 @@ internal sealed class BundledAppLayout
         string pythonExe,
         string modelRoot,
         string baseUrl,
-        string p2pUrl)
+        string p2pUrl,
+        bool updateEnabled,
+        string updateRepository,
+        bool updateAllowPrereleases,
+        string updateMode,
+        int updatePollMinutes,
+        string updateToken)
     {
         AppRoot = appRoot;
         NodeExe = nodeExe;
@@ -22,6 +28,12 @@ internal sealed class BundledAppLayout
         ModelRoot = modelRoot;
         BaseUrl = baseUrl;
         P2PUrl = p2pUrl;
+        UpdateEnabled = updateEnabled;
+        UpdateRepository = updateRepository;
+        UpdateAllowPrereleases = updateAllowPrereleases;
+        UpdateMode = updateMode;
+        UpdatePollMinutes = updatePollMinutes;
+        UpdateToken = updateToken;
     }
 
     public string AppRoot { get; }
@@ -38,6 +50,20 @@ internal sealed class BundledAppLayout
 
     public string P2PUrl { get; }
 
+    public bool UpdateEnabled { get; }
+
+    public string UpdateRepository { get; }
+
+    public bool UpdateAllowPrereleases { get; }
+
+    public string UpdateMode { get; }
+
+    public int UpdatePollMinutes { get; }
+
+    public string UpdateToken { get; }
+
+    public bool AutoApplyUpdates => string.Equals(UpdateMode, "auto", StringComparison.OrdinalIgnoreCase);
+
     public static BundledAppLayout Resolve(string launcherRoot)
     {
         var appRoot = ResolveAppRoot(launcherRoot);
@@ -45,6 +71,12 @@ internal sealed class BundledAppLayout
         var host = ResolveHost(GetFirstValue(envValues, "HOST", "NITRO_HOST") ?? "localhost");
         var nitroPort = GetFirstValue(envValues, "PORT", "NITRO_PORT") ?? "3000";
         var p2pPort = GetFirstValue(envValues, "P2P_PORT") ?? "3001";
+        var updateRepository = GetFirstValue(envValues, "KIOSK_UPDATE_REPOSITORY") ?? "xdfkenny/selfservice-cafeteria";
+        var updateEnabled = GetBool(GetFirstValue(envValues, "KIOSK_UPDATE_ENABLED"), true);
+        var updateAllowPrereleases = GetBool(GetFirstValue(envValues, "KIOSK_UPDATE_ALLOW_PRERELEASES"), true);
+        var updateMode = GetFirstValue(envValues, "KIOSK_UPDATE_MODE") ?? "prompt";
+        var updatePollMinutes = GetInt(GetFirstValue(envValues, "KIOSK_UPDATE_POLL_MINUTES"), 60, 5, 1440);
+        var updateToken = GetFirstValue(envValues, "KIOSK_GITHUB_TOKEN") ?? string.Empty;
 
         return new BundledAppLayout(
             appRoot,
@@ -53,7 +85,13 @@ internal sealed class BundledAppLayout
             Path.Combine(appRoot, "server", "python", ".venv", "Scripts", "python.exe"),
             Path.Combine(appRoot, "models", "insightface"),
             $"http://{host}:{nitroPort}",
-            $"http://{host}:{p2pPort}");
+            $"http://{host}:{p2pPort}",
+            updateEnabled,
+            updateRepository,
+            updateAllowPrereleases,
+            updateMode,
+            updatePollMinutes,
+            updateToken);
     }
 
     public void Validate()
@@ -186,5 +224,39 @@ internal sealed class BundledAppLayout
             "+" => "localhost",
             _ => host,
         };
+    }
+
+    private static bool GetBool(string value, bool fallback)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return fallback;
+        }
+
+        if (bool.TryParse(value, out var parsed))
+        {
+            return parsed;
+        }
+
+        return value.Trim() switch
+        {
+            "1" => true,
+            "yes" => true,
+            "on" => true,
+            "0" => false,
+            "no" => false,
+            "off" => false,
+            _ => fallback,
+        };
+    }
+
+    private static int GetInt(string value, int fallback, int min, int max)
+    {
+        if (!int.TryParse(value, out var parsed))
+        {
+            return fallback;
+        }
+
+        return Math.Max(min, Math.Min(max, parsed));
     }
 }

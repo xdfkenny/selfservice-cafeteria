@@ -11,6 +11,8 @@ This launcher is a small WinForms supervisor for the packaged kiosk bundle.
 - captures stdout and stderr in-app
 - polls the bundled HTTP endpoint
 - runs the bundled smoke-test script on demand
+- checks GitHub Releases for newer Velopack setup packages
+- optionally auto-applies updates when `KIOSK_UPDATE_MODE=auto`
 - performs bounded automatic restart after unexpected exits
 
 ## Expected Layout
@@ -36,5 +38,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy\windows\launcher\bu
 ## Notes
 
 - `KIOSK_APP_ROOT` can override the detected bundled app path for local testing.
+- `KIOSK_UPDATE_ENABLED=false` disables GitHub Release polling.
+- `KIOSK_UPDATE_REPOSITORY` defaults to `xdfkenny/selfservice-cafeteria`.
+- `KIOSK_UPDATE_MODE=prompt` shows a confirmation; `KIOSK_UPDATE_MODE=auto` downloads and launches the updater automatically.
+- `KIOSK_UPDATE_ALLOW_PRERELEASES=true` keeps alpha kiosks on prerelease channels.
+- `KIOSK_UPDATE_POLL_MINUTES` defaults to 60 and is clamped to at least 5 minutes.
+- `KIOSK_GITHUB_TOKEN` can be set for private repositories or higher GitHub API rate limits.
 - Closing the launcher can either stop the bundled app or leave it running.
 - Automatic restart is intentionally bounded to 3 consecutive attempts.
