@@ -16,8 +16,22 @@ function Write-Ok($message) {
     Write-Host "[velopack] $message" -ForegroundColor Green
 }
 
+function Write-Warn($message) {
+    Write-Host "[velopack] $message" -ForegroundColor Yellow
+}
+
 function Fail($message) {
     throw $message
+}
+
+function Remove-BootstrapNodeDependencies($appRoot) {
+    foreach ($relativePath in @("node_modules", ".output\node_modules", ".output\server\node_modules", ".bootstrap")) {
+        $target = Join-Path $appRoot $relativePath
+        if (Test-Path $target) {
+            Write-Warn "Removing generated $relativePath before Velopack packaging"
+            Remove-Item $target -Recurse -Force
+        }
+    }
 }
 
 function Get-Metadata($path) {
@@ -107,6 +121,8 @@ if (-not $SkipBundleBuild) {
 if (-not (Test-Path $bundleRoot)) {
     Fail "Bundled app directory not found: $bundleRoot"
 }
+
+Remove-BootstrapNodeDependencies $bundleRoot
 
 $mainExePath = Join-Path $bundleRoot $metadata.mainExe
 if (-not (Test-Path $mainExePath)) {

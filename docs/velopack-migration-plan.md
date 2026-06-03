@@ -19,7 +19,7 @@ To make Velopack a good fit, we need to turn the kiosk into a real installable a
 - a stable app executable
 - prebuilt production assets
 - bundled runtimes
-- lightweight first-run work only
+- controlled first-run Node dependency bootstrap only
 - no install-time `pnpm install`
 - no install-time `nuxt dev`
 
@@ -54,7 +54,7 @@ The bundled Windows app flow now:
 
 - copies the Nuxt/Nitro production output
 - copies the Python runtime, virtual environment, and cached face model
-- copies the runtime `node_modules` needed by SSR
+- copies Node dependency manifests and installs production `node_modules` on first launcher start
 - launches the packaged app through the bundled Node runtime
 - passes the same smoke-test suite used by the installer
 
@@ -164,6 +164,7 @@ The installer should not be responsible for:
 
 The launcher should own first-run and repair flows instead:
 
+- install or refresh production Node dependencies from bundled manifests when `node_modules` is missing or stale
 - verify required files are present
 - verify ports are available
 - unpack optional model assets if needed
@@ -203,12 +204,13 @@ Recommended build stages:
 2. run `nuxt build`
 3. collect `.output`
 4. collect a pinned Node runtime
-5. collect a pinned Python runtime and packages
-6. collect kiosk config templates
-7. collect optional face model assets
-8. assemble one app directory
-9. run smoke tests against the assembled directory
-10. package that directory with Velopack
+5. collect Node dependency manifests for first-run production install
+6. collect a pinned Python runtime and packages
+7. collect kiosk config templates
+8. collect optional face model assets
+9. assemble one app directory
+10. run smoke tests against the assembled directory, then remove generated `node_modules`
+11. package that directory with Velopack
 
 This moves risk from kiosk machines to the build pipeline, where failures are easier to reproduce and fix.
 
@@ -265,7 +267,7 @@ Tasks:
 
 Exit criteria:
 
-- kiosk can run from prebuilt output with no `pnpm install` and no `nuxt dev`
+- kiosk can run from prebuilt output with no `nuxt dev`; packaged builds install production Node dependencies through the bundled first-run script
 
 ### Phase 2: Bundle Private Runtimes
 
@@ -322,7 +324,7 @@ Exit criteria:
 Do not try to make Velopack useful by keeping these patterns unchanged:
 
 - extracting the whole repo to `C:\selfservice-cafeteria`
-- running `pnpm install` on customer machines
+- running ad hoc `pnpm install` from setup scripts or global package managers on customer machines
 - running `pip install` on customer machines
 - launching `nuxt dev`
 - relying on machine-wide Node/Python state

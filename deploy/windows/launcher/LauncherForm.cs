@@ -167,6 +167,7 @@ internal sealed class LauncherForm : Form
             Log("Bundled app layout is valid.", SuccessColor);
             Log($"Launcher version: {updater.CurrentVersion}");
             Log($"Node runtime: {layout.NodeExe}");
+            Log($"Dependency bootstrap: {layout.FirstRunInstallScript}");
             Log($"Production entrypoint: {layout.EntryScript}");
             Log(updater.Enabled
                 ? $"Updates enabled from {updater.SourceDescription} ({(updater.AutoApply ? "auto" : "prompt")})."
@@ -265,6 +266,7 @@ internal sealed class LauncherForm : Form
             keepServerRunningOnClose = false;
 
             UpdateStatus(autoStarted ? "Restarting bundled app..." : "Starting bundled app...", AccentColor);
+            await EnsureNodeDependenciesAsync();
 
             var startInfo = new ProcessStartInfo
             {
@@ -277,16 +279,7 @@ internal sealed class LauncherForm : Form
                 CreateNoWindow = true,
             };
 
-            startInfo.EnvironmentVariables["KIOSK_ROOT"] = layout.AppRoot;
-            if (File.Exists(layout.PythonExe))
-            {
-                startInfo.EnvironmentVariables["KIOSK_PYTHON_EXE"] = layout.PythonExe;
-            }
-
-            if (Directory.Exists(layout.ModelRoot))
-            {
-                startInfo.EnvironmentVariables["KIOSK_INSIGHTFACE_ROOT"] = layout.ModelRoot;
-            }
+            ApplyRuntimeEnvironment(startInfo);
 
             appProcess = new Process
             {
@@ -335,6 +328,75 @@ internal sealed class LauncherForm : Form
             UpdateStatus("Bundled app failed to start.", ErrorColor);
             Log(ex.Message, ErrorColor);
             ToggleButtons(true, false, smokeProcess != null && !smokeProcess.HasExited);
+        }
+    }
+
+    private async Task EnsureNodeDependenciesAsync()
+    {
+        UpdateStatus("Preparing Node dependencies...", AccentColor);
+        ToggleButtons(false, false, smokeProcess != null && !smokeProcess.HasExited);
+
+        var startInfo = new ProcessStartInfo
+        {
+            FileName = layout.NodeExe,
+            Arguments = Quote(layout.FirstRunInstallScript),
+            WorkingDirectory = layout.AppRoot,
+            UseShellExecute = false,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            CreateNoWindow = true,
+        };
+
+        ApplyRuntimeEnvironment(startInfo);
+
+        using (var installProcess = new Process { StartInfo = startInfo, EnableRaisingEvents = true })
+        {
+            var completion = new TaskCompletionSource<int>();
+            installProcess.OutputDataReceived += (_, eventArgs) =>
+            {
+                if (eventArgs.Data != null)
+                {
+                    SafeLog(eventArgs.Data, ForegroundColor);
+                }
+            };
+            installProcess.ErrorDataReceived += (_, eventArgs) =>
+            {
+                if (eventArgs.Data != null)
+                {
+                    SafeLog(eventArgs.Data, ErrorColor);
+                }
+            };
+            installProcess.Exited += (_, _) => completion.TrySetResult(installProcess.ExitCode);
+
+            Log("Checking production Node dependencies before startup...");
+            if (!installProcess.Start())
+            {
+                throw new InvalidOperationException("The launcher could not start the dependency bootstrap process.");
+            }
+
+            installProcess.BeginOutputReadLine();
+            installProcess.BeginErrorReadLine();
+            var exitCode = await completion.Task;
+            installProcess.WaitForExit();
+
+            if (exitCode != 0)
+            {
+                throw new InvalidOperationException($"Dependency bootstrap failed with exit code {exitCode}.");
+            }
+        }
+    }
+
+    private void ApplyRuntimeEnvironment(ProcessStartInfo startInfo)
+    {
+        startInfo.EnvironmentVariables["KIOSK_ROOT"] = layout.AppRoot;
+        if (File.Exists(layout.PythonExe))
+        {
+            startInfo.EnvironmentVariables["KIOSK_PYTHON_EXE"] = layout.PythonExe;
+        }
+
+        if (Directory.Exists(layout.ModelRoot))
+        {
+            startInfo.EnvironmentVariables["KIOSK_INSIGHTFACE_ROOT"] = layout.ModelRoot;
         }
     }
 
