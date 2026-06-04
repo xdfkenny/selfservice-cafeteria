@@ -1,6 +1,7 @@
 param(
     [string]$RepoRoot = "",
     [string]$PackVersion = "",
+    [string]$PackOutputDir = "",
     [string]$VpkPath = "",
     [switch]$SkipBundleBuild,
     [switch]$SkipPackaging
@@ -25,7 +26,7 @@ function Fail($message) {
 }
 
 function Remove-BootstrapNodeDependencies($appRoot) {
-    foreach ($relativePath in @("node_modules", ".output\node_modules", ".output\server\node_modules", ".bootstrap")) {
+    foreach ($relativePath in @("node_modules", ".output\node_modules", ".output\server\node_modules", ".bootstrap\node-deps-state.json", ".bootstrap\corepack", ".bootstrap\npm-cache", ".bootstrap\pnpm-home", ".bootstrap\portable-pnpm")) {
         $target = Join-Path $appRoot $relativePath
         if (Test-Path $target) {
             Write-Warn "Removing generated $relativePath before Velopack packaging"
@@ -96,7 +97,11 @@ if (-not $PackVersion) {
 
 $bundleOutputDir = Join-Path $RepoRoot $metadata.bundleOutputDir
 $bundleRoot = Join-Path $bundleOutputDir "app"
-$packOutputDir = Join-Path $RepoRoot $metadata.packOutputDir
+$packOutputDir = if ($PackOutputDir) {
+    [System.IO.Path]::GetFullPath((Join-Path $RepoRoot $PackOutputDir))
+} else {
+    Join-Path $RepoRoot $metadata.packOutputDir
+}
 $releaseNotesPath = Join-Path $RepoRoot $metadata.releaseNotes
 $bundleBuildScript = Join-Path $RepoRoot "deploy\windows\build-bundled-app.ps1"
 

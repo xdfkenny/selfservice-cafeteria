@@ -16,7 +16,7 @@ export default defineNuxtConfig({
     andinoPrototypePin: process.env.ANDINO_PROTOTYPE_PIN || '',
     adminCredentials: process.env.NUXT_ADMIN_CREDENTIALS || '',
     adminSessionSecret: process.env.NUXT_ADMIN_SESSION_SECRET || '',
-    p2pSecret: process.env.P2P_SHARED_SECRET || '',
+    p2pSecret: process.env.P2P_SHARED_SECRET || process.env.NUXT_P2P_SECRET || '',
     public: {
       productServiceMode: process.env.NUXT_PUBLIC_PRODUCT_SERVICE_MODE || 'local',
       p2pPort: Number(process.env.P2P_PORT) || 3001,

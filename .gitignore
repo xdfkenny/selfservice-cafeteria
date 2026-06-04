@@ -45,5 +45,6 @@ deploy/windows/.runtime-cache/
 
 # Runtime/generated kiosk state
 frontend/data/
+frontend/server/data/
 frontend/.smoke-*.out
 frontend/.smoke-*.err

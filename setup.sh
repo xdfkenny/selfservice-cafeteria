@@ -18,6 +18,14 @@ ok()   { echo -e "  ${GREEN}[OK]${NC} $1"; }
 warn() { echo -e "  ${YELLOW}[WARN]${NC} $1"; }
 fail() { echo -e "  ${RED}[FAIL]${NC} $1"; exit 1; }
 
+generate_secret() {
+  if command -v openssl &>/dev/null; then
+    openssl rand -hex 32
+  else
+    LC_ALL=C tr -dc 'a-f0-9' < /dev/urandom | head -c 64
+  fi
+}
+
 echo -e "${CYAN}============================================${NC}"
 echo -e "${CYAN}  Self-Service Cafeteria — Setup${NC}"
 echo -e "${CYAN}============================================${NC}"
@@ -154,6 +162,11 @@ EOF
   info "  ANDINO_ACCESS_TOKEN=<get from team>"
 else
   ok "frontend/.env exists"
+fi
+
+if ! grep -Eq '^P2P_SHARED_SECRET=' "$FRONTEND_DIR/.env"; then
+  printf '\nP2P_SHARED_SECRET=%s\n' "$(generate_secret)" >> "$FRONTEND_DIR/.env"
+  ok "Generated frontend/.env P2P shared secret"
 fi
 
 # ------------------------------------------------------------------

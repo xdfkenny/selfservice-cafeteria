@@ -44,8 +44,8 @@ export default defineNitroPlugin(async (nitroApp) => {
   }
 
   const sharedSecret = String(runtimeConfig.p2pSecret || '').trim()
-  if (process.env.NODE_ENV === 'production' && !hasSecureP2PSecret(sharedSecret)) {
-    throw new Error('[P2P] P2P_SHARED_SECRET must be set to at least 16 characters when P2P is enabled in production')
+  if (!hasSecureP2PSecret(sharedSecret)) {
+    throw new Error('[P2P] P2P_SHARED_SECRET must be set to at least 16 characters when P2P is enabled')
   }
 
   const dataDir = resolveKioskPath('data')

@@ -3,7 +3,8 @@
 
 param(
     [string]$RootDir = "",
-    [switch]$SkipLaunch
+    [switch]$SkipLaunch,
+    [switch]$AllowInsecureDownloads
 )
 
 $ErrorActionPreference = "Stop"
@@ -12,12 +13,19 @@ $ErrorActionPreference = "Stop"
 try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch { }
 try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls13 } catch { }
 
-# ---- SSL bypass: allow PowerShell and Python bootstrap downloads ----
-[Net.ServicePointManager]::ServerCertificateValidationCallback = { $true }
-$env:PYTHONHTTPSVERIFY = "0"
-$env:NPM_CONFIG_STRICT_SSL = "false"
-$env:npm_config_strict_ssl = "false"
-Remove-Item Env:NODE_TLS_REJECT_UNAUTHORIZED -ErrorAction SilentlyContinue
+# ---- TLS verification remains enabled unless explicitly bypassed ----
+$previousCertificateValidationCallback = [Net.ServicePointManager]::ServerCertificateValidationCallback
+if ($AllowInsecureDownloads) {
+    [Net.ServicePointManager]::ServerCertificateValidationCallback = { $true }
+    $env:PYTHONHTTPSVERIFY = "0"
+    $env:NPM_CONFIG_STRICT_SSL = "false"
+    $env:npm_config_strict_ssl = "false"
+} else {
+    Remove-Item Env:NODE_TLS_REJECT_UNAUTHORIZED -ErrorAction SilentlyContinue
+    Remove-Item Env:PYTHONHTTPSVERIFY -ErrorAction SilentlyContinue
+    Remove-Item Env:NPM_CONFIG_STRICT_SSL -ErrorAction SilentlyContinue
+    Remove-Item Env:npm_config_strict_ssl -ErrorAction SilentlyContinue
+}
 
 # ---- helpers (must be defined before first use) ----
 function Write-Info  { Write-Host "[INFO] $args" -ForegroundColor Cyan }
@@ -847,6 +855,20 @@ if (-not (Test-Path $ENV_FILE)) {
 } else {
     Write-Ok ".env exists"
 }
+
+$envContent = Get-Content -Path $ENV_FILE -Raw -ErrorAction SilentlyContinue
+if ($envContent -notmatch '(?m)^\s*P2P_SHARED_SECRET\s*=') {
+    $secretBytes = New-Object byte[] 32
+    $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+    try {
+        $rng.GetBytes($secretBytes)
+    } finally {
+        $rng.Dispose()
+    }
+    $secret = [System.BitConverter]::ToString($secretBytes).Replace("-", "").ToLowerInvariant()
+    Add-Content -Path $ENV_FILE -Value "`nP2P_SHARED_SECRET=$secret" -Encoding ascii
+    Write-Ok "Generated .env P2P shared secret"
+}
 Step-Done
 
 # ======================================================
@@ -1304,6 +1326,7 @@ Write-Host ""
 Step-Done
 
 # ---- cleanup: re-enable SSL verification ----
+[Net.ServicePointManager]::ServerCertificateValidationCallback = $previousCertificateValidationCallback
 Remove-Item Env:NODE_TLS_REJECT_UNAUTHORIZED -ErrorAction SilentlyContinue
 Remove-Item Env:PYTHONHTTPSVERIFY -ErrorAction SilentlyContinue
 Remove-Item Env:NPM_CONFIG_STRICT_SSL -ErrorAction SilentlyContinue

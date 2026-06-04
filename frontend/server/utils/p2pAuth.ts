@@ -3,10 +3,6 @@ import { createHmac, timingSafeEqual } from 'node:crypto'
 import type { H3Event } from 'h3'
 import { TOKEN_WINDOW_SECONDS } from 'shared/constants/p2p'
 
-function isProductionRuntime(): boolean {
-  return process.env.NODE_ENV === 'production'
-}
-
 export function hasSecureP2PSecret(secret: string): boolean {
   return secret.trim().length >= 16
 }
@@ -49,16 +45,6 @@ export function createP2PAuthEventHandler(
   return defineEventHandler(async (event) => {
     const config = useRuntimeConfig(event)
     const secret = String(config.p2pSecret || '').trim()
-
-    if (!secret) {
-      if (isProductionRuntime()) {
-        throw createError({
-          statusCode: 503,
-          statusMessage: 'P2P authentication is not configured',
-        })
-      }
-      return handler(event)
-    }
 
     if (!hasSecureP2PSecret(secret)) {
       throw createError({

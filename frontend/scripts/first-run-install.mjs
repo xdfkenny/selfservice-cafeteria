@@ -9,10 +9,12 @@ const INSTALL_TIMEOUT_MS = Number(process.env.KIOSK_NODE_DEPS_TIMEOUT_MS || 20 *
 const RETRY_DELAYS_MS = [0, 2000, 7000]
 const REQUIRED_FILES = ['package.json', 'pnpm-lock.yaml']
 const MANIFEST_FILES = ['package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', '.npmrc']
+const PYTHON_REQUIREMENT_CANDIDATES = ['server/python/requirements-bundle.txt', 'server/python/requirements.txt']
 
 const appRoot = resolve(process.env.KIOSK_ROOT || process.cwd())
 const bootstrapDir = join(appRoot, '.bootstrap')
-const statePath = join(bootstrapDir, 'node-deps-state.json')
+const nodeStatePath = join(bootstrapDir, 'node-deps-state.json')
+const pythonStatePath = join(bootstrapDir, 'python-deps-state.json')
 
 function log(message) {
   console.log(`[first-run-install] ${message}`)
@@ -74,8 +76,12 @@ async function getManifestHash() {
 }
 
 async function readState() {
+  return readJsonFile(nodeStatePath)
+}
+
+async function readJsonFile(path) {
   try {
-    return JSON.parse(await readText(statePath))
+    return JSON.parse(await readText(path))
   } catch {
     return null
   }
@@ -111,6 +117,15 @@ function getBundledTool(name) {
   return existsSync(candidate) ? candidate : null
 }
 
+function getBundledCliScript(...segments) {
+  const candidate = join(dirname(process.execPath), ...segments)
+  return existsSync(candidate) ? candidate : null
+}
+
+function isWindowsBatchCommand(command) {
+  return /\.(?:bat|cmd)$/i.test(command)
+}
+
 function quoteWindowsArg(value) {
   return `"${String(value).replace(/"/g, '\\"')}"`
 }
@@ -121,17 +136,22 @@ function normalizeWindowsWorkingDirectory(cwd) {
 
 function getWindowsCommand(command, args, cwd) {
   const windowsCwd = normalizeWindowsWorkingDirectory(cwd)
+  if (!isWindowsBatchCommand(command)) {
+    return { command, args, cwd: windowsCwd }
+  }
+
   const commandLine = [
     'pushd',
     quoteWindowsArg(windowsCwd),
     '&&',
+    'call',
     quoteWindowsArg(command),
     ...args.map(quoteWindowsArg),
   ].join(' ')
 
   return {
     command: 'cmd.exe',
-    args: ['/d', '/s', '/c', commandLine],
+    args: ['/d', '/c', commandLine],
     cwd: process.env.SystemRoot || 'C:\\Windows',
   }
 }
@@ -194,8 +214,22 @@ function killProcessTree(child) {
   child.kill('SIGTERM')
 }
 
+function prependPathEntry(env, entry) {
+  const pathKey = Object.keys(env).find(key => key.toLowerCase() === 'path') || (process.platform === 'win32' ? 'Path' : 'PATH')
+  const pathValue = env[pathKey] || ''
+
+  for (const key of Object.keys(env)) {
+    if (key.toLowerCase() === 'path' && key !== pathKey) {
+      delete env[key]
+    }
+  }
+
+  env[pathKey] = [entry, pathValue].filter(Boolean).join(process.platform === 'win32' ? ';' : ':')
+  return env
+}
+
 function getInstallEnv() {
-  return {
+  const env = {
     ...process.env,
     CI: 'true',
     COREPACK_ENABLE_DOWNLOAD_PROMPT: '0',
@@ -206,33 +240,38 @@ function getInstallEnv() {
     npm_config_cache: join(bootstrapDir, 'npm-cache'),
     NPM_CONFIG_CACHE: join(bootstrapDir, 'npm-cache'),
   }
+
+  return prependPathEntry(env, dirname(process.execPath))
 }
 
 async function runPnpmInstall() {
-  const pnpmArgs = ['install', '--prod', '--frozen-lockfile']
+  const pnpmArgs = ['install', '--frozen-lockfile']
   const env = getInstallEnv()
   const bundledPnpm = getBundledTool('pnpm')
   if (bundledPnpm) {
-    log('Installing production Node dependencies with bundled pnpm...')
+    log('Installing Node dependencies with bundled pnpm...')
     await runCommand(bundledPnpm, pnpmArgs, { env })
     return
   }
 
-  const corepack = getBundledTool('corepack')
+  const corepackCli = getBundledCliScript('node_modules', 'corepack', 'dist', 'corepack.js')
+  const corepack = corepackCli ? process.execPath : getBundledTool('corepack')
   if (corepack) {
     const pnpmVersion = getPackageManagerVersion()
+    const corepackPrefix = corepackCli ? [corepackCli] : []
     try {
       log(`Preparing pnpm@${pnpmVersion} with bundled Corepack...`)
-      await runCommand(corepack, ['prepare', `pnpm@${pnpmVersion}`, '--activate'], { env })
-      log('Installing production Node dependencies with Corepack pnpm...')
-      await runCommand(corepack, ['pnpm', ...pnpmArgs], { env })
+      await runCommand(corepack, [...corepackPrefix, 'prepare', `pnpm@${pnpmVersion}`, '--activate'], { env })
+      log('Installing Node dependencies with Corepack pnpm...')
+      await runCommand(corepack, [...corepackPrefix, 'pnpm', ...pnpmArgs], { env })
       return
     } catch (error) {
       warn(`Corepack pnpm failed: ${error instanceof Error ? error.message : String(error)}`)
     }
   }
 
-  const npm = getBundledTool('npm')
+  const npmCli = getBundledCliScript('node_modules', 'npm', 'bin', 'npm-cli.js')
+  const npm = npmCli ? process.execPath : getBundledTool('npm')
   if (!npm) {
     throw new Error('Bundled Node runtime does not include pnpm, corepack, or npm')
   }
@@ -241,17 +280,116 @@ async function runPnpmInstall() {
   const portablePnpmRoot = join(bootstrapDir, 'portable-pnpm')
   const portablePnpmCli = join(portablePnpmRoot, 'node_modules', 'pnpm', 'bin', 'pnpm.cjs')
   log(`Installing portable pnpm@${pnpmVersion} with bundled npm...`)
-  await runCommand(npm, ['install', '--prefix', portablePnpmRoot, `pnpm@${pnpmVersion}`], { env })
-  log('Installing production Node dependencies with portable pnpm...')
+  await runCommand(npm, [...(npmCli ? [npmCli] : []), 'install', '--prefix', portablePnpmRoot, `pnpm@${pnpmVersion}`], { env })
+  log('Installing Node dependencies with portable pnpm...')
   await runCommand(process.execPath, [portablePnpmCli, ...pnpmArgs], { env })
 }
 
 async function writeInstallState(manifestHash) {
-  await mkdir(dirname(statePath), { recursive: true })
-  await writeFile(statePath, `${JSON.stringify({
+  await mkdir(dirname(nodeStatePath), { recursive: true })
+  await writeFile(nodeStatePath, `${JSON.stringify({
     manifestHash,
     installedAt: new Date().toISOString(),
   }, null, 2)}\n`, 'utf8')
+}
+
+async function hasBundledPythonVenv() {
+  const manifest = await readJsonFile(join(appRoot, 'runtime-manifest.json'))
+  return manifest?.layout?.pythonVenvBundled === true
+}
+
+function getPythonBaseExecutable() {
+  const candidate = process.platform === 'win32'
+    ? join(appRoot, 'runtimes', 'python', 'base', 'python.exe')
+    : join(appRoot, 'runtimes', 'python', 'base', 'bin', 'python')
+  return existsSync(candidate) ? candidate : null
+}
+
+function getPythonVenvExecutable() {
+  return process.platform === 'win32'
+    ? join(appRoot, 'server', 'python', '.venv', 'Scripts', 'python.exe')
+    : join(appRoot, 'server', 'python', '.venv', 'bin', 'python')
+}
+
+function getPythonRequirementsPath() {
+  for (const name of PYTHON_REQUIREMENT_CANDIDATES) {
+    const path = join(appRoot, name)
+    if (existsSync(path)) return path
+  }
+  return null
+}
+
+async function getPythonManifestHash(requirementsPath) {
+  const hash = createHash('sha256')
+  const relativeRequirements = requirementsPath.slice(appRoot.length + 1)
+  hash.update(relativeRequirements)
+  hash.update('\0')
+  hash.update(await readText(requirementsPath))
+  hash.update('\0')
+
+  const providerPath = join(appRoot, 'server', 'python', '.provider')
+  if (existsSync(providerPath)) {
+    hash.update('server/python/.provider')
+    hash.update('\0')
+    hash.update(await readText(providerPath))
+    hash.update('\0')
+  }
+
+  return hash.digest('hex')
+}
+
+async function pythonDependenciesAreCurrent(manifestHash) {
+  if (!existsSync(getPythonVenvExecutable())) return false
+  const state = await readJsonFile(pythonStatePath)
+  if (state?.manifestHash === manifestHash) return true
+
+  if (await hasBundledPythonVenv()) {
+    await writePythonInstallState(manifestHash)
+    return true
+  }
+
+  return false
+}
+
+async function writePythonInstallState(manifestHash) {
+  await mkdir(dirname(pythonStatePath), { recursive: true })
+  await writeFile(pythonStatePath, `${JSON.stringify({
+    manifestHash,
+    installedAt: new Date().toISOString(),
+  }, null, 2)}\n`, 'utf8')
+}
+
+async function ensurePythonRuntime() {
+  const pythonBase = getPythonBaseExecutable()
+  const requirementsPath = getPythonRequirementsPath()
+  if (!pythonBase || !requirementsPath) {
+    log('Bundled Python runtime or requirements manifest not present; skipping Python dependency bootstrap.')
+    return
+  }
+
+  const manifestHash = await getPythonManifestHash(requirementsPath)
+  log(`Python dependency manifest sha256: ${manifestHash}`)
+  if (await pythonDependenciesAreCurrent(manifestHash)) {
+    log('Python face dependencies are already current.')
+    return
+  }
+
+  const venvDir = join(appRoot, 'server', 'python', '.venv')
+  const venvPython = getPythonVenvExecutable()
+  const env = {
+    ...process.env,
+    PIP_NO_CACHE_DIR: 'true',
+    PYTHONNOUSERSITE: '1',
+  }
+
+  log('Creating or refreshing bundled Python virtual environment...')
+  await runCommand(pythonBase, ['-m', 'venv', venvDir], { env })
+  log('Upgrading bundled Python pip...')
+  await runCommand(venvPython, ['-m', 'pip', 'install', '--upgrade', 'pip'], { env })
+  log('Installing bundled Python face dependencies...')
+  await runCommand(venvPython, ['-m', 'pip', 'install', '-r', requirementsPath], { env })
+  await writePythonInstallState(manifestHash)
+  log('Python face dependencies are ready.')
 }
 
 async function installWithRetries(manifestHash) {
@@ -288,13 +426,14 @@ async function main() {
   log(`Dependency manifest sha256: ${manifestHash}`)
 
   if (await dependenciesAreCurrent(manifestHash)) {
-    log('Production Node dependencies are already current.')
-    return
+    log('Node dependencies are already current.')
+  } else {
+    log('Node dependencies are missing or stale.')
+    await installWithRetries(manifestHash)
+    log('Node dependencies are ready.')
   }
 
-  log('Production Node dependencies are missing or stale.')
-  await installWithRetries(manifestHash)
-  log('Production Node dependencies are ready.')
+  await ensurePythonRuntime()
 }
 
 main().catch(error => {

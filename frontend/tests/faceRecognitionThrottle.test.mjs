@@ -6,7 +6,7 @@ import { createMockEvent, getRetryAfter, installH3Mocks } from './helpers/h3Mock
 
 installH3Mocks()
 
-const { assertFaceRecognitionAllowed } = await import('../server/utils/faceRecognitionThrottle.ts')
+const { assertFaceRecognitionAllowed } = await import('../server/utils/faceRecognitionThrottle.ts?faceRecognitionThrottleTests')
 
 function captureError(fn) {
   try {

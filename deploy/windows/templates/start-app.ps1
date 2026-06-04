@@ -33,7 +33,9 @@ if (-not (Test-Path $firstRunInstall)) {
 }
 
 $env:KIOSK_ROOT = $appRoot
-$env:KIOSK_PYTHON_EXE = $pythonExe
+if (Test-Path $pythonExe) {
+    $env:KIOSK_PYTHON_EXE = $pythonExe
+}
 $env:KIOSK_INSIGHTFACE_ROOT = $modelRoot
 
 Push-Location $appRoot

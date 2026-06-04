@@ -62,13 +62,15 @@ function Get-ResolvedBundleUrls($appDir) {
     $envValues = @{}
 
     foreach ($envPath in @(
-        (Join-Path $appDir ".env"),
         (Join-Path $appDir ".env.local"),
-        (Join-Path $appDir "config\.env"),
-        (Join-Path $appDir "config\.env.local")
+        (Join-Path $appDir ".env"),
+        (Join-Path $appDir "config\.env.local"),
+        (Join-Path $appDir "config\.env")
     )) {
         foreach ($entry in (Read-EnvFile $envPath).GetEnumerator()) {
-            $envValues[$entry.Key] = $entry.Value
+            if (-not $envValues.ContainsKey($entry.Key)) {
+                $envValues[$entry.Key] = $entry.Value
+            }
         }
     }
 
@@ -247,6 +249,8 @@ if (-not $P2PUrl) {
     $P2PUrl = $resolvedUrls.P2PUrl
 }
 
+$bundleSmokeExitCode = 0
+
 Push-Location $AppDir
 try {
     Write-Info "Preparing bundled app Node dependencies"
@@ -301,20 +305,19 @@ try {
             Write-Warn "Bundled app exited during smoke tests with code $($serverProcess.ExitCode)."
             Show-LogFile "Bundled stdout" $stdoutLog
             Show-LogFile "Bundled stderr" $stderrLog
-            exit $serverProcess.ExitCode
-        }
-
-        if ($smokeExitCode -ne 0) {
+            $bundleSmokeExitCode = $serverProcess.ExitCode
+        } elseif ($smokeExitCode -ne 0) {
             Show-LogFile "Bundled stdout" $stdoutLog
             Show-LogFile "Bundled stderr" $stderrLog
+            $bundleSmokeExitCode = $smokeExitCode
+        } else {
+            $bundleSmokeExitCode = 0
         }
-
-        exit $smokeExitCode
     } catch {
         Write-Warn $_.Exception.Message
         Show-LogFile "Bundled stdout" $stdoutLog
         Show-LogFile "Bundled stderr" $stderrLog
-        exit 1
+        $bundleSmokeExitCode = 1
     } finally {
         if ($serverProcess -and -not $serverProcess.HasExited) {
             Write-Info "Stopping bundled app after smoke test"
@@ -335,3 +338,5 @@ try {
 } finally {
     Pop-Location
 }
+
+exit $bundleSmokeExitCode

@@ -160,10 +160,10 @@ internal sealed class BundledAppLayout
         var values = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         var envPaths = new[]
         {
-            Path.Combine(appRoot, ".env"),
             Path.Combine(appRoot, ".env.local"),
-            Path.Combine(appRoot, "config", ".env"),
+            Path.Combine(appRoot, ".env"),
             Path.Combine(appRoot, "config", ".env.local"),
+            Path.Combine(appRoot, "config", ".env"),
         };
 
         foreach (var envPath in envPaths)
@@ -196,7 +196,10 @@ internal sealed class BundledAppLayout
                     value = value.Substring(1, value.Length - 2);
                 }
 
-                values[key] = value;
+                if (!values.ContainsKey(key))
+                {
+                    values[key] = value;
+                }
             }
         }
 

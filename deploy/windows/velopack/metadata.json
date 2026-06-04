@@ -2,7 +2,7 @@
   "packId": "ColegioInternacionalCaracas.SelfServiceCafeteria",
   "packTitle": "Self-Service Cafeteria",
   "packAuthors": "Colegio Internacional de Caracas",
-  "packVersion": "0.1.0-alpha.2",
+  "packVersion": "0.2.0-alpha.0",
   "mainExe": "CafeteriaLauncher.exe",
   "channel": "win",
   "runtime": "win-x64",

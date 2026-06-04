@@ -17,6 +17,51 @@ function Write-Info($msg) { Write-Host "  [INFO] $msg" -ForegroundColor Cyan }
 function Get-UrlOrigin($url) {
     return ([System.Uri]$url).GetLeftPart([System.UriPartial]::Authority)
 }
+function Get-SmokeEnvFileValue($path, $keyName) {
+    if (-not (Test-Path $path)) {
+        return ""
+    }
+
+    foreach ($line in Get-Content $path) {
+        $trimmed = $line.Trim()
+        if (-not $trimmed -or $trimmed.StartsWith("#")) {
+            continue
+        }
+
+        $separator = $trimmed.IndexOf("=")
+        if ($separator -lt 1) {
+            continue
+        }
+
+        $key = $trimmed.Substring(0, $separator).Trim()
+        if ($key -ne $keyName) {
+            continue
+        }
+
+        $value = $trimmed.Substring($separator + 1).Trim()
+        if (($value.StartsWith('"') -and $value.EndsWith('"')) -or ($value.StartsWith("'") -and $value.EndsWith("'"))) {
+            $value = $value.Substring(1, $value.Length - 2)
+        }
+        return $value
+    }
+
+    return ""
+}
+function Get-SmokeEnvValue($keyName) {
+    $processValue = [Environment]::GetEnvironmentVariable($keyName)
+    if (-not [string]::IsNullOrWhiteSpace($processValue)) {
+        return $processValue
+    }
+
+    foreach ($relativePath in @(".env.local", ".env", "config\.env.local", "config\.env")) {
+        $value = Get-SmokeEnvFileValue -path (Join-Path (Get-Location) $relativePath) -keyName $keyName
+        if (-not [string]::IsNullOrWhiteSpace($value)) {
+            return $value
+        }
+    }
+
+    return ""
+}
 function Invoke-SmokeWebRequest($params) {
     if ((Get-Command Invoke-WebRequest).Parameters.ContainsKey("UseBasicParsing")) {
         $params["UseBasicParsing"] = $true
@@ -60,6 +105,9 @@ Write-Host ""
 
 $mainOrigin = Get-UrlOrigin $BaseUrl
 $p2pOrigin = Get-UrlOrigin $P2PUrl
+$hasAndinoAccessToken = -not [string]::IsNullOrWhiteSpace((Get-SmokeEnvValue "ANDINO_ACCESS_TOKEN"))
+$productsExpectedCode = if ($hasAndinoAccessToken) { 200 } else { @(200, 500) }
+$mealExpectedCode = if ($hasAndinoAccessToken) { @(200, 404) } else { @(200, 404, 500) }
 
 # Wait for main server to be ready
 Write-Info "Waiting for main server to respond..."
@@ -127,8 +175,8 @@ $tests = @(
     @{ Name = "Face API - List"; Url = "/api/admin/faces"; Method = "GET"; ExpectCode = @(200, 401) },
 
     # Products
-    @{ Name = "Products API"; Url = "/api/products"; Method = "GET"; ExpectCode = 200 },
-    @{ Name = "Meal of the Day"; Url = "/api/products/meal-of-the-day"; Method = "GET"; ExpectCode = @(200, 404) },
+    @{ Name = "Products API"; Url = "/api/products"; Method = "GET"; ExpectCode = $productsExpectedCode },
+    @{ Name = "Meal of the Day"; Url = "/api/products/meal-of-the-day"; Method = "GET"; ExpectCode = $mealExpectedCode },
 
     # Admin
     @{ Name = "Admin Dashboard"; Url = "/api/admin/dashboard"; Method = "GET"; ExpectCode = @(200, 401) },

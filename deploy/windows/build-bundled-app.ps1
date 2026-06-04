@@ -55,19 +55,9 @@ function Remove-FilePattern($root, $pattern) {
 }
 
 function Prune-NodeRuntime($nodeDir) {
-    Write-Info "Pruning Node package-manager files"
+    Write-Info "Pruning non-runtime Node files"
 
     foreach ($path in @(
-        (Join-Path $nodeDir "node_modules"),
-        (Join-Path $nodeDir "npm"),
-        (Join-Path $nodeDir "npm.cmd"),
-        (Join-Path $nodeDir "npm.ps1"),
-        (Join-Path $nodeDir "npx"),
-        (Join-Path $nodeDir "npx.cmd"),
-        (Join-Path $nodeDir "npx.ps1"),
-        (Join-Path $nodeDir "corepack"),
-        (Join-Path $nodeDir "corepack.cmd"),
-        (Join-Path $nodeDir "corepack.ps1"),
         (Join-Path $nodeDir "include"),
         (Join-Path $nodeDir "node.lib")
     )) {
@@ -80,31 +70,36 @@ function Prune-NodeRuntime($nodeDir) {
 function Prune-PythonRuntime($pythonBaseDir, $venvDir) {
     Write-Info "Pruning non-runtime Python files"
 
-    foreach ($path in @(
+    $pathsToRemove = @(
         (Join-Path $pythonBaseDir "Doc"),
         (Join-Path $pythonBaseDir "include"),
         (Join-Path $pythonBaseDir "libs"),
-        (Join-Path $pythonBaseDir "Scripts"),
         (Join-Path $pythonBaseDir "tcl"),
-        (Join-Path $pythonBaseDir "Lib\ensurepip"),
-        (Join-Path $pythonBaseDir "Lib\venv"),
         (Join-Path $pythonBaseDir "Lib\test"),
         (Join-Path $pythonBaseDir "Lib\idlelib"),
-        (Join-Path $pythonBaseDir "Lib\tkinter"),
-        (Join-Path $venvDir "Lib\site-packages\pip"),
-        (Join-Path $venvDir "Lib\site-packages\pip-*.dist-info")
-    )) {
+        (Join-Path $pythonBaseDir "Lib\tkinter")
+    )
+
+    $hasVenvDir = -not [string]::IsNullOrWhiteSpace($venvDir) -and (Test-Path $venvDir)
+    if ($hasVenvDir) {
+        $pathsToRemove += @(
+            (Join-Path $venvDir "Lib\site-packages\pip"),
+            (Join-Path $venvDir "Lib\site-packages\pip-*.dist-info")
+        )
+    }
+
+    foreach ($path in $pathsToRemove) {
         Remove-DirectoryIfExists $path
     }
 
-    if (Test-Path (Join-Path $venvDir "Lib\site-packages")) {
+    if ($hasVenvDir -and (Test-Path (Join-Path $venvDir "Lib\site-packages"))) {
         Get-ChildItem (Join-Path $venvDir "Lib\site-packages") -Recurse -Directory -ErrorAction SilentlyContinue |
             Where-Object { $_.Name -in @("__pycache__", "tests", "test") } |
             ForEach-Object { Remove-DirectoryIfExists $_.FullName }
     }
 
-    $venvScriptsDir = Join-Path $venvDir "Scripts"
-    if (Test-Path $venvScriptsDir) {
+    $venvScriptsDir = if ($hasVenvDir) { Join-Path $venvDir "Scripts" } else { "" }
+    if ($venvScriptsDir -and (Test-Path $venvScriptsDir)) {
         Get-ChildItem $venvScriptsDir -File -ErrorAction SilentlyContinue |
             Where-Object { $_.Name -notin @("python.exe", "pythonw.exe") } |
             Remove-Item -Force -ErrorAction SilentlyContinue
@@ -113,10 +108,12 @@ function Prune-PythonRuntime($pythonBaseDir, $venvDir) {
     Remove-FilePattern $pythonBaseDir "*.pyc"
     Remove-FilePattern $pythonBaseDir "*.pyo"
     Remove-FilePattern $pythonBaseDir "*.pdb"
-    Remove-FilePattern $venvDir "*.pyc"
-    Remove-FilePattern $venvDir "*.pyo"
-    Remove-FilePattern $venvDir "*.pdb"
-    Remove-FilePattern $venvDir "*.pyi"
+    if ($hasVenvDir) {
+        Remove-FilePattern $venvDir "*.pyc"
+        Remove-FilePattern $venvDir "*.pyo"
+        Remove-FilePattern $venvDir "*.pdb"
+        Remove-FilePattern $venvDir "*.pyi"
+    }
 }
 
 function Prune-FaceModelBundle($modelDir) {
@@ -214,13 +211,73 @@ function Write-JsonFile($path, $value) {
 }
 
 function Remove-BootstrapNodeDependencies($appRoot) {
-    foreach ($relativePath in @("node_modules", ".output\node_modules", ".output\server\node_modules", ".bootstrap")) {
+    foreach ($relativePath in @("node_modules", ".output\node_modules", ".output\server\node_modules", ".bootstrap\node-deps-state.json", ".bootstrap\corepack", ".bootstrap\npm-cache", ".bootstrap\pnpm-home", ".bootstrap\portable-pnpm")) {
         $target = Join-Path $appRoot $relativePath
         if (Test-Path $target) {
             Write-Info "Removing first-run dependency artifact $relativePath from bundle output"
             Remove-Item $target -Recurse -Force
         }
     }
+}
+
+function Add-HashText($stream, $value) {
+    if ($null -eq $value) {
+        $value = ""
+    }
+
+    $bytes = [System.Text.Encoding]::UTF8.GetBytes($value)
+    $stream.Write($bytes, 0, $bytes.Length)
+}
+
+function Read-Utf8FileText($path) {
+    return [System.IO.File]::ReadAllText($path, [System.Text.Encoding]::UTF8)
+}
+
+function Get-PythonDependencyManifestHash($appRoot) {
+    $requirementsCandidates = @(
+        "server\python\requirements-bundle.txt",
+        "server\python\requirements.txt"
+    )
+    $requirementsRelativePath = $requirementsCandidates | Where-Object { Test-Path (Join-Path $appRoot $_) } | Select-Object -First 1
+    if (-not $requirementsRelativePath) {
+        Fail "Missing Python requirements manifest in bundle output."
+    }
+
+    $requirementsPath = Join-Path $appRoot $requirementsRelativePath
+    $providerPath = Join-Path $appRoot "server\python\.provider"
+    $stream = New-Object System.IO.MemoryStream
+    $sha256 = [System.Security.Cryptography.SHA256]::Create()
+
+    try {
+        Add-HashText -stream $stream -value $requirementsRelativePath
+        Add-HashText -stream $stream -value ([string][char]0)
+        Add-HashText -stream $stream -value (Read-Utf8FileText -path $requirementsPath)
+        Add-HashText -stream $stream -value ([string][char]0)
+
+        if (Test-Path $providerPath) {
+            Add-HashText -stream $stream -value "server/python/.provider"
+            Add-HashText -stream $stream -value ([string][char]0)
+            Add-HashText -stream $stream -value (Read-Utf8FileText -path $providerPath)
+            Add-HashText -stream $stream -value ([string][char]0)
+        }
+
+        $hashBytes = $sha256.ComputeHash($stream.ToArray())
+        return (($hashBytes | ForEach-Object { $_.ToString("x2") }) -join "")
+    } finally {
+        $sha256.Dispose()
+        $stream.Dispose()
+    }
+}
+
+function Write-PythonDependencyState($appRoot) {
+    $bootstrapDir = Join-Path $appRoot ".bootstrap"
+    New-Item -ItemType Directory -Path $bootstrapDir -Force | Out-Null
+
+    $state = [ordered]@{
+        manifestHash = Get-PythonDependencyManifestHash -appRoot $appRoot
+        installedAt = (Get-Date).ToString("o")
+    }
+    Write-JsonFile -path (Join-Path $bootstrapDir "python-deps-state.json") -value $state
 }
 
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -335,23 +392,26 @@ if (-not (Test-Path $bundledNodeExe)) {
 Write-Info "Copying Python base runtime from $pythonBaseDir"
 Copy-Directory $pythonBaseDir $bundlePythonBaseDir
 
-Write-Info "Copying Python virtual environment"
+Write-Info "Copying Python virtual environment from $pythonVenvDir"
 Copy-Directory $pythonVenvDir $bundleVenvDir
 Update-PyVenvConfig -configPath (Join-Path $bundleVenvDir "pyvenv.cfg") -pythonBaseDir $bundlePythonBaseDir
 Prune-PythonRuntime -pythonBaseDir $bundlePythonBaseDir -venvDir $bundleVenvDir
 
 if (-not (Test-Path $bundleVenvExe)) {
-    Fail "Bundled Python virtual environment is missing python.exe"
+    Fail "Bundled Python virtual environment executable was not found at $bundleVenvExe"
 }
 
 $bundledBasePrefix = (& $bundleVenvExe -c "import sys; print(sys.base_prefix)") | Select-Object -First 1
-if ($bundledBasePrefix -ne $bundlePythonBaseDir) {
-    Fail "Bundled Python virtual environment still points to $bundledBasePrefix instead of $bundlePythonBaseDir"
+$expectedBasePrefix = [System.IO.Path]::GetFullPath($bundlePythonBaseDir)
+$actualBasePrefix = [System.IO.Path]::GetFullPath($bundledBasePrefix)
+if (-not [string]::Equals($actualBasePrefix, $expectedBasePrefix, [System.StringComparison]::OrdinalIgnoreCase)) {
+    Fail "Bundled Python virtual environment still points to $actualBasePrefix instead of $expectedBasePrefix"
 }
-Prune-PythonRuntime -pythonBaseDir $bundlePythonBaseDir -venvDir $bundleVenvDir
 
 Write-Info "Copying built Nuxt/Nitro output"
 Copy-Directory (Join-Path $frontendDir ".output") (Join-Path $bundleRoot ".output")
+Remove-FilePattern (Join-Path $bundleRoot ".output") "*.map"
+Remove-FilePattern (Join-Path $bundleRoot ".output") "*.pdb"
 
 Write-Info "Skipping node_modules copy; dependencies install on first bundled startup"
 
@@ -371,9 +431,6 @@ Get-ChildItem $pythonSourceDir -Force | Where-Object { $_.Name -notin $excludedP
 Write-Info "Copying mutable data scaffolding"
 New-Item -ItemType Directory -Path (Join-Path $bundleRoot "data") -Force | Out-Null
 New-Item -ItemType Directory -Path (Join-Path $bundleRoot "server\data") -Force | Out-Null
-if (Test-Path (Join-Path $frontendDir "server\data")) {
-    Copy-Directory (Join-Path $frontendDir "server\data") (Join-Path $bundleRoot "server\data")
-}
 
 Write-Info "Copying cached face model $ModelName"
 Copy-Directory $modelSourceDir $bundleModelDir
@@ -388,19 +445,18 @@ Copy-Item (Join-Path $templatesDir "start-app.ps1") (Join-Path $bundleRoot "star
 Copy-Item (Join-Path $templatesDir "start-app.cmd") (Join-Path $bundleRoot "start.cmd") -Force
 Copy-Item (Join-Path $RepoRoot "installer\smoke-test.ps1") (Join-Path $bundleRoot "tools\smoke-test.ps1") -Force
 
-Write-Info "Copying Node dependency manifests and environment files"
+Write-Info "Copying dependency manifests and safe environment template"
 foreach ($packageFile in @("package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", ".npmrc")) {
     $sourcePath = Join-Path $frontendDir $packageFile
     if (Test-Path $sourcePath) {
         Copy-Item $sourcePath (Join-Path $bundleRoot $packageFile) -Force
     }
 }
-foreach ($envFile in @(".env", ".env.local", ".env.example")) {
-    $sourcePath = Join-Path $frontendDir $envFile
-    if (Test-Path $sourcePath) {
-        Copy-Item $sourcePath (Join-Path $bundleRoot $envFile) -Force
-    }
+$envExamplePath = Join-Path $frontendDir ".env.example"
+if (Test-Path $envExamplePath) {
+    Copy-Item $envExamplePath (Join-Path $bundleRoot ".env.example") -Force
 }
+Write-PythonDependencyState -appRoot $bundleRoot
 
 Write-Info "Compiling Windows launcher"
 & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $launcherBuildScript -AppDir $bundleRoot -Version $LauncherVersion
@@ -422,8 +478,11 @@ $manifest = [ordered]@{
         dependencyBootstrap = "scripts/first-run-install.mjs"
         mainExecutable = "CafeteriaLauncher.exe"
         faceService = "server/python/face_service.py"
+        pythonRequirements = "server/python/requirements-bundle.txt"
+        pythonVenvBundled = $true
+        pythonVenvRebuiltOnFirstRun = $false
         faceModelRoot = "models/insightface"
-        envFiles = @(".env.local", ".env", ".env.example")
+        envFiles = @(".env.local", ".env", "config/.env.local", "config/.env", ".env.example")
         dependencyManifests = @("package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", ".npmrc")
         nodeModules = "node_modules"
         nodeModulesInstalledOnFirstRun = $true

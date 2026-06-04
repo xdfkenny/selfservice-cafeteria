@@ -1,5 +1,5 @@
 declare module 'multicast-dns' {
-  import { EventEmitter } from 'node:events'
+  import type { EventEmitter } from 'node:events'
 
   interface MDnsQuestion {
     name: string

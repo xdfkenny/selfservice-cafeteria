@@ -5,6 +5,7 @@ import contextlib
 import io
 import json
 import logging
+import math
 import os
 import sys
 import warnings
@@ -210,6 +211,16 @@ def cosine_similarity(a: list[float], b: list[float]) -> float:
     return float(np.dot(left, right))
 
 
+def _coerce_descriptor(value: Any) -> list[float]:
+    if not isinstance(value, list):
+        raise ValueError("descriptor must be an array")
+
+    descriptor = [float(item) for item in value]
+    if not descriptor or not all(math.isfinite(item) for item in descriptor):
+        raise ValueError("descriptor must contain finite numbers")
+    return descriptor
+
+
 # ---------------------------------------------------------------------------
 # Command dispatcher — shared by one-shot and persistent modes
 # ---------------------------------------------------------------------------
@@ -217,16 +228,35 @@ def _dispatch(payload: dict[str, Any]) -> dict[str, Any]:
     command = payload.get("command", "")
 
     if command == "encode":
-        source: Optional[Union[str, bytes]] = payload.get("imageData")
-        if not source:
-            raise ValueError("imageData is required")
-        result = encode_arcface(source)
+        descriptor = payload.get("descriptor")
+        if descriptor:
+            coerced = _coerce_descriptor(descriptor)
+            result = {
+                "descriptor": coerced,
+                "dimension": len(coerced),
+                "engine": "provided_descriptor",
+                "faceDetected": True,
+            }
+        else:
+            source: Optional[Union[str, bytes]] = payload.get("imageData")
+            if not source:
+                raise ValueError("imageData or descriptor is required")
+            result = encode_arcface(source)
 
     elif command == "match":
-        source = payload.get("imageData")
-        if not source:
-            raise ValueError("imageData is required")
-        encoded = encode_arcface(source)
+        descriptor = payload.get("descriptor")
+        if descriptor:
+            coerced = _coerce_descriptor(descriptor)
+            encoded = {
+                "descriptor": coerced,
+                "engine": "provided_descriptor",
+                "dimension": len(coerced),
+            }
+        else:
+            source = payload.get("imageData")
+            if not source:
+                raise ValueError("imageData or descriptor is required")
+            encoded = encode_arcface(source)
         gallery = payload.get("knownFaces") or []
         threshold = float(payload.get("threshold", SIMILARITY_THRESHOLD))
         result = match(encoded["descriptor"], gallery, threshold)

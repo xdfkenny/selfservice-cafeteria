@@ -3,9 +3,10 @@
 ## Project Shape
 - Main runnable app is `frontend/` (Nuxt 3, Nitro node-server, Vue 3, Pinia, TypeScript); run JS commands there, not at repo root.
 - Use `pnpm@11.4.0` with `frontend/pnpm-lock.yaml`; root `package-lock.json` is effectively empty.
-- Shared contracts live in `shared/` and are imported as `shared/*` via `frontend/nuxt.config.ts` and `frontend/tsconfig.json`.
+- Shared types (`shared/types/`) and constants (`shared/constants/`) are imported as `shared/*` via `nuxt.config.ts` and `tsconfig.json` aliases.
 - Runtime state is file-backed through `resolveKioskPath()`: admin data in `data/admin/*.json`, orders in `data/orders.json`, face records in `server/data/faces.json`, and P2P cache in `data/p2p-cache/`.
 - `KIOSK_ROOT` overrides runtime path resolution; tests and packaged builds rely on it, so avoid hardcoded absolute project paths.
+- Nuxt components use `pathPrefix: false`, so `components/catalog/ProductCard.vue` registers as `<ProductCard>` not `<CatalogProductCard>`.
 
 ## Commands
 - Setup from repo root: `./setup.sh` or `powershell -ExecutionPolicy Bypass -File setup.ps1`; both create `frontend/.env`, install pnpm/Python face deps, warm the model, then launch `pnpm dev`.
@@ -13,14 +14,15 @@
 - Build/start: `cd frontend && pnpm build` before `pnpm start` or `pnpm start:production`.
 - Production startup: `scripts/start-production.mjs` loads `.env.local`, `.env`, `config/.env.local`, then `config/.env`; earlier values and existing process env win.
 - Verify from `frontend/`: `pnpm typecheck`, `pnpm test`, and `pnpm lint`; lint runs `eslint ... --fix`, so it can edit files.
-- Single test: `cd frontend && node --experimental-strip-types --experimental-specifier-resolution=node --test tests/<file>.mjs`.
+- Single test: `cd frontend && node --experimental-strip-types --experimental-specifier-resolution=node --test tests/<file>.mjs`. Test files follow the pattern `tests/*.test*.mjs`.
+- Server-only tests import `.ts` files with a `?queryParam` suffix (e.g., `adminSecurityThrottle.ts?adminSecurityThrottleTests`); preserve this pattern when writing new throttle/security tests.
 - Integration tests start Nuxt dev servers on fixed local ports such as `3911` and `3912` through `tests/helpers/serverHarness.mjs`; avoid duplicate parallel runs.
 
 ## Environment
 - `frontend/.env.example` defaults the UI to `NUXT_PUBLIC_PRODUCT_SERVICE_MODE=local`; in this mode the client uses mock products from `useProductService.ts`.
 - Server `/api/products` always calls Andino via `getAndinoProducts`; API mode needs `ANDINO_ACCESS_TOKEN` or it returns a server error.
 - Admin APIs need `NUXT_ADMIN_CREDENTIALS=username:pin` and `NUXT_ADMIN_SESSION_SECRET` with at least 16 chars; tests inject `admin:1234`.
-- Dev P2P is enabled by default unless `P2P_ENABLED=false`; production startup enables P2P by default, so provide `P2P_SHARED_SECRET` length >= 16 or explicitly disable P2P.
+- Dev P2P is enabled by default unless `P2P_ENABLED=false`; production defaults to disabled. To enable P2P, set `P2P_ENABLED=true` and `P2P_SHARED_SECRET` (>= 16 chars).
 - Default ports are Nitro HTTP `NITRO_PORT`/`PORT` 3000 and P2P Socket.IO `P2P_PORT` 3001.
 
 ## P2P Invariants

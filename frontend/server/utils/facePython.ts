@@ -135,7 +135,7 @@ function spawnWorker() {
 }
 
 function ensureWorker() {
-  if (!worker || !worker.connected || worker.killed) {
+  if (!worker || worker.killed || worker.exitCode !== null || worker.signalCode !== null) {
     spawnWorker()
   }
 }
