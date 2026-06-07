@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+    <defs>
+      <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff3cc"/><stop offset="1" stop-color="#bfe5a0"/></linearGradient>
+      <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="28" stdDeviation="24" flood-color="#484A47" flood-opacity="0.2"/></filter>
+    </defs>
+    <rect width="1200" height="800" fill="url(#bg)"/>
+    <circle cx="1010" cy="120" r="142" fill="#fff" opacity=".16"/>
+    <circle cx="186" cy="126" r="96" fill="#fff" opacity=".22"/>
+    <path d="M145 603c206-64 407-76 604-35 117 25 208 25 306 2" fill="none" stroke="#fff" stroke-width="42" stroke-linecap="round" opacity=".16"/>
+    <g filter="url(#shadow)"><ellipse cx="610" cy="448" rx="355" ry="138" fill="#fffdf7"/></g>
+    <g filter="url(#shadow)"><path d="M488 240c99 41 188 112 274 218-29 35-66 53-112 54-89-83-161-166-216-250 13-17 31-25 54-22Z" fill="#d7a65a"/><path d="M493 252c76 29 157 91 242 186" fill="none" stroke="#f8df9f" stroke-width="20" stroke-linecap="round"/><path d="M531 290c54 14 103 41 146 82" stroke="#56a3a6" stroke-width="16" stroke-linecap="round"/><path d="M568 341c58 17 99 45 125 83" stroke="#d85540" stroke-width="15" stroke-linecap="round"/><circle cx="628" cy="384" r="18" fill="#fff275"/></g>
+    <text x="84" y="112" font-family="Manrope, Arial, sans-serif" font-size="38" font-weight="900" fill="#484A47" opacity=".74">Veggie Wrap</text>
+  </svg>

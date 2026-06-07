@@ -11,7 +11,7 @@ The runnable application lives in `frontend/`. Run JavaScript and Nuxt commands 
 - Local face recognition through a persistent Python worker and the InsightFace `buffalo_l` model.
 - File-backed runtime state through `resolveKioskPath()` so packaged builds, tests, and local dev can use different roots.
 - Optional P2P cache sharing for products and announcements only; orders, users, balances, and auth remain local/server-authoritative.
-- Windows bundled app packaging through a private Node runtime, bundled Python runtime, and Velopack.
+- Electron-based kiosk installer/launcher with local runtime supervision and hardware driver readiness checks.
 
 ## Repository Layout
 
@@ -19,8 +19,7 @@ The runnable application lives in `frontend/`. Run JavaScript and Nuxt commands 
 - `frontend/server/` - Nitro API routes, plugins, utilities, Python face worker integration.
 - `frontend/server/python/` - Python face service, requirements, and local `.venv` created by setup.
 - `shared/types/` and `shared/constants/` - shared aliases imported as `shared/*`.
-- `deploy/windows/` - bundled app, launcher, smoke test, and Velopack packaging scripts.
-- `installer/` - installer-oriented setup and smoke-test helpers.
+- `installer/` - Electron installer/launcher package, smoke test, and hardware driver catalog.
 - `data/`, `frontend/data/`, and `frontend/server/data/` - mutable runtime data locations; do not treat these as fixtures unless explicitly working on seed/migration tasks.
 
 ## Requirements
@@ -28,7 +27,7 @@ The runnable application lives in `frontend/`. Run JavaScript and Nuxt commands 
 - Node.js compatible with the project lockfile.
 - `pnpm@11.4.0` from `frontend/package.json`.
 - Python with support for the face worker dependencies.
-- Windows packaging additionally needs a warmed InsightFace `buffalo_l` model and the external `vpk` CLI for full Velopack packaging.
+- Installer builds use Electron/electron-builder from `installer/` and require a built Nuxt output in `frontend/.output`.
 
 ## Quick Setup
 
@@ -89,14 +88,14 @@ Server-only tests that import TypeScript files may use a `?queryParam` suffix to
 
 ## Runtime Data
 
-Runtime data is resolved through `resolveKioskPath()` and can be moved with `KIOSK_ROOT`.
+Runtime data is resolved through `resolveKioskPath()`.
 
 - Admin data: `data/admin/*.json`
 - Orders: `data/orders.json`
 - Face records: `server/data/faces.json`
 - P2P cache: `data/p2p-cache/`
 
-Avoid hardcoded absolute paths. Tests and packaged builds rely on `KIOSK_ROOT` and relative runtime resolution.
+`KIOSK_ROOT` points at the app/runtime files. `KIOSK_DATA_ROOT` optionally points mutable data at a writable directory while keeping packaged app files read-only. Avoid hardcoded absolute paths; tests and packaged builds rely on these variables.
 
 ## Environment
 
@@ -108,9 +107,12 @@ Important variables:
 - `NUXT_ADMIN_SESSION_SECRET` must be at least 16 characters.
 - `P2P_ENABLED=true` enables P2P cache sharing.
 - `P2P_SHARED_SECRET` or `NUXT_P2P_SECRET` must be at least 16 characters when P2P is enabled.
-- `KIOSK_ROOT` overrides runtime state location.
+- `KIOSK_ROOT` overrides the kiosk app root.
+- `KIOSK_DATA_ROOT` overrides the writable data root for admin JSON, orders, face records, and P2P cache.
 - `KIOSK_PYTHON_EXE` overrides the Python executable used by the face worker.
 - `KIOSK_INSIGHTFACE_ROOT` points packaged builds at the bundled InsightFace model cache.
+- `VERIFONE_POS_ENABLED=true` and `VERIFONE_POS_DRIVER=transbank-pos` enable the supported server-side Verifone/Transbank card terminal adapter.
+- `KIOSK_RECEIPT_PRINTER_ENABLED=true` plus `KIOSK_RECEIPT_PRINTER_NAME` or `KIOSK_RECEIPT_PRINTER_PORT` marks the 80mm ESC/POS receipt printer as configured in the launcher.
 
 Default ports:
 
@@ -125,41 +127,36 @@ Default ports:
 - P2P shares only products and announcements and uses HMAC-SHA256 over a 30-second time window.
 - Never commit runtime state, local `.env` files, face records, or P2P cache contents.
 
-## Windows Packaging
+## Installer
 
-Build the Nuxt output first when the app changed:
+The old legacy bootstrapper and Velopack packaging flow have been removed. The installer is now an Electron launcher inspired by the public Echoo launcher architecture, adapted locally for this Nuxt kiosk.
 
-```powershell
+Build the Nuxt output first:
+
+```sh
 cd frontend
 pnpm build
 ```
 
-Assemble the bundled Windows app:
+Run the launcher in development:
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy\windows\build-bundled-app.ps1
+```sh
+cd installer
+pnpm install
+pnpm dev
 ```
 
-Package with Velopack:
+Build a packaged installer:
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy\windows\velopack\pack-velopack.ps1
+```sh
+cd installer
+pnpm build
+pnpm dist
 ```
 
-Useful flags:
+The launcher supervises `frontend/scripts/start-production.mjs`, writes default local config to `frontend/config/.env.local` in development or the packaged kiosk resource directory in production, and stores mutable data under Electron `userData/runtime` unless `KIOSK_DATA_ROOT` is set.
 
-- `-SkipBuild` on `build-bundled-app.ps1` reuses existing `frontend/.output`.
-- `-SkipSmokeTest` skips the bundled app smoke test.
-- `-SkipBundleBuild` on `pack-velopack.ps1` packages the existing `dist/windows-app/app` directory.
-- `-SkipPackaging` on `pack-velopack.ps1` validates the bundle without invoking `vpk`.
-
-Current alpha packaging profile:
-
-- Bundles the private Node runtime and package-manager tools.
-- Bundles the Python runtime and face model.
-- Bundles the Python `.venv` for reliable face startup.
-- Excludes app `node_modules`; first launch runs `pnpm install --frozen-lockfile` through `scripts/first-run-install.mjs` and skips Python dependency work when the bundled `.venv` is current.
-- Excludes runtime `.env.local`, mutable data, source maps, and generated caches from the package.
+Echoo's public driver packages were used as architecture references only. Their source is marked `UNLICENSED`, so this repository implements its own driver readiness catalog and keeps payment processing inside the server API.
 
 ## Release Checklist
 
@@ -168,8 +165,7 @@ Before publishing a release:
 1. Run `cd frontend && pnpm test`.
 2. Run `cd frontend && pnpm typecheck`.
 3. Run `cd frontend && pnpm build`.
-4. Assemble and package the Windows app.
-5. Install the generated setup executable on a clean or simulated-clean user profile.
-6. Confirm first launch installs `node_modules`, skips Python dependency work when the bundled `.venv` is current, and starts the server.
-
-The alpha installer tested during release prep is generated under `dist/velopack-python-venv-pnpm-install/`.
+4. Run `cd installer && pnpm typecheck`.
+5. Run `cd installer && pnpm build`.
+6. Package with `cd installer && pnpm dist`.
+7. Install on a clean or simulated-clean user profile and confirm the launcher starts the kiosk, reports Verifone/printer status, and keeps mutable data under the configured data root.

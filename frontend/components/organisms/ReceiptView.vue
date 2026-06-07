@@ -17,6 +17,12 @@ const { $dayjs: dayjs } = useNuxtApp()
 
 const formattedDate = computed(() => dayjs(props.order.createdAt).format('YYYY-MM-DD HH:mm'))
 const barcodeSvgRef = ref<SVGSVGElement | null>(null)
+const paymentMethodLabel = computed(() => {
+  if (props.order.paymentMethod === 'card') return t('payment.card')
+  if (props.order.paymentMethod === 'cash') return t('payment.cash')
+  if (props.order.paymentMethod === 'split') return t('payment.split')
+  return t('payment.balance')
+})
 
 const receiptUrl = computed(() => {
   const origin = import.meta.client ? window.location.origin : ''
@@ -50,7 +56,7 @@ watch(() => props.order.orderNumber, async () => {
     <div class="receipt-header">
       <div class="receipt-logo">
         <NuxtImg
-          src="/logo-school.svg"
+          src="/LOGO.png"
           alt="School Logo"
           width="80"
           height="80"
@@ -77,7 +83,7 @@ watch(() => props.order.orderNumber, async () => {
       </div>
       <div class="receipt-meta-row">
         <span>{{ t('payment.method') }}:</span>
-        <span class="capitalize">{{ order.paymentMethod }}</span>
+        <span>{{ paymentMethodLabel }}</span>
       </div>
     </div>
 

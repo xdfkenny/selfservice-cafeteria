@@ -213,6 +213,15 @@
     "title": "Payment",
     "method": "Payment Method",
     "balance": "Account Balance",
+    "card": "Credit/Debit Card",
+    "cardTerminalDesc": "Tap, insert, or swipe at the payment terminal",
+    "cardTerminalReady": "Terminal ready",
+    "cardTerminalSecure": "Card data stays encrypted inside the POS terminal.",
+    "payWithCard": "Pay with Card",
+    "cardProcessingHint": "Follow the terminal prompts to pay {amount}.",
+    "cardApproved": "Card payment approved.",
+    "cardDeclined": "We couldn't process that card. Try another method.",
+    "cardUnavailable": "The card terminal is not available. Please ask staff for help.",
     "split": "Split Payment",
     "cash": "Cash at Register",
     "lowBalance": "Low Balance Warning",
@@ -479,6 +488,67 @@
     "searchMin": "Enter at least 2 characters",
     "required": "This field is required"
   },
+  "welcome": {
+    "title": "Welcome",
+    "subtitle": "Order your favorites",
+    "chooseLanguage": "Choose your language",
+    "orderTypeTitle": "How would you like to order?",
+    "recommended": "Recommended"
+  },
+  "orderType": {
+    "eatIn": "Eat In",
+    "eatInDesc": "Dine in the restaurant",
+    "takeAway": "Take Away",
+    "takeAwayDesc": "Take your order to go",
+    "driveThru": "Drive-Thru",
+    "driveThruDesc": "Order for drive-thru pickup"
+  },
+  "session": {
+    "timeoutWarning": "Session Expiring Soon",
+    "timeoutMessage": "Your session will expire in {seconds} seconds. Would you like to continue?",
+    "seconds": "seconds",
+    "continueOrdering": "Continue Ordering",
+    "endSession": "End Session"
+  },
+  "status": {
+    "received": "Received",
+    "preparing": "Preparing",
+    "ready": "Ready"
+  },
+  "pickup": {
+    "title": "Pickup",
+    "counter": "Counter {number}",
+    "estimatedTime": "Ready in {minutes} minutes"
+  },
+  "queue": {
+    "position": "You're {position} in line"
+  },
+  "survey": {
+    "title": "How was your experience?",
+    "question": "Rate your visit"
+  },
+  "product": {
+    "size": "Size",
+    "customizations": "Customizations",
+    "total": "Total",
+    "addToOrder": "Add to Order",
+    "mealOfTheDay": "Meal of the Day",
+    "unavailable": "Temporarily Unavailable",
+    "limited": "Limited Availability",
+    "allergens": {
+      "title": "Allergens"
+    }
+  },
+  "cart": {
+    "review": "Review Your Order",
+    "clear": "Clear Cart",
+    "clearConfirm": "Clear your cart?",
+    "clearMessage": "All items will be removed from your cart.",
+    "emptyMessage": "Your cart is empty. Browse the menu to add items.",
+    "suggestions": "Complete your meal",
+    "itemRemoved": "Item removed",
+    "cleared": "Cart cleared"
+  },
   "common": {
     "back": "Back",
     "continue": "Continue",
@@ -498,6 +568,7 @@
     "done": "Done",
     "yes": "Yes",
     "no": "No",
+    "noReceipt": "No Receipt",
     "submit": "Submit",
     "search": "Search"
   }

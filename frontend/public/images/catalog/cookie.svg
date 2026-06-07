@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+    <defs>
+      <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff2cf"/><stop offset="1" stop-color="#f4c987"/></linearGradient>
+      <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="28" stdDeviation="24" flood-color="#484A47" flood-opacity="0.2"/></filter>
+    </defs>
+    <rect width="1200" height="800" fill="url(#bg)"/>
+    <circle cx="1010" cy="120" r="142" fill="#fff" opacity=".16"/>
+    <circle cx="186" cy="126" r="96" fill="#fff" opacity=".22"/>
+    <path d="M145 603c206-64 407-76 604-35 117 25 208 25 306 2" fill="none" stroke="#fff" stroke-width="42" stroke-linecap="round" opacity=".16"/>
+    <g filter="url(#shadow)"><ellipse cx="610" cy="448" rx="355" ry="138" fill="#fffaf0"/></g>
+    <g filter="url(#shadow)"><circle cx="610" cy="350" r="150" fill="#c7833d"/><circle cx="560" cy="312" r="18" fill="#4b2719"/><circle cx="660" cy="300" r="15" fill="#4b2719"/><circle cx="708" cy="386" r="20" fill="#4b2719"/><circle cx="592" cy="405" r="16" fill="#4b2719"/><circle cx="506" cy="370" r="13" fill="#4b2719"/><path d="M500 295c57-76 194-94 260-5" fill="none" stroke="#f0b46d" stroke-width="16" stroke-linecap="round" opacity=".6"/></g>
+    <text x="84" y="112" font-family="Manrope, Arial, sans-serif" font-size="38" font-weight="900" fill="#484A47" opacity=".74">Chocolate Chip Cookie</text>
+  </svg>

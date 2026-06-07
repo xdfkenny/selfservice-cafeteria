@@ -13,7 +13,7 @@ const mockProducts: Product[] = [
     description: { en: 'Herb-marinated grilled chicken breast', zh: '香草腌制烤鸡胸肉' },
     price: 5.50,
     category: 'hot-meals',
-    image: '/images/grilled-chicken.jpg',
+    image: '/images/catalog/grilled-chicken.png',
     stock: 20,
     portionSizes: [
       { key: 'regular', label: { en: 'Regular', zh: '标准' }, priceModifier: 0 },
@@ -34,7 +34,7 @@ const mockProducts: Product[] = [
     description: { en: 'Fresh romaine lettuce with parmesan', zh: '新鲜罗马生菜配帕玛森芝士' },
     price: 4.50,
     category: 'cold-meals',
-    image: '/images/caesar-salad.jpg',
+    image: '/images/catalog/caesar-salad.png',
     stock: 15,
     portionSizes: [
       { key: 'regular', label: { en: 'Regular', zh: '标准' }, priceModifier: 0 },
@@ -54,7 +54,7 @@ const mockProducts: Product[] = [
     description: { en: 'Soft-baked cookie with dark chocolate chips', zh: '软烤黑巧克力曲奇' },
     price: 1.50,
     category: 'snacks',
-    image: '/images/cookie.jpg',
+    image: '/images/catalog/cookie.png',
     stock: 50,
     portionSizes: [
       { key: 'small', label: { en: '1 pc', zh: '1块' }, priceModifier: 0 },
@@ -75,7 +75,7 @@ const mockProducts: Product[] = [
     description: { en: 'Freshly squeezed orange juice', zh: '鲜榨橙汁' },
     price: 2.00,
     category: 'beverages',
-    image: '/images/orange-juice.jpg',
+    image: '/images/catalog/orange-juice.png',
     stock: 30,
     portionSizes: [
       { key: 'small', label: { en: 'Small', zh: '小杯' }, priceModifier: 0 },
@@ -97,7 +97,7 @@ const mockProducts: Product[] = [
     description: { en: 'Rich fudge brownie with walnuts', zh: '浓郁核桃巧克力布朗尼' },
     price: 2.50,
     category: 'desserts',
-    image: '/images/brownie.jpg',
+    image: '/images/catalog/brownie.png',
     stock: 10,
     portionSizes: [
       { key: 'regular', label: { en: 'Regular', zh: '标准' }, priceModifier: 0 },
@@ -117,7 +117,7 @@ const mockProducts: Product[] = [
     description: { en: 'Hand-pulled noodles in beef broth', zh: '手工拉面牛肉汤' },
     price: 6.00,
     category: 'hot-meals',
-    image: '/images/beef-noodle.jpg',
+    image: '/images/catalog/beef-noodle.png',
     stock: 0,
     portionSizes: [
       { key: 'regular', label: { en: 'Regular', zh: '标准' }, priceModifier: 0 },
@@ -139,7 +139,7 @@ const mockProducts: Product[] = [
     description: { en: 'Seasonal fresh fruit assortment', zh: '时令鲜果拼盘' },
     price: 3.00,
     category: 'cold-meals',
-    image: '/images/fruit-cup.jpg',
+    image: '/images/catalog/fruit-cup.png',
     stock: 3,
     portionSizes: [
       { key: 'small', label: { en: 'Small', zh: '小杯' }, priceModifier: 0 },
@@ -160,7 +160,7 @@ const mockProducts: Product[] = [
     description: { en: 'Fresh whole milk', zh: '新鲜全脂牛奶' },
     price: 1.50,
     category: 'beverages',
-    image: '/images/milk.jpg',
+    image: '/images/catalog/milk.png',
     stock: 25,
     portionSizes: [
       { key: 'small', label: { en: 'Small', zh: '小杯' }, priceModifier: 0 },
@@ -181,7 +181,7 @@ const mockProducts: Product[] = [
     description: { en: 'Whole wheat wrap with mixed vegetables', zh: '全麦蔬菜卷饼' },
     price: 4.00,
     category: 'cold-meals',
-    image: '/images/veggie-wrap.jpg',
+    image: '/images/catalog/veggie-wrap.png',
     stock: 8,
     portionSizes: [
       { key: 'regular', label: { en: 'Regular', zh: '标准' }, priceModifier: 0 },
@@ -201,7 +201,7 @@ const mockProducts: Product[] = [
     description: { en: 'Grilled Chicken + Orange Juice + Cookie', zh: '烤鸡+橙汁+曲奇' },
     price: 7.50,
     category: 'specials',
-    image: '/images/combo-a.jpg',
+    image: '/images/catalog/combo-a.png',
     stock: 5,
     portionSizes: [
       { key: 'regular', label: { en: 'Regular', zh: '标准' }, priceModifier: 0 },

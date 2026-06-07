@@ -4,7 +4,7 @@
 
     <header class="auth-layout__utility no-print">
       <NuxtLink to="/" class="auth-layout__brand">
-        <img src="/logo-school.svg" alt="School Logo" class="auth-layout__brand-logo" >
+        <img src="/LOGO.png" alt="School Logo" class="auth-layout__brand-logo" >
         <div>
           <span class="auth-layout__brand-eyebrow">{{ t('receipt.cafeteria') }}</span>
           <strong class="auth-layout__brand-title">{{ t('receipt.school') }}</strong>

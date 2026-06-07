@@ -4,7 +4,13 @@
   --kiosk-safe-bottom: env(safe-area-inset-bottom, 0px);
   --kiosk-safe-left: env(safe-area-inset-left, 0px);
   --kiosk-ui-font: 'Manrope', 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
-  --kiosk-display-font: 'Cinzel', 'Barlow Condensed', 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --kiosk-display-font: 'Barlow Condensed', 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --kiosk-ember: #ff8c42;
+  --kiosk-ember-strong: #c2410c;
+  --kiosk-gold: #fff275;
+  --kiosk-gold-strong: #ffbc0d;
+  --kiosk-stone: #5c6d70;
+  --kiosk-slate: #484a47;
   --kiosk-page-bg: #f4ede1;
   --kiosk-paper: #f7f1e6;
   --kiosk-paper-strong: #fffaf2;
@@ -13,17 +19,17 @@
   --kiosk-surface-soft: #f3ebe0;
   --kiosk-panel: #146e68;
   --kiosk-panel-deep: #103f3c;
-  --kiosk-primary: #146e68;
-  --kiosk-primary-strong: #0f5b56;
+  --kiosk-primary: #ff8c42;
+  --kiosk-primary-strong: #c2410c;
   --kiosk-steel: #60737c;
-  --kiosk-accent: #e59d4f;
-  --kiosk-accent-soft: #ffd5a4;
+  --kiosk-accent: #ffbc0d;
+  --kiosk-accent-soft: #fff275;
   --kiosk-lime: #b7ff45;
   --kiosk-success: #2d9f63;
-  --kiosk-warning: #d38a1b;
-  --kiosk-danger: #d85540;
-  --kiosk-text: #171511;
-  --kiosk-text-muted: #66635c;
+  --kiosk-warning: #ff8c42;
+  --kiosk-danger: #d50000;
+  --kiosk-text: #2f302d;
+  --kiosk-text-muted: #5c6d70;
   --kiosk-text-subtle: #948f87;
   --kiosk-border: #d1c5b4;
   --kiosk-border-strong: #b8a994;
@@ -40,7 +46,7 @@
   --kiosk-split-gap: 18px;
   --kiosk-side-width: 360px;
   --kiosk-cart-drawer-size: 58%;
-  --kiosk-category-hot: #f08e4e;
+  --kiosk-category-hot: #ff8c42;
   --kiosk-category-cold: #6a8ba2;
   --kiosk-category-snack: #d0a05d;
   --kiosk-category-drink: #1f8f86;
@@ -343,4 +349,227 @@ html.layout-stack .kiosk-sticky-panel {
 
 html.layout-stack .kiosk-action-stack {
   flex-direction: column;
+}
+
+.kiosk-touch-target {
+  min-width: 56px;
+  min-height: 56px;
+}
+
+.kiosk-no-scrollbar {
+  scrollbar-width: none;
+}
+
+.kiosk-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.kiosk-pill-track {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  padding-block: 2px;
+}
+
+.kiosk-pill {
+  scroll-snap-align: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 56px;
+  border-radius: 999px;
+  border: 1px solid rgba(92, 109, 112, 0.18);
+  background: rgba(255, 253, 248, 0.92);
+  color: var(--kiosk-slate);
+  font-weight: 900;
+  line-height: 1.1;
+  white-space: nowrap;
+  box-shadow: var(--kiosk-shadow-soft);
+  transition:
+    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.kiosk-pill:hover {
+  transform: translateY(-2px);
+}
+
+.kiosk-pill[aria-pressed='true'],
+.kiosk-pill--active {
+  border-color: transparent;
+  background: var(--kiosk-ember);
+  color: #ffffff;
+  box-shadow: 0 16px 30px rgba(255, 140, 66, 0.24);
+}
+
+.kiosk-hardware-shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background:
+    linear-gradient(180deg, rgba(255, 242, 117, 0.22), rgba(247, 241, 231, 0) 28%),
+    #f7f1e7;
+  color: var(--kiosk-text);
+}
+
+.kiosk-safe-zone {
+  padding:
+    max(24px, var(--kiosk-safe-top))
+    max(24px, var(--kiosk-safe-right))
+    calc(max(24px, var(--kiosk-safe-bottom)) + 56px)
+    max(24px, var(--kiosk-safe-left));
+}
+
+.kiosk-lower-action-zone {
+  padding-bottom: calc(var(--kiosk-safe-bottom) + 28px);
+}
+
+.kiosk-card {
+  border: 1px solid rgba(92, 109, 112, 0.18);
+  border-radius: 8px;
+  background: rgba(255, 253, 248, 0.98);
+  box-shadow: 0 10px 26px rgba(72, 74, 71, 0.08);
+}
+
+.kiosk-payment-card {
+  position: relative;
+  min-height: 132px;
+  border: 2px solid rgba(92, 109, 112, 0.14);
+  border-radius: 8px;
+  background:
+    linear-gradient(135deg, rgba(255, 242, 117, 0.42), rgba(255, 253, 248, 0.96) 44%),
+    #fffdf8;
+  box-shadow: 0 12px 28px rgba(72, 74, 71, 0.09);
+}
+
+.kiosk-status-rail {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: 8px;
+}
+
+.kiosk-status-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--kiosk-text-muted);
+  font-weight: 900;
+  text-align: center;
+}
+
+.kiosk-status-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 3px solid rgba(92, 109, 112, 0.22);
+  background: #fffdf8;
+}
+
+.kiosk-status-step.is-done {
+  color: var(--kiosk-success);
+}
+
+.kiosk-status-step.is-active {
+  color: var(--kiosk-ember-strong);
+}
+
+.kiosk-status-step.is-done .kiosk-status-dot,
+.kiosk-status-step.is-active .kiosk-status-dot {
+  border-color: transparent;
+  background: currentColor;
+  box-shadow: 0 0 0 8px color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.kiosk-nfc-rings {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  isolation: isolate;
+}
+
+.kiosk-nfc-rings::before,
+.kiosk-nfc-rings::after {
+  content: '';
+  position: absolute;
+  inset: -16px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 140, 66, 0.34);
+  animation: kiosk-nfc-pulse 1.8s ease-out infinite;
+  z-index: -1;
+}
+
+.kiosk-nfc-rings::after {
+  animation-delay: 0.55s;
+}
+
+.kiosk-cta-glow {
+  position: relative;
+  isolation: isolate;
+}
+
+.kiosk-cta-glow::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: inherit;
+  background: rgba(255, 242, 117, 0.5);
+  filter: blur(18px);
+  opacity: 0.78;
+  animation: pulse-guide 2.2s ease-in-out infinite;
+  z-index: -1;
+}
+
+.kiosk-shimmer {
+  position: relative;
+  overflow: hidden;
+  background: rgba(92, 109, 112, 0.12);
+}
+
+.kiosk-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.54), transparent);
+  animation: kiosk-shimmer 1.5s infinite;
+}
+
+@keyframes kiosk-nfc-pulse {
+  0% {
+    transform: scale(0.72);
+    opacity: 0.9;
+  }
+  80%,
+  100% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+
+@keyframes kiosk-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@media (orientation: portrait) and (min-width: 800px) {
+  .kiosk-portrait-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (orientation: landscape) and (min-width: 1000px) {
+  .kiosk-landscape-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }

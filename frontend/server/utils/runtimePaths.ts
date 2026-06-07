@@ -40,7 +40,17 @@ export function resolveKioskRoot(): string {
   return cwd
 }
 
-/** Build an absolute path rooted at the frontend runtime directory. */
+/** Resolve the writable runtime data root. Defaults to the app root for dev/test. */
+export function resolveKioskDataRoot(): string {
+  return process.env.KIOSK_DATA_ROOT?.trim() || resolveKioskRoot()
+}
+
+function shouldUseDataRoot(segments: string[]): boolean {
+  return segments[0] === 'data' || (segments[0] === 'server' && segments[1] === 'data')
+}
+
+/** Build an absolute path rooted at the frontend runtime or writable data directory. */
 export function resolveKioskPath(...segments: string[]): string {
-  return join(resolveKioskRoot(), ...segments)
+  const root = shouldUseDataRoot(segments) ? resolveKioskDataRoot() : resolveKioskRoot()
+  return join(root, ...segments)
 }

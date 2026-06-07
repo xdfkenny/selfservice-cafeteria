@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+    <defs>
+      <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe6d1"/><stop offset="1" stop-color="#b97a57"/></linearGradient>
+      <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="28" stdDeviation="24" flood-color="#484A47" flood-opacity="0.2"/></filter>
+    </defs>
+    <rect width="1200" height="800" fill="url(#bg)"/>
+    <circle cx="1010" cy="120" r="142" fill="#fff" opacity=".16"/>
+    <circle cx="186" cy="126" r="96" fill="#fff" opacity=".22"/>
+    <path d="M145 603c206-64 407-76 604-35 117 25 208 25 306 2" fill="none" stroke="#fff" stroke-width="42" stroke-linecap="round" opacity=".16"/>
+    <g filter="url(#shadow)"><ellipse cx="610" cy="448" rx="355" ry="138" fill="#fff8ec"/></g>
+    <g filter="url(#shadow)"><path d="M450 290h315l55 126H505l-55-126Z" fill="#5b3427"/><path d="M505 416h315l-65 72H430l75-72Z" fill="#3f231b"/><path d="M486 311h260" stroke="#9b5a3c" stroke-width="16" stroke-linecap="round"/><circle cx="585" cy="350" r="14" fill="#d4a36e"/><circle cx="688" cy="383" r="12" fill="#d4a36e"/><path d="M520 444h210" stroke="#f0c68d" stroke-width="10" stroke-linecap="round" opacity=".55"/></g>
+    <text x="84" y="112" font-family="Manrope, Arial, sans-serif" font-size="38" font-weight="900" fill="#484A47" opacity=".74">Chocolate Brownie</text>
+  </svg>

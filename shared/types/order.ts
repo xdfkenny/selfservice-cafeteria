@@ -1,5 +1,26 @@
 import type { CartItem, Discount } from './cart'
 
+export type PaymentMethod = 'balance' | 'split' | 'cash' | 'card'
+
+export interface PaymentReference {
+  provider: string
+  status: 'approved' | 'declined'
+  transactionId: string
+  operationNumber?: string
+  ticket?: string
+  authorizationCode?: string
+  responseCode?: number
+  responseMessage?: string
+  terminalId?: string
+  commerceCode?: string
+  amount?: number
+  last4?: string
+  cardBrand?: string
+  cardType?: string
+  accountingDate?: string
+  processedAt: string
+}
+
 export interface Order {
   id: string
   userId: string
@@ -8,7 +29,8 @@ export interface Order {
   discounts: Discount[]
   tax: number
   total: number
-  paymentMethod: 'balance' | 'split' | 'cash'
+  paymentMethod: PaymentMethod
+  paymentReference?: PaymentReference
   status: OrderStatus
   orderNumber: string
   createdAt: string

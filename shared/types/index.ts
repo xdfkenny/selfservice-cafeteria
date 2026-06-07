@@ -23,6 +23,8 @@ export type {
 export type {
   Order,
   OrderStatus,
+  PaymentMethod,
+  PaymentReference,
 } from './order'
 
 export type {

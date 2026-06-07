@@ -4,7 +4,7 @@
 
     <header class="admin-layout__bar no-print">
       <NuxtLink to="/" class="admin-layout__brand" aria-label="Kiosk home">
-        <img src="/logo-school.svg" alt="School Logo" class="admin-layout__logo" >
+        <img src="/LOGO.png" alt="School Logo" class="admin-layout__logo" >
         <div>
           <span class="admin-layout__eyebrow">{{ t('admin.faces.kicker') }}</span>
           <strong class="admin-layout__title">{{ t('receipt.cafeteria') }}</strong>

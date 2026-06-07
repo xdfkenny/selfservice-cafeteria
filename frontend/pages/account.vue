@@ -2,7 +2,7 @@
   <div class="account-page" @click="kioskStore.heartbeat()">
     <header class="account-header no-print">
       <NuxtLink to="/" class="account-header__brand">
-        <img src="/logo-school.svg" alt="School Logo" class="account-header__logo">
+        <img src="/LOGO.png" alt="School Logo" class="account-header__logo">
         <div>
           <span class="account-header__eyebrow">{{ t('receipt.cafeteria') }}</span>
           <strong class="account-header__title">{{ t('receipt.school') }}</strong>

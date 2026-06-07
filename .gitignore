@@ -41,6 +41,7 @@ __pycache__/
 # Installer build artifacts
 installer/project.zip
 installer/.asset-cache/
+installer/out/
 deploy/windows/.runtime-cache/
 
 # Runtime/generated kiosk state

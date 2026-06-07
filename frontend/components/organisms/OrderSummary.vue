@@ -15,6 +15,7 @@ const activeNames = ref(['items'])
 const totalQuantity = computed(() => props.order.items.reduce((sum, item) => sum + item.quantity, 0))
 const paymentPresentation = computed(() => PAYMENT_PRESENTATION[props.order.paymentMethod] || PAYMENT_PRESENTATION.balance)
 const paymentMethodLabel = computed(() => {
+  if (props.order.paymentMethod === 'card') return t('payment.card')
   if (props.order.paymentMethod === 'cash') return t('payment.cash')
   if (props.order.paymentMethod === 'split') return t('payment.split')
   return t('payment.balance')

@@ -150,7 +150,7 @@ function Get-ReadyStatusCode($uri, $timeoutSeconds) {
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $projectRoot = Resolve-Path (Join-Path $scriptDir "..")
 $startupScript = Resolve-Path (Join-Path $scriptDir "start-production.mjs")
-$smokeScript = Resolve-Path (Join-Path $projectRoot "..\installer\smoke-test.ps1")
+$smokeScript = Resolve-Path (Join-Path $projectRoot "..\installer\scripts\smoke-test.ps1")
 $nodePath = (Get-Command node -ErrorAction Stop).Source
 $logId = [guid]::NewGuid().ToString("N")
 $stdoutLog = Join-Path $env:TEMP "cafeteria-production-$logId.out.log"

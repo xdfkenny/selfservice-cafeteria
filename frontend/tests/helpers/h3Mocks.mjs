@@ -8,6 +8,7 @@ export function installH3Mocks() {
   }
 
   globalThis.defineEventHandler = (handler) => handler
+  globalThis.readBody = async (event) => event.body
 
   globalThis.setHeader = (event, name, value) => {
     event.headers[name] = value

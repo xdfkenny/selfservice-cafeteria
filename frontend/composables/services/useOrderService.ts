@@ -8,6 +8,13 @@ export const useOrderService = () => {
     })
   }
 
+  const createCardOrder = async (cart: Cart, userId?: string): Promise<Order> => {
+    return $fetch<Order>('/api/payments/card/sale', {
+      method: 'POST',
+      body: { userId, cart },
+    })
+  }
+
   const getOrder = async (orderId: string): Promise<Order | null> => {
     return $fetch<Order>(`/api/orders/${orderId}`).catch(() => null)
   }
@@ -29,5 +36,5 @@ export const useOrderService = () => {
     return result.status
   }
 
-  return { createOrder, getOrder, getReceipts, rateOrder, getOrderStatus }
+  return { createOrder, createCardOrder, getOrder, getReceipts, rateOrder, getOrderStatus }
 }

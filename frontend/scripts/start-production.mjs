@@ -8,6 +8,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const scriptDir = dirname(fileURLToPath(import.meta.url))
 const projectRoot = resolve(scriptDir, '..')
+const dataRoot = process.env.KIOSK_DATA_ROOT || projectRoot
 const bundledModelRoot = resolve(projectRoot, 'models', 'insightface')
 const bundledPython = resolve(
   projectRoot,
@@ -38,6 +39,10 @@ function loadEnvFile(envPath) {
 }
 
 for (const envPath of [
+  resolve(dataRoot, 'config', '.env.local'),
+  resolve(dataRoot, 'config', '.env'),
+  resolve(dataRoot, '.env.local'),
+  resolve(dataRoot, '.env'),
   resolve(projectRoot, '.env.local'),
   resolve(projectRoot, '.env'),
   resolve(projectRoot, 'config', '.env.local'),
@@ -60,6 +65,7 @@ if (process.env.P2P_SHARED_SECRET && !process.env.NUXT_P2P_SECRET) {
   process.env.NUXT_P2P_SECRET = process.env.P2P_SHARED_SECRET
 }
 process.env.KIOSK_ROOT = projectRoot
+process.env.KIOSK_DATA_ROOT = dataRoot
 
 if (!process.env.KIOSK_PYTHON_EXE && existsSync(bundledPython)) {
   process.env.KIOSK_PYTHON_EXE = bundledPython
@@ -84,6 +90,7 @@ if (!serverEntry) {
 }
 
 console.log(`[start-production] Project root: ${projectRoot}`)
+console.log(`[start-production] Data root: ${process.env.KIOSK_DATA_ROOT}`)
 console.log(`[start-production] Server: ${serverEntry}`)
 console.log(`[start-production] Listening on ${process.env.HOST}:${process.env.PORT}`)
 console.log(`[start-production] P2P enabled: ${process.env.P2P_ENABLED} on port ${process.env.P2P_PORT}`)

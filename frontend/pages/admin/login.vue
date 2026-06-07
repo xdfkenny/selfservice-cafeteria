@@ -2,7 +2,7 @@
   <div class="admin-login">
     <div class="admin-login__card">
       <div class="admin-login__head">
-        <img src="/logo-school.svg" alt="School Logo" class="admin-login__logo">
+        <img src="/LOGO.png" alt="School Logo" class="admin-login__logo">
         <h1 class="admin-login__title">{{ t('admin.login.title') }}</h1>
         <p class="admin-login__subtitle">{{ t('admin.login.subtitle') }}</p>
       </div>

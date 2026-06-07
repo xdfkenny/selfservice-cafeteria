@@ -87,19 +87,19 @@ function useFallbackImage() {
 .cart-item {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   padding: 14px;
-  border: 1px solid rgba(209, 197, 180, 0.9);
-  border-radius: 22px;
+  border: 1px solid rgba(92, 109, 112, 0.16);
+  border-radius: 8px;
   background: rgba(255, 251, 244, 0.98);
-  box-shadow: var(--kiosk-shadow-soft);
+  box-shadow: 0 10px 24px rgba(72, 74, 71, 0.08);
 }
 
 .item-thumbnail {
   width: 64px;
   height: 64px;
   flex-shrink: 0;
-  border-radius: 16px;
+  border-radius: 8px;
   object-fit: cover;
   background: var(--kiosk-surface-soft);
 }
@@ -158,11 +158,11 @@ function useFallbackImage() {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  width: 56px;
+  height: 56px;
   border: 1px solid rgba(216, 85, 64, 0.2);
-  border-radius: 14px;
-  background: rgba(216, 85, 64, 0.08);
+  border-radius: 8px;
+  background: rgba(213, 0, 0, 0.08);
   cursor: pointer;
 }
 

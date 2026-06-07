@@ -1,0 +1,55 @@
+appId: com.selfservicecafeteria.kiosk
+productName: Self-Service Cafeteria Kiosk
+directories:
+  buildResources: build
+  output: ../dist/installer
+files:
+  - out/**
+  - package.json
+extraResources:
+  - from: scripts
+    to: scripts
+  - from: resources
+    to: resources
+  - from: ../frontend
+    to: kiosk
+    filter:
+      - .output/**
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - .npmrc
+      - .env.example
+      - scripts/**
+      - server/python/**
+      - '!server/python/.venv/**'
+      - data/admin/**
+      - '!data/orders.json'
+      - '!data/p2p-cache/**'
+      - '!server/data/faces.json'
+      - public/**
+      - nuxt.config.ts
+      - tsconfig.json
+  - from: ../shared
+    to: shared
+win:
+  target:
+    - nsis
+  artifactName: selfservice-cafeteria-kiosk-${version}-setup.${ext}
+nsis:
+  oneClick: false
+  perMachine: false
+  allowElevation: true
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+mac:
+  target:
+    - dmg
+  artifactName: selfservice-cafeteria-kiosk-${version}.${ext}
+linux:
+  target:
+    - AppImage
+  artifactName: selfservice-cafeteria-kiosk-${version}.${ext}
+npmRebuild: false
+asar: true

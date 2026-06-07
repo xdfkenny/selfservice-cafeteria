@@ -1,7 +1,7 @@
 // AGENT 4 — orderData.ts
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
-import type { Cart, Order, OrderStatus } from 'shared/types'
+import type { Cart, Order, OrderStatus, PaymentMethod, PaymentReference } from 'shared/types'
 import type { AdminOrder } from './mockAdminData'
 import { resolveKioskPath } from './runtimePaths'
 import { readAdminUsers } from './adminData'
@@ -50,7 +50,16 @@ function buildOrderNumber(existingOrders: Order[]): string {
   return `ORD-${today}-${String(nextSequence).padStart(4, '0')}`
 }
 
-export async function createStoredOrder(userId: string, cart: Cart): Promise<Order> {
+interface CreateStoredOrderOptions {
+  paymentMethod?: PaymentMethod
+  paymentReference?: PaymentReference
+}
+
+export async function createStoredOrder(
+  userId: string,
+  cart: Cart,
+  options: CreateStoredOrderOptions = {},
+): Promise<Order> {
   return withWriteLock(async () => {
     const orders = await readOrders()
     const order: Order = {
@@ -61,7 +70,8 @@ export async function createStoredOrder(userId: string, cart: Cart): Promise<Ord
       discounts: cart.discounts.map((discount) => ({ ...discount })),
       tax: cart.tax,
       total: cart.total,
-      paymentMethod: 'balance',
+      paymentMethod: options.paymentMethod || 'balance',
+      paymentReference: options.paymentReference ? { ...options.paymentReference } : undefined,
       status: 'pending',
       orderNumber: buildOrderNumber(orders),
       createdAt: new Date().toISOString(),

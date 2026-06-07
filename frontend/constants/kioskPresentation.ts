@@ -152,6 +152,13 @@ export const PAYMENT_PRESENTATION: Record<string, StatusPresentation> = {
     accent: 'var(--kiosk-steel)',
     surface: 'rgba(96, 115, 124, 0.14)',
   },
+  card: {
+    icon: 'credit_card',
+    tone: 'primary',
+    filled: true,
+    accent: 'var(--kiosk-primary)',
+    surface: 'rgba(20, 110, 104, 0.12)',
+  },
 }
 
 export const BALANCE_PRESENTATION: Record<string, StatusPresentation> = {

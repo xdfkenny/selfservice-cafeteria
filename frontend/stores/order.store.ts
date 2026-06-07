@@ -17,6 +17,14 @@ export const useOrderStore = defineStore('order', () => {
     return order
   }
 
+  async function createCardOrder(cart: Cart, userId?: string) {
+    const order = await orderService.createCardOrder(cart, userId)
+    currentOrder.value = order
+    orderHistory.value.unshift(order)
+    orderStatus.value[order.orderNumber] = order.status
+    return order
+  }
+
   async function fetchHistory(userId: string) {
     orderHistory.value = await orderService.getReceipts(userId)
     return orderHistory.value
@@ -75,6 +83,7 @@ export const useOrderStore = defineStore('order', () => {
     orderHistory,
     orderStatus,
     createOrder,
+    createCardOrder,
     fetchOrder,
     fetchHistory,
     rateOrder,

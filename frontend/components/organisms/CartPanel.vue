@@ -82,6 +82,27 @@ const dailyFatMax = 65
           <NutritionalRow :label="t('product.nutrition.fat')" :value="totalFat" :max="dailyFatMax" color="var(--kiosk-accent)" />
         </section>
 
+        <section class="cart-panel__suggestions">
+          <div class="cart-panel__section-head">
+            <KioskIcon name="add_circle" size="md" tone="primary" :filled="true" />
+            <h3>{{ t('menu.popular') }}</h3>
+          </div>
+          <div class="cart-panel__suggestion-track kiosk-no-scrollbar">
+            <button type="button" class="cart-panel__suggestion" @click="emit('addMore')">
+              <KioskIcon name="local_cafe" size="md" tone="primary" :filled="true" />
+              <span>{{ t('menu.categories.beverages') }}</span>
+            </button>
+            <button type="button" class="cart-panel__suggestion" @click="emit('addMore')">
+              <KioskIcon name="cookie" size="md" tone="warning" :filled="true" />
+              <span>{{ t('menu.categories.snacks') }}</span>
+            </button>
+            <button type="button" class="cart-panel__suggestion" @click="emit('addMore')">
+              <KioskIcon name="icecream" size="md" tone="danger" />
+              <span>{{ t('menu.categories.desserts') }}</span>
+            </button>
+          </div>
+        </section>
+
         <section class="cart-panel__summary">
           <div class="cart-panel__row">
             <span>{{ t('cart.subtotal') }}</span>
@@ -160,11 +181,12 @@ const dailyFatMax = 65
 
 .cart-panel__empty,
 .cart-panel__nutrition,
+.cart-panel__suggestions,
 .cart-panel__summary {
-  border: 1px solid rgba(209, 197, 180, 0.9);
-  border-radius: 28px;
+  border: 1px solid rgba(92, 109, 112, 0.16);
+  border-radius: 8px;
   background: rgba(255, 251, 244, 0.94);
-  box-shadow: var(--kiosk-shadow-soft);
+  box-shadow: 0 10px 24px rgba(72, 74, 71, 0.08);
 }
 
 .cart-panel__items {
@@ -174,6 +196,7 @@ const dailyFatMax = 65
 }
 
 .cart-panel__nutrition,
+.cart-panel__suggestions,
 .cart-panel__summary {
   padding: 18px;
 }
@@ -191,6 +214,29 @@ const dailyFatMax = 65
   font-size: 1.34rem;
   line-height: 0.96;
   text-transform: uppercase;
+}
+
+.cart-panel__suggestion-track {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+}
+
+.cart-panel__suggestion {
+  scroll-snap-align: start;
+  display: inline-flex;
+  min-width: 164px;
+  min-height: 82px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1px solid rgba(92, 109, 112, 0.14);
+  border-radius: 8px;
+  background: linear-gradient(135deg, rgba(255, 242, 117, 0.36), rgba(255, 253, 248, 0.92));
+  color: var(--kiosk-text);
+  font-weight: 1000;
+  cursor: pointer;
 }
 
 .cart-panel__row {
