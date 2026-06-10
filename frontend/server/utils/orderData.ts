@@ -1,10 +1,10 @@
 // AGENT 4 — orderData.ts
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
-import { dirname } from 'node:path'
 import type { Cart, Order, OrderStatus, PaymentMethod, PaymentReference } from 'shared/types'
 import type { AdminOrder } from './mockAdminData'
 import { resolveKioskPath } from './runtimePaths'
 import { readAdminUsers } from './adminData'
+import { atomicWriteJson, atomicReadJson } from './atomicWrite'
+import { generateIdempotencyKey, isOrderCompleted, markOrderCompleted, setIdempotencyResult, getIdempotencyResult } from './idempotency'
 
 const ordersPath = resolveKioskPath('data', 'orders.json')
 
@@ -16,32 +16,12 @@ function withWriteLock<T>(fn: () => Promise<T>): Promise<T> {
   })
 }
 
-async function ensureOrdersFile(): Promise<void> {
-  await mkdir(dirname(ordersPath), { recursive: true })
-
-  try {
-    await readFile(ordersPath, 'utf8')
-  } catch {
-    await writeFile(ordersPath, '[]\n', 'utf8')
-  }
-}
-
 async function writeOrders(orders: Order[]): Promise<void> {
-  await mkdir(dirname(ordersPath), { recursive: true })
-  await writeFile(ordersPath, `${JSON.stringify(orders, null, 2)}\n`, 'utf8')
+  await atomicWriteJson(ordersPath, orders)
 }
 
 export async function readOrders(): Promise<Order[]> {
-  await ensureOrdersFile()
-  const raw = await readFile(ordersPath, 'utf8')
-
-  try {
-    const orders = JSON.parse(raw) as Order[]
-    return Array.isArray(orders) ? orders : []
-  } catch {
-    await writeOrders([])
-    return []
-  }
+  return atomicReadJson(ordersPath, () => [] as Order[])
 }
 
 function buildOrderNumber(existingOrders: Order[]): string {
@@ -53,6 +33,7 @@ function buildOrderNumber(existingOrders: Order[]): string {
 interface CreateStoredOrderOptions {
   paymentMethod?: PaymentMethod
   paymentReference?: PaymentReference
+  idempotencyKey?: string
 }
 
 export async function createStoredOrder(
@@ -60,7 +41,32 @@ export async function createStoredOrder(
   cart: Cart,
   options: CreateStoredOrderOptions = {},
 ): Promise<Order> {
+  const idKey = options.idempotencyKey || generateIdempotencyKey('order', userId, cart.total.toFixed(2))
+  const replayed = getIdempotencyResult<Order>(idKey)
+  if (replayed) return replayed
+
+  const storedReplay = await getStoredOrderByIdempotencyKey(idKey)
+  if (storedReplay) {
+    markOrderCompleted(idKey)
+    setIdempotencyResult(idKey, storedReplay)
+    return storedReplay
+  }
+
+  if (isOrderCompleted(idKey)) {
+    throw createError({ statusCode: 409, statusMessage: 'Order idempotency result is unavailable', data: { code: 'IDEMPOTENCY_REPLAY' } })
+  }
+
   return withWriteLock(async () => {
+    const replayedInsideLock = getIdempotencyResult<Order>(idKey)
+    if (replayedInsideLock) return replayedInsideLock
+
+    const storedReplayInsideLock = await getStoredOrderByIdempotencyKey(idKey)
+    if (storedReplayInsideLock) {
+      markOrderCompleted(idKey)
+      setIdempotencyResult(idKey, storedReplayInsideLock)
+      return storedReplayInsideLock
+    }
+
     const orders = await readOrders()
     const order: Order = {
       id: `order_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
@@ -74,13 +80,21 @@ export async function createStoredOrder(
       paymentReference: options.paymentReference ? { ...options.paymentReference } : undefined,
       status: 'pending',
       orderNumber: buildOrderNumber(orders),
+      idempotencyKey: idKey,
       createdAt: new Date().toISOString(),
     }
 
     orders.unshift(order)
     await writeOrders(orders)
+    markOrderCompleted(idKey)
+    setIdempotencyResult(idKey, order)
     return order
   })
+}
+
+export async function getStoredOrderByIdempotencyKey(idempotencyKey: string): Promise<Order | null> {
+  const orders = await readOrders()
+  return orders.find((order) => order.idempotencyKey === idempotencyKey) ?? null
 }
 
 export async function getStoredOrder(orderId: string): Promise<Order | null> {

@@ -665,19 +665,6 @@ onMounted(() => {
   font-weight: 800;
 }
 
-:global(html.layout-stack) .pin-dialog-actions,
-:global(html.viewport-phone) .pin-dialog-actions,
-:global(html.viewport-compact) .pin-dialog-actions {
-  align-items: flex-start;
-  flex-direction: column;
-}
-
-:global(html.layout-stack) .favorites-grid,
-:global(html.viewport-phone) .favorites-grid,
-:global(html.viewport-compact) .favorites-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
 .account-header {
   display: flex;
   align-items: center;
@@ -783,5 +770,20 @@ onMounted(() => {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+}
+</style>
+
+<style>
+html.layout-stack .pin-dialog-actions,
+html.viewport-phone .pin-dialog-actions,
+html.viewport-compact .pin-dialog-actions {
+  align-items: flex-start;
+  flex-direction: column;
+}
+
+html.layout-stack .favorites-grid,
+html.viewport-phone .favorites-grid,
+html.viewport-compact .favorites-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 </style>

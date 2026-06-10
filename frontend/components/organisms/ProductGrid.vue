@@ -56,20 +56,23 @@ const hasProducts = computed(() => props.products.length > 0)
   color: var(--kiosk-text-muted);
 }
 
-:global(html.viewport-desktop) .product-grid {
+</style>
+
+<style>
+html.viewport-desktop .product-grid {
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
 }
 
-:global(html.viewport-tablet-portrait) .product-grid {
+html.viewport-tablet-portrait .product-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-:global(html.layout-stack) .product-grid-wrapper {
+html.layout-stack .product-grid-wrapper {
   padding-bottom: calc(118px + var(--kiosk-safe-bottom));
 }
 
-:global(html.viewport-phone) .product-grid,
-:global(html.viewport-compact) .product-grid {
+html.viewport-phone .product-grid,
+html.viewport-compact .product-grid {
   grid-template-columns: 1fr;
 }
 </style>

@@ -1,0 +1,176 @@
+{
+  "menuMetrics": {
+    "url": "http://127.0.0.1:3000/menu",
+    "htmlClasses": "viewport-phone orientation-portrait input-precision viewport-compact layout-stack light",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "overflowX": false,
+    "cards": 10,
+    "brokenImages": [
+      "/images/placeholder-product.svg",
+      "/images/placeholder-product.svg"
+    ],
+    "grid": {
+      "top": 290,
+      "left": 14,
+      "right": 376,
+      "bottom": 5147.15625,
+      "width": 362,
+      "height": 4857.15625
+    },
+    "toolbar": {
+      "top": 110,
+      "left": 14,
+      "right": 376,
+      "bottom": 272,
+      "width": 362,
+      "height": 162
+    },
+    "firstCard": {
+      "top": 290,
+      "left": 14,
+      "right": 376,
+      "bottom": 788.28125,
+      "width": 362,
+      "height": 498.28125
+    },
+    "smallTargets": [
+      {
+        "tag": "BUTTON",
+        "text": "Customize",
+        "cls": "menu-product-card__customize",
+        "w": 326,
+        "h": 24,
+        "x": 32,
+        "y": 747
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Customize",
+        "cls": "menu-product-card__customize",
+        "w": 330,
+        "h": 24,
+        "x": 30,
+        "y": 1234
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Customize",
+        "cls": "menu-product-card__customize",
+        "w": 330,
+        "h": 24,
+        "x": 30,
+        "y": 1741
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Customize",
+        "cls": "menu-product-card__customize",
+        "w": 330,
+        "h": 24,
+        "x": 30,
+        "y": 2227
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Customize",
+        "cls": "menu-product-card__customize",
+        "w": 330,
+        "h": 24,
+        "x": 30,
+        "y": 2713
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Customize",
+        "cls": "menu-product-card__customize",
+        "w": 328,
+        "h": 24,
+        "x": 31,
+        "y": 3649
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Customize",
+        "cls": "menu-product-card__customize",
+        "w": 330,
+        "h": 24,
+        "x": 30,
+        "y": 4136
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Customize",
+        "cls": "menu-product-card__customize",
+        "w": 330,
+        "h": 24,
+        "x": 30,
+        "y": 4621
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Customize",
+        "cls": "menu-product-card__customize",
+        "w": 330,
+        "h": 24,
+        "x": 30,
+        "y": 5107
+      }
+    ],
+    "textSample": "expand_more\nsearch\ngrid_view\nAll\nbreakfast_dining\nBreakfast\nlocal_fire_department\nHot Meals\nac_unit\nCold Meals\ncookie\nSnacks\nlocal_cafe\nBeverages\nicecream\nDesserts\nbolt\nSpecials\nMEAL OF THE DAY\nGLUTEN-FREE\nLOW-SODIUM\nHOT MEALS\nGrilled Chicken\n\nHerb-marinated grilled chicken breast\n\n350 Calories\n$5.50\nadd\nCustomize\necoVEGETARIAN\nCOLD MEALS\nCaesar Salad\n\nFresh romaine lettuce with parmesan\n\n280 Calories\n$4.50\nadd\nCustomize\necoVEGETARIAN\nSNACKS\nChocolate Chip Cookie\n\nSoft-baked cookie with dark chocolate chips\n\n180 Calories\n$1.50\nadd\nCustomize\nspaVEGAN\nGLUTEN-FREE\nLOW-SODIUM\nBEVERAGES\nOrange Juice\n\nFreshly squeezed orange juice\n\n120 Calories\n$2.00\nadd\nCustomize\necoVEGETARIAN\nDESSERTS\nChocolate Brownie\n\nRich fudge brownie with walnuts\n\n320 Calories\n$2.50\nadd\nCustomize\nTEMPORARILY UNAVAILABLE\nLOW-SUGAR\nHOT MEALS\nBeef Noodle Soup\n\nHand-pulled noodles in beef broth\n\n480 Calories\n$6.00\nadd\nLIMITED AVAILABILITY\nspaVEGAN\nGLUTEN-FREE\nLOW-SODIUM\nCOLD MEALS\nFruit Cup\n\nSeasonal fresh fruit assortmen"
+  },
+  "cartMetrics": {
+    "url": "http://127.0.0.1:3000/cart",
+    "htmlClasses": "viewport-phone orientation-portrait input-precision viewport-compact layout-stack light",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "overflowX": false,
+    "brokenImages": [],
+    "summary": null,
+    "suggestions": null,
+    "items": null,
+    "main": null,
+    "summaryOverlapsSuggestions": false,
+    "summaryOverlapArea": 0,
+    "smallTargets": [],
+    "textSample": "YOUR CART\narrow_back\nexpand_more\n0 items\nshopping_cart\nYOUR CART IS EMPTY\n\nYour cart is empty. Browse the menu to add items.\n\nrestaurant_menu\nBrowse Menu"
+  },
+  "logs": [
+    {
+      "type": "debug",
+      "text": "[vite] connecting..."
+    },
+    {
+      "type": "debug",
+      "text": "[vite] connected."
+    },
+    {
+      "type": "log",
+      "text": "%cssr:success%c Vite server hmr 2 files \n      background: #2ecc71;\n      border-radius: 0.5em;\n      color: white;\n      font-weight: bold;\n      padding: 2px 0.5em;\n      in 0.003ms \n  at vite_node_entry_default (/node_modules/.pnpm/@nuxt+vite-builder@3.21.6_@_930f8d81f465ffca0250e49c12f67716/node_modules/@nuxt/vite-builder/dist/vite-node-entry.mjs)\n  at process.processTicksAndRejections (node:internal/process/task_queues)\n  at async Object.renderToString (/node_modules/.pnpm/vue-bundle-renderer@2.2.0/node_modules/vue-bundle-renderer/dist/runtime.mjs)\n"
+    },
+    {
+      "type": "info",
+      "text": "<Suspense> is an experimental feature and its API will likely change."
+    },
+    {
+      "type": "debug",
+      "text": "[vite] connecting..."
+    },
+    {
+      "type": "debug",
+      "text": "[vite] connected."
+    },
+    {
+      "type": "log",
+      "text": "%cssr:success%c Vite server hmr 1 files \n      background: #2ecc71;\n      border-radius: 0.5em;\n      color: white;\n      font-weight: bold;\n      padding: 2px 0.5em;\n      in 0.002ms \n  at vite_node_entry_default (/node_modules/.pnpm/@nuxt+vite-builder@3.21.6_@_930f8d81f465ffca0250e49c12f67716/node_modules/@nuxt/vite-builder/dist/vite-node-entry.mjs)\n  at process.processTicksAndRejections (node:internal/process/task_queues)\n  at async Object.renderToString (/node_modules/.pnpm/vue-bundle-renderer@2.2.0/node_modules/vue-bundle-renderer/dist/runtime.mjs)\n"
+    },
+    {
+      "type": "info",
+      "text": "<Suspense> is an experimental feature and its API will likely change."
+    }
+  ]
+}

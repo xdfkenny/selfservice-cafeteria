@@ -37,7 +37,7 @@ const emit = defineEmits<{
   background: rgba(255, 251, 244, 0.96);
   color: var(--kiosk-text);
   cursor: pointer;
-  transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.16s ease, border-color 0.2s ease;
+  transition: background var(--duration-fast) var(--ease-spring), box-shadow var(--duration-fast) var(--ease-spring), transform var(--duration-fast) var(--ease-spring), border-color var(--duration-fast) var(--ease-spring);
   box-shadow: 0 10px 28px rgba(24, 23, 19, 0.05);
 }
 

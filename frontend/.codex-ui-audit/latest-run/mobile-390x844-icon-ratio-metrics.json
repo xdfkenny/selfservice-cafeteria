@@ -1,0 +1,443 @@
+{
+  "viewportName": "mobile-390x844",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "menu": {
+    "url": "http://127.0.0.1:3000/menu?lang=en",
+    "overflowX": false,
+    "brokenImages": [],
+    "consoleText": false,
+    "iconStats": {
+      "18x18": 10,
+      "22x22": 11,
+      "14x14": 6
+    },
+    "largestVisibleIcons": [
+      {
+        "text": "search",
+        "w": 22,
+        "h": 22,
+        "parent": "menu-screen__toolbar"
+      },
+      {
+        "text": "add",
+        "w": 22,
+        "h": 22,
+        "parent": "menu-product-card__quick-add"
+      },
+      {
+        "text": "add",
+        "w": 22,
+        "h": 22,
+        "parent": "menu-product-card__quick-add"
+      },
+      {
+        "text": "add",
+        "w": 22,
+        "h": 22,
+        "parent": "menu-product-card__quick-add"
+      },
+      {
+        "text": "add",
+        "w": 22,
+        "h": 22,
+        "parent": "menu-product-card__quick-add"
+      },
+      {
+        "text": "add",
+        "w": 22,
+        "h": 22,
+        "parent": "menu-product-card__quick-add"
+      },
+      {
+        "text": "add",
+        "w": 22,
+        "h": 22,
+        "parent": "menu-product-card__quick-add"
+      },
+      {
+        "text": "add",
+        "w": 22,
+        "h": 22,
+        "parent": "menu-product-card__quick-add"
+      },
+      {
+        "text": "add",
+        "w": 22,
+        "h": 22,
+        "parent": "menu-product-card__quick-add"
+      },
+      {
+        "text": "add",
+        "w": 22,
+        "h": 22,
+        "parent": "menu-product-card__quick-add"
+      },
+      {
+        "text": "add",
+        "w": 22,
+        "h": 22,
+        "parent": "menu-product-card__quick-add"
+      },
+      {
+        "text": "expand_more",
+        "w": 18,
+        "h": 18,
+        "parent": "kiosk-header__language kiosk-touch-target el-tooltip__trigger el-tooltip__trigger"
+      }
+    ]
+  },
+  "cart": {
+    "url": "http://127.0.0.1:3000/cart",
+    "overflowX": false,
+    "brokenImages": [],
+    "consoleText": false,
+    "iconStats": {
+      "22x22": 2,
+      "18x18": 6,
+      "28x28": 1,
+      "24x24": 1
+    },
+    "largestVisibleIcons": [
+      {
+        "text": "shopping_cart",
+        "w": 28,
+        "h": 28,
+        "parent": "kiosk-header__cart kiosk-touch-target"
+      },
+      {
+        "text": "shopping_cart_checkout",
+        "w": 24,
+        "h": 24,
+        "parent": "el-button el-button--primary el-button--large is-round kiosk-btn kiosk-btn--primary kiosk-btn--xlarg"
+      },
+      {
+        "text": "arrow_back",
+        "w": 22,
+        "h": 22,
+        "parent": "kiosk-header__back kiosk-touch-target"
+      },
+      {
+        "text": "add_circle",
+        "w": 22,
+        "h": 22,
+        "parent": "el-button el-button--default el-button--large is-round kiosk-btn kiosk-btn--secondary kiosk-btn--lar"
+      },
+      {
+        "text": "expand_more",
+        "w": 18,
+        "h": 18,
+        "parent": "kiosk-header__language kiosk-touch-target el-tooltip__trigger el-tooltip__trigger"
+      },
+      {
+        "text": "delete",
+        "w": 18,
+        "h": 18,
+        "parent": "cart-screen__clear"
+      },
+      {
+        "text": "edit",
+        "w": 18,
+        "h": 18,
+        "parent": "cart-item__action cart-item__action--edit"
+      },
+      {
+        "text": "delete",
+        "w": 18,
+        "h": 18,
+        "parent": "cart-item__action cart-item__action--remove"
+      },
+      {
+        "text": "remove",
+        "w": 18,
+        "h": 18,
+        "parent": "cart-item__qty-btn"
+      },
+      {
+        "text": "add",
+        "w": 18,
+        "h": 18,
+        "parent": "cart-item__qty-btn"
+      }
+    ]
+  },
+  "cartRatios": [
+    {
+      "label": "Back",
+      "className": "kiosk-header__back kiosk-touch-target",
+      "button": {
+        "w": 48,
+        "h": 48
+      },
+      "icon": {
+        "w": 22,
+        "h": 22,
+        "ratioH": 0.46,
+        "ratioArea": 0.21
+      }
+    },
+    {
+      "label": "Language",
+      "className": "kiosk-header__language kiosk-touch-target el-tooltip__trigger el-tooltip__trigger",
+      "button": {
+        "w": 88,
+        "h": 50
+      },
+      "icon": {
+        "w": 24,
+        "h": 28,
+        "ratioH": 0.56,
+        "ratioArea": 0.15
+      }
+    },
+    {
+      "label": "Your Cart",
+      "className": "kiosk-header__cart kiosk-touch-target",
+      "button": {
+        "w": 58,
+        "h": 58
+      },
+      "icon": {
+        "w": 28,
+        "h": 28,
+        "ratioH": 0.48,
+        "ratioArea": 0.23
+      }
+    },
+    {
+      "label": "delete Clear Cart",
+      "className": "cart-screen__clear",
+      "button": {
+        "w": 149,
+        "h": 56
+      },
+      "icon": {
+        "w": 18,
+        "h": 18,
+        "ratioH": 0.32,
+        "ratioArea": 0.04
+      }
+    },
+    {
+      "label": "edit Edit",
+      "className": "cart-item__action cart-item__action--edit",
+      "button": {
+        "w": 100,
+        "h": 152
+      },
+      "icon": {
+        "w": 18,
+        "h": 18,
+        "ratioH": 0.12,
+        "ratioArea": 0.02
+      }
+    },
+    {
+      "label": "delete Remove",
+      "className": "cart-item__action cart-item__action--remove",
+      "button": {
+        "w": 100,
+        "h": 152
+      },
+      "icon": {
+        "w": 18,
+        "h": 18,
+        "ratioH": 0.12,
+        "ratioArea": 0.02
+      }
+    },
+    {
+      "label": "remove",
+      "className": "cart-item__qty-btn",
+      "button": {
+        "w": 48,
+        "h": 48
+      },
+      "icon": {
+        "w": 18,
+        "h": 18,
+        "ratioH": 0.38,
+        "ratioArea": 0.14
+      }
+    },
+    {
+      "label": "add",
+      "className": "cart-item__qty-btn",
+      "button": {
+        "w": 48,
+        "h": 48
+      },
+      "icon": {
+        "w": 18,
+        "h": 18,
+        "ratioH": 0.38,
+        "ratioArea": 0.14
+      }
+    },
+    {
+      "label": "add_circleAdd More Items",
+      "className": "el-button el-button--default el-button--large is-round kiosk-btn kiosk-btn--secondary kiosk-btn--large kiosk-btn--ripple",
+      "button": {
+        "w": 158,
+        "h": 56
+      },
+      "icon": {
+        "w": 22,
+        "h": 22,
+        "ratioH": 0.39,
+        "ratioArea": 0.05
+      }
+    },
+    {
+      "label": "shopping_cart_checkoutProceed to Payment",
+      "className": "el-button el-button--primary el-button--large is-round kiosk-btn kiosk-btn--primary kiosk-btn--xlarge kiosk-btn--ripple",
+      "button": {
+        "w": 194,
+        "h": 56
+      },
+      "icon": {
+        "w": 24,
+        "h": 24,
+        "ratioH": 0.43,
+        "ratioArea": 0.05
+      }
+    }
+  ],
+  "consoleMessages": [
+    {
+      "type": "debug",
+      "text": "[vite] connecting...",
+      "location": {
+        "url": "http://127.0.0.1:3000/_nuxt/@vite/client",
+        "line": 732,
+        "column": 8,
+        "lineNumber": 732,
+        "columnNumber": 8
+      }
+    },
+    {
+      "type": "debug",
+      "text": "[vite] connected.",
+      "location": {
+        "url": "http://127.0.0.1:3000/_nuxt/@vite/client",
+        "line": 826,
+        "column": 11,
+        "lineNumber": 826,
+        "columnNumber": 11
+      }
+    },
+    {
+      "type": "log",
+      "text": "%cssr:success%c Vite server hmr 34 files \n      background: #2ecc71;\n      border-radius: 0.5em;\n      color: white;\n      font-weight: bold;\n      padding: 2px 0.5em;\n      in 45.713ms \n  at vite_node_entry_default (/node_modules/.pnpm/@nuxt+vite-builder@3.21.6_@_930f8d81f465ffca0250e49c12f67716/node_modules/@nuxt/vite-builder/dist/vite-node-entry.mjs)\n  at process.processTicksAndRejections (node:internal/process/task_queues)\n  at async Object.renderToString (/node_modules/.pnpm/vue-bundle-renderer@2.2.0/node_modules/vue-bundle-renderer/dist/runtime.mjs)\n",
+      "location": {
+        "url": "http://127.0.0.1:3000/_nuxt/node_modules/.pnpm/consola@3.4.2/node_modules/consola/dist/browser.mjs?v=1b375209",
+        "line": 47,
+        "column": 6,
+        "lineNumber": 47,
+        "columnNumber": 6
+      }
+    },
+    {
+      "type": "warning",
+      "text": "%cssr:warn%c [Vue warn]: Property \"isLoadingCatalog\" was accessed during render but is not defined on instance. \n      background: #f39c12;\n      border-radius: 0.5em;\n      color: white;\n      font-weight: bold;\n      padding: 2px 0.5em;\n      at <Menu>\nat <RouteProvider>\nat <RouterView>\nat <NuxtPage>\nat <Default>\nat <AsyncComponentWrapper>\nat <LayoutLoader>\nat <NuxtLayoutProvider>\nat <NuxtLayout>\nat <App>\nat <NuxtRoot> \n  at nuxtApp.vueApp.config.warnHandler (D:\\selfservice-cafeteria\\frontend\\node_modules\\.pnpm\\nuxt@3.21.6_@parcel+watcher_e69edec3bf24a2b880460432737c6126\\node_modules\\nuxt\\dist\\app\\plugins\\warn.dev.server.js)\n  at callWithErrorHandling (D:\\selfservice-cafeteria\\frontend\\node_modules\\.pnpm\\@vue+runtime-core@3.5.35\\node_modules\\@vue\\runtime-core\\dist\\runtime-core.cjs.js)\n  at warn$1 (D:\\selfservice-cafeteria\\frontend\\node_modules\\.pnpm\\@vue+runtime-core@3.5.35\\node_modules\\@vue\\runtime-core\\dist\\runtime-core.cjs.js)\n",
+      "location": {
+        "url": "http://127.0.0.1:3000/_nuxt/node_modules/.pnpm/consola@3.4.2/node_modules/consola/dist/browser.mjs?v=1b375209",
+        "line": 47,
+        "column": 6,
+        "lineNumber": 47,
+        "columnNumber": 6
+      }
+    },
+    {
+      "type": "warning",
+      "text": "%cssr:warn%c [Vue warn]: Property \"isLoadingCatalog\" was accessed during render but is not defined on instance. \n      background: #f39c12;\n      border-radius: 0.5em;\n      color: white;\n      font-weight: bold;\n      padding: 2px 0.5em;\n      at <Menu>\nat <RouteProvider>\nat <RouterView>\nat <NuxtPage>\nat <Default>\nat <AsyncComponentWrapper>\nat <LayoutLoader>\nat <NuxtLayoutProvider>\nat <NuxtLayout>\nat <App>\nat <NuxtRoot> \n  at nuxtApp.vueApp.config.warnHandler (D:\\selfservice-cafeteria\\frontend\\node_modules\\.pnpm\\nuxt@3.21.6_@parcel+watcher_e69edec3bf24a2b880460432737c6126\\node_modules\\nuxt\\dist\\app\\plugins\\warn.dev.server.js)\n  at callWithErrorHandling (D:\\selfservice-cafeteria\\frontend\\node_modules\\.pnpm\\@vue+runtime-core@3.5.35\\node_modules\\@vue\\runtime-core\\dist\\runtime-core.cjs.js)\n  at warn$1 (D:\\selfservice-cafeteria\\frontend\\node_modules\\.pnpm\\@vue+runtime-core@3.5.35\\node_modules\\@vue\\runtime-core\\dist\\runtime-core.cjs.js)\n",
+      "location": {
+        "url": "http://127.0.0.1:3000/_nuxt/node_modules/.pnpm/consola@3.4.2/node_modules/consola/dist/browser.mjs?v=1b375209",
+        "line": 47,
+        "column": 6,
+        "lineNumber": 47,
+        "columnNumber": 6
+      }
+    },
+    {
+      "type": "info",
+      "text": "<Suspense> is an experimental feature and its API will likely change.",
+      "location": {
+        "url": "http://127.0.0.1:3000/_nuxt/node_modules/.pnpm/@vue+runtime-core@3.5.35/node_modules/@vue/runtime-core/dist/runtime-core.esm-bundler.js?v=1b375209",
+        "line": 7248,
+        "column": 42,
+        "lineNumber": 7248,
+        "columnNumber": 42
+      }
+    },
+    {
+      "type": "warning",
+      "text": "[Vue warn]: Property \"isLoadingCatalog\" was accessed during render but is not defined on instance. \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu?lang=en, hash: , query: Object, name: menu, path: /menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage> \n  at <Default ref=Ref< undefined > > \n  at <AsyncComponentWrapper ref=Ref< undefined > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout> \n  at <App key=4 > \n  at <NuxtRoot>",
+      "location": {
+        "url": "http://127.0.0.1:3000/_nuxt/node_modules/.pnpm/@vue+runtime-core@3.5.35/node_modules/@vue/runtime-core/dist/runtime-core.esm-bundler.js?v=1b375209",
+        "line": 49,
+        "column": 12,
+        "lineNumber": 49,
+        "columnNumber": 12
+      }
+    },
+    {
+      "type": "warning",
+      "text": "[Vue warn]: Property \"isLoadingCatalog\" was accessed during render but is not defined on instance. \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu?lang=en, hash: , query: Object, name: menu, path: /menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage> \n  at <Default ref=Ref< undefined > > \n  at <AsyncComponentWrapper ref=Ref< undefined > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout> \n  at <App key=4 > \n  at <NuxtRoot>",
+      "location": {
+        "url": "http://127.0.0.1:3000/_nuxt/node_modules/.pnpm/@vue+runtime-core@3.5.35/node_modules/@vue/runtime-core/dist/runtime-core.esm-bundler.js?v=1b375209",
+        "line": 49,
+        "column": 12,
+        "lineNumber": 49,
+        "columnNumber": 12
+      }
+    },
+    {
+      "type": "warning",
+      "text": "[Vue warn]: Property \"isLoadingCatalog\" was accessed during render but is not defined on instance. \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu?lang=en, hash: , query: Object, name: menu, path: /menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage> \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout> \n  at <App key=4 > \n  at <NuxtRoot>",
+      "location": {
+        "url": "http://127.0.0.1:3000/_nuxt/node_modules/.pnpm/@vue+runtime-core@3.5.35/node_modules/@vue/runtime-core/dist/runtime-core.esm-bundler.js?v=1b375209",
+        "line": 49,
+        "column": 12,
+        "lineNumber": 49,
+        "columnNumber": 12
+      }
+    },
+    {
+      "type": "warning",
+      "text": "[Vue warn]: Property \"isLoadingCatalog\" was accessed during render but is not defined on instance. \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu?lang=en, hash: , query: Object, name: menu, path: /menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage> \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout> \n  at <App key=4 > \n  at <NuxtRoot>",
+      "location": {
+        "url": "http://127.0.0.1:3000/_nuxt/node_modules/.pnpm/@vue+runtime-core@3.5.35/node_modules/@vue/runtime-core/dist/runtime-core.esm-bundler.js?v=1b375209",
+        "line": 49,
+        "column": 12,
+        "lineNumber": 49,
+        "columnNumber": 12
+      }
+    },
+    {
+      "type": "warning",
+      "text": "[Vue warn]: Property \"isLoadingCatalog\" was accessed during render but is not defined on instance. \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu?lang=en, hash: , query: Object, name: menu, path: /menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage> \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout> \n  at <App key=4 > \n  at <NuxtRoot>",
+      "location": {
+        "url": "http://127.0.0.1:3000/_nuxt/node_modules/.pnpm/@vue+runtime-core@3.5.35/node_modules/@vue/runtime-core/dist/runtime-core.esm-bundler.js?v=1b375209",
+        "line": 49,
+        "column": 12,
+        "lineNumber": 49,
+        "columnNumber": 12
+      }
+    },
+    {
+      "type": "warning",
+      "text": "[Vue warn]: Property \"isLoadingCatalog\" was accessed during render but is not defined on instance. \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu?lang=en, hash: , query: Object, name: menu, path: /menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage> \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout> \n  at <App key=4 > \n  at <NuxtRoot>",
+      "location": {
+        "url": "http://127.0.0.1:3000/_nuxt/node_modules/.pnpm/@vue+runtime-core@3.5.35/node_modules/@vue/runtime-core/dist/runtime-core.esm-bundler.js?v=1b375209",
+        "line": 49,
+        "column": 12,
+        "lineNumber": 49,
+        "columnNumber": 12
+      }
+    }
+  ],
+  "pageErrors": []
+}

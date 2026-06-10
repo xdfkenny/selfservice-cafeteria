@@ -1,6 +1,7 @@
 import { app, BrowserWindow, ipcMain, shell } from 'electron'
 import { join } from 'node:path'
 import { electronApp, optimizer } from '@electron-toolkit/utils'
+import { configureAutoUpdates } from './autoUpdate'
 import { KioskSupervisor } from './kioskSupervisor'
 
 let mainWindow: BrowserWindow | null = null
@@ -62,6 +63,7 @@ if (!gotLock) {
     registerIpc()
     mainWindow = createMainWindow()
     supervisor.attachWindow(mainWindow)
+    configureAutoUpdates()
   })
 
   app.on('second-instance', () => {

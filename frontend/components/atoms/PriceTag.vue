@@ -58,7 +58,7 @@ const formattedAmount = computed(() => {
 const animatedStyle = computed(() => {
   if (!props.animated) return {}
   return {
-    transition: 'color 0.3s ease',
+    transition: 'color 0.3s var(--ease-out-expo)',
   }
 })
 </script>
@@ -86,7 +86,7 @@ const animatedStyle = computed(() => {
 }
 
 .price-tag--animated .price-tag__amount {
-  transition: color 0.3s ease;
+  transition: color 0.3s var(--ease-out-expo);
 }
 
 .price-tag--animated .price-tag__amount:active {

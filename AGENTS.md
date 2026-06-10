@@ -2,19 +2,20 @@
 
 ## Project Shape
 - Main runnable app is `frontend/` (Nuxt 3, Nitro node-server, Vue 3, Pinia, TypeScript); run JS commands there, not at repo root.
-- Use `pnpm@11.4.0` with `frontend/pnpm-lock.yaml`; root `package-lock.json` is effectively empty.
+- Use `pnpm@11.4.0` with `frontend/pnpm-lock.yaml`; root `package-lock.json` is effectively empty. `.npmrc` sets `node-linker=hoisted` (pnpm hoists like npm). `pnpm-workspace.yaml` has `verifyDepsBeforeRun: false`.
 - Shared types (`shared/types/`) and constants (`shared/constants/`) are imported as `shared/*` via `nuxt.config.ts` and `tsconfig.json` aliases.
 - Runtime state is file-backed through `resolveKioskPath()`: admin data in `data/admin/*.json`, orders in `data/orders.json`, face records in `server/data/faces.json`, and P2P cache in `data/p2p-cache/`.
 - `KIOSK_ROOT` overrides runtime path resolution; tests and packaged builds rely on it, so avoid hardcoded absolute project paths.
 - `KIOSK_DATA_ROOT` optionally redirects mutable data (`data/**`, `server/data/**`) while app files stay under `KIOSK_ROOT`.
 - Nuxt components use `pathPrefix: false`, so `components/catalog/ProductCard.vue` registers as `<ProductCard>` not `<CatalogProductCard>`.
+- The inline script in `nuxt.config.ts` writes viewport/orientation/input/layout classes to `<html>`. CSS selectors like `.viewport-desktop`, `.input-touch`, `.layout-stack`, `.orientation-portrait` are preferred over raw media queries.
 
 ## Commands
 - Setup from repo root: `./setup.sh` or `powershell -ExecutionPolicy Bypass -File setup.ps1`; both create `frontend/.env`, install pnpm/Python face deps, warm the model, then launch `pnpm dev`.
 - Day-to-day dev: `cd frontend && pnpm dev`.
 - Build/start: `cd frontend && pnpm build` before `pnpm start` or `pnpm start:production`.
 - Production startup: `scripts/start-production.mjs` loads `.env.local`, `.env`, `config/.env.local`, then `config/.env`; earlier values and existing process env win.
-- Verify from `frontend/`: `pnpm typecheck`, `pnpm test`, and `pnpm lint`; lint runs `eslint ... --fix`, so it can edit files.
+- Verify from `frontend/`: `pnpm typecheck`, `pnpm test`, and `pnpm lint`; lint runs `eslint ... --fix`, so it can edit files. Run lint before typecheck when possible — lint may rewrite files and typecheck catches issues lint does not.
 - Single test: `cd frontend && node --experimental-strip-types --experimental-specifier-resolution=node --test tests/<file>.mjs`. Test files follow the pattern `tests/*.test*.mjs`.
 - Server-only tests import `.ts` files with a `?queryParam` suffix (e.g., `adminSecurityThrottle.ts?adminSecurityThrottleTests`); preserve this pattern when writing new throttle/security tests.
 - Integration tests start Nuxt dev servers on fixed local ports such as `3911` and `3912` through `tests/helpers/serverHarness.mjs`; avoid duplicate parallel runs.

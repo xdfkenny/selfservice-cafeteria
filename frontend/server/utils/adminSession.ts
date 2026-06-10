@@ -11,6 +11,7 @@ export interface AdminSession {
 
 const COOKIE_NAME = 'admin_session'
 const SESSION_TTL_MS = 24 * 60 * 60 * 1000
+const SESSION_ROTATION_INTERVAL_MS = 15 * 60 * 1000
 
 function signToken(payload: string, secret: string): string {
   const b64 = Buffer.from(payload, 'utf8').toString('base64url')
@@ -48,6 +49,10 @@ export function createAdminSession(event: H3Event, username: string, secret: str
     iat: now,
     exp: now + SESSION_TTL_MS,
   }
+  setAdminSessionCookie(event, payload, secret)
+}
+
+function setAdminSessionCookie(event: H3Event, payload: AdminSession, secret: string): void {
   const token = signToken(JSON.stringify(payload), secret)
   const proto = getRequestProtocol(event)
 
@@ -63,7 +68,22 @@ export function createAdminSession(event: H3Event, username: string, secret: str
 export function getAdminSession(event: H3Event, secret: string): AdminSession | null {
   const token = getCookie(event, COOKIE_NAME)
   if (!token) return null
-  return verifyToken(token, secret)
+
+  const session = verifyToken(token, secret)
+  if (!session) return null
+
+  // Rotate session token if it's older than the rotation interval
+  const age = Date.now() - session.iat
+  if (age > SESSION_ROTATION_INTERVAL_MS) {
+    const rotated: AdminSession = {
+      ...session,
+      iat: Date.now(),
+      exp: Date.now() + SESSION_TTL_MS,
+    }
+    setAdminSessionCookie(event, rotated, secret)
+  }
+
+  return session
 }
 
 export function clearAdminSession(event: H3Event): void {

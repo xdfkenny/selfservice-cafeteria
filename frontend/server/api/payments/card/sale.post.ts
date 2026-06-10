@@ -7,7 +7,9 @@ import {
   refundPaymentReference,
   runPaymentTerminalSale,
 } from '../../../utils/paymentTerminal'
-import { createStoredOrder } from '../../../utils/orderData'
+import { createStoredOrder, getStoredOrderByIdempotencyKey } from '../../../utils/orderData'
+import { getRequestIdempotencyKey } from '../../../utils/idempotency'
+import { getLogger, serializeError } from '../../../utils/logger'
 
 export default defineEventHandler(async (event) => {
   const body = await readBody<{ userId?: string; cart?: Cart }>(event)
@@ -18,7 +20,14 @@ export default defineEventHandler(async (event) => {
   }
 
   const normalizedCart = await normalizeCart(event, body.cart)
-  const ticket = buildTerminalTicket()
+  const userId = body.userId?.trim() || getCardTerminalGuestUserId()
+  const idempotencyKey = getRequestIdempotencyKey(event, userId, normalizedCart.total, 'card-checkout')
+  const replayedOrder = await getStoredOrderByIdempotencyKey(idempotencyKey)
+  if (replayedOrder) {
+    return replayedOrder satisfies Order
+  }
+
+  const ticket = buildTerminalTicket(idempotencyKey)
   const paymentReference = await runPaymentTerminalSale(event, {
     total: normalizedCart.total,
     ticket,
@@ -38,21 +47,35 @@ export default defineEventHandler(async (event) => {
 
   try {
     const order = await createStoredOrder(
-      body.userId?.trim() || getCardTerminalGuestUserId(),
+      userId,
       normalizedCart,
       {
         paymentMethod: 'card',
         paymentReference,
+        idempotencyKey,
       },
     )
     return order satisfies Order
   } catch (error) {
     const refunded = await refundPaymentReference(event, paymentReference)
-    console.error('Failed to store card order after terminal approval', {
+    const logger = getLogger()
+    logger.error({
+      component: 'card-checkout',
+      err: serializeError(error),
       ticket: paymentReference.ticket,
       operationNumber: paymentReference.operationNumber,
       refunded,
-    })
+      idempotencyKey,
+    }, 'failed to store card order after terminal approval')
+    if (!refunded) {
+      logger.fatal({
+        component: 'card-checkout',
+        err: serializeError(error),
+        ticket: paymentReference.ticket,
+        operationNumber: paymentReference.operationNumber,
+        idempotencyKey,
+      }, 'card payment approved but order persistence and refund both failed')
+    }
     throw error
   }
 })

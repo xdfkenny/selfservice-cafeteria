@@ -151,23 +151,26 @@ function returnHomeFromHelp() {
   padding: 0;
 }
 
-:global(html.layout-stack) .auth-layout__container {
+</style>
+
+<style>
+html.layout-stack .auth-layout__container {
   align-items: stretch;
 }
 
-:global(html.layout-stack) .auth-layout__utility,
-:global(html.viewport-phone) .auth-layout__utility,
-:global(html.viewport-compact) .auth-layout__utility {
+html.layout-stack .auth-layout__utility,
+html.viewport-phone .auth-layout__utility,
+html.viewport-compact .auth-layout__utility {
   align-items: flex-start;
   flex-direction: column;
 }
 
-:global(html.viewport-phone) .auth-layout,
-:global(html.viewport-compact) .auth-layout {
+html.viewport-phone .auth-layout,
+html.viewport-compact .auth-layout {
   padding: 0;
 }
 
-:global(html.viewport-compact) .auth-layout__help span {
+html.viewport-compact .auth-layout__help span {
   display: none;
 }
 </style>

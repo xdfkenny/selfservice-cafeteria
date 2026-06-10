@@ -1,7 +1,10 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import type { Product } from 'shared/types/index'
+import { CATEGORY_TRANSLATION_KEYS } from '~/constants/kioskPresentation'
 import { useI18n } from '#imports'
+
+const PRODUCT_IMAGE_FALLBACK = '/images/placeholder-product.svg'
 
 const props = defineProps<{
   product: Product
@@ -14,6 +17,11 @@ const emit = defineEmits<{
 }>()
 
 const { t, locale } = useI18n()
+const imageSrc = ref(props.product.image || PRODUCT_IMAGE_FALLBACK)
+
+watch(() => props.product.image, (nextImage) => {
+  imageSrc.value = nextImage || PRODUCT_IMAGE_FALLBACK
+})
 
 const productName = computed(() => {
   return props.product.name[locale.value] || props.product.name.en
@@ -27,8 +35,15 @@ const formattedPrice = computed(() => {
   return `$${props.product.price.toFixed(2)}`
 })
 
+const categoryLabel = computed(() => {
+  const translationKey = CATEGORY_TRANSLATION_KEYS[props.product.category]
+  return translationKey ? t(translationKey) : props.product.sourceCategoryName || props.product.category
+})
+
 const isOutOfStock = computed(() => props.product.stock === 0)
 const isLowStock = computed(() => props.product.stock > 0 && props.product.stock < 5)
+const quickAddLabel = computed(() => t('menu.quickAddNamed', { name: productName.value }))
+const customizeLabel = computed(() => t('menu.customizeNamed', { name: productName.value }))
 
 function handleQuickAdd(e: Event) {
   e.stopPropagation()
@@ -36,15 +51,16 @@ function handleQuickAdd(e: Event) {
   emit('addToCart', props.product)
 }
 
-function handleCardClick() {
-  if (isOutOfStock.value) return
-  emit('customize', props.product)
-}
-
 function handleCustomize(e: Event) {
   e.stopPropagation()
   if (isOutOfStock.value) return
   emit('customize', props.product)
+}
+
+function useFallbackImage() {
+  if (imageSrc.value !== PRODUCT_IMAGE_FALLBACK) {
+    imageSrc.value = PRODUCT_IMAGE_FALLBACK
+  }
 }
 </script>
 
@@ -57,15 +73,15 @@ function handleCustomize(e: Event) {
       'is-low-stock': isLowStock
     }"
     :aria-label="`${productName}, ${product.nutrition.calories} calories, ${formattedPrice}`"
-    @click="handleCardClick"
   >
     <!-- Image Area -->
     <div class="menu-product-card__image-wrapper">
       <img
-        :src="product.image"
+        :src="imageSrc"
         :alt="productName"
         class="menu-product-card__image"
         loading="lazy"
+        @error="useFallbackImage"
       >
       
       <!-- Badges -->
@@ -99,7 +115,7 @@ function handleCustomize(e: Event) {
 
     <!-- Content Area -->
     <div class="menu-product-card__content">
-      <span class="menu-product-card__category">{{ t(`menu.categories.${product.category}`) }}</span>
+      <span class="menu-product-card__category">{{ categoryLabel }}</span>
       
       <h2 class="menu-product-card__name">{{ productName }}</h2>
       
@@ -121,10 +137,10 @@ function handleCustomize(e: Event) {
           type="button"
           class="menu-product-card__quick-add"
           :disabled="isOutOfStock"
-          :aria-label="t('menu.addToCart', { name: productName })"
+          :aria-label="quickAddLabel"
           @click="handleQuickAdd"
         >
-          <KioskIcon name="add" size="md" color="#ffffff" />
+          <KioskIcon name="add" :size="19" color="#ffffff" />
         </button>
       </div>
       
@@ -133,6 +149,7 @@ function handleCustomize(e: Event) {
         v-if="!isOutOfStock"
         type="button"
         class="menu-product-card__customize"
+        :aria-label="customizeLabel"
         @click="handleCustomize"
       >
         {{ t('menu.customize') }}
@@ -149,7 +166,6 @@ function handleCustomize(e: Event) {
   background: #ffffff;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
   overflow: hidden;
-  cursor: pointer;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   position: relative;
 }
@@ -170,7 +186,6 @@ function handleCustomize(e: Event) {
 
 .menu-product-card.is-out-of-stock {
   opacity: 0.4;
-  cursor: not-allowed;
 }
 
 .menu-product-card.is-out-of-stock .menu-product-card__image {
@@ -194,7 +209,7 @@ function handleCustomize(e: Event) {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.3s ease;
+  transition: transform var(--duration-normal) var(--ease-spring);
 }
 
 .menu-product-card:hover .menu-product-card__image {
@@ -222,7 +237,7 @@ function handleCustomize(e: Event) {
 }
 
 .menu-product-card__badge--new {
-  background: var(--kiosk-ember);
+  background: var(--kiosk-panel-deep);
   color: #ffffff;
 }
 
@@ -232,7 +247,7 @@ function handleCustomize(e: Event) {
 }
 
 .menu-product-card__badge--limited {
-  background: rgba(255, 140, 66, 0.9);
+  background: var(--kiosk-ember-strong);
   color: #ffffff;
 }
 
@@ -328,20 +343,23 @@ function handleCustomize(e: Event) {
   height: 48px;
   border: none;
   border-radius: 999px;
-  background: var(--kiosk-gold);
+  background: var(--kiosk-panel-deep);
   color: #ffffff;
   cursor: pointer;
-  transition: all 0.15s ease;
-  box-shadow: 0 4px 12px rgba(255, 140, 66, 0.3);
+  transition:
+    transform 0.16s var(--ease-spring),
+    background 0.16s var(--ease-spring),
+    box-shadow 0.16s var(--ease-spring);
+  box-shadow: 0 8px 18px rgba(16, 63, 60, 0.22);
 }
 
 .menu-product-card__quick-add:hover {
-  background: var(--kiosk-ember);
-  transform: scale(1.1);
+  background: var(--kiosk-panel);
+  transform: translateY(-1px);
 }
 
 .menu-product-card__quick-add:active {
-  transform: scale(0.9);
+  transform: scale(0.97);
 }
 
 .menu-product-card__quick-add:disabled {
@@ -352,21 +370,35 @@ function handleCustomize(e: Event) {
 
 /* Customize Link */
 .menu-product-card__customize {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
   margin-top: 4px;
-  padding: 0;
-  border: none;
-  background: none;
+  padding: 10px 14px;
+  border: 1px solid rgba(194, 65, 12, 0.18);
+  border-radius: 14px;
+  background: rgba(255, 140, 66, 0.07);
   color: var(--kiosk-ember-strong);
   font-size: 0.88rem;
   font-weight: 800;
-  text-decoration: underline;
-  text-underline-offset: 2px;
   cursor: pointer;
-  text-align: left;
+  text-align: center;
+  transition:
+    background 0.16s var(--ease-spring),
+    border-color 0.16s var(--ease-spring),
+    color 0.16s var(--ease-spring),
+    transform 0.16s var(--ease-spring);
 }
 
 .menu-product-card__customize:hover {
+  border-color: rgba(194, 65, 12, 0.32);
+  background: rgba(255, 140, 66, 0.12);
   color: var(--kiosk-ember);
+}
+
+.menu-product-card__customize:active {
+  transform: scale(0.97);
 }
 
 /* Featured Variant */
@@ -379,11 +411,14 @@ function handleCustomize(e: Event) {
 }
 
 /* Responsive */
-:global(html.layout-stack) .menu-product-card__name {
+</style>
+
+<style>
+html.layout-stack .menu-product-card__name {
   font-size: 1.1rem;
 }
 
-:global(html.layout-stack) .menu-product-card__price {
+html.layout-stack .menu-product-card__price {
   font-size: 1.4rem;
 }
 </style>

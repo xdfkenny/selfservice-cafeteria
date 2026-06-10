@@ -4,13 +4,16 @@ import { useI18n } from '#imports'
 
 const props = withDefaults(defineProps<{
   state?: 'scanning' | 'processing' | 'success' | 'no-match' | 'error'
+  warmupNoticeAfterMs?: number
 }>(), {
   state: 'scanning',
+  warmupNoticeAfterMs: 5000,
 })
 
 const emit = defineEmits<{
   scanned: [userId: string]
   cancel: []
+  manual: []
   staffHelp: []
   testMode: []
 }>()
@@ -25,25 +28,135 @@ const isRecognizing = ref(false)
 const cameraError = ref('')
 const showOverlay = ref(false)
 const overlayResult = ref<'success' | 'no-match'>('success')
+const retryPaused = ref(false)
+const failedAttempts = ref(0)
+const recognitionStartedAt = ref<number | null>(null)
+const recognitionElapsedSeconds = ref(0)
+
+const maxAutomaticRetries = 2
+const faceModelWarmupLimitSeconds = 120
+let captureTimer: ReturnType<typeof setTimeout> | null = null
+let overlayTimer: ReturnType<typeof setTimeout> | null = null
+let recognitionTimer: ReturnType<typeof setInterval> | null = null
+let scanRequestId = 0
+
+const isTakingLong = computed(() => {
+  return isRecognizing.value && recognitionElapsedSeconds.value * 1000 >= props.warmupNoticeAfterMs
+})
+
+const warmupElapsedBoundedSeconds = computed(() => {
+  return Math.min(recognitionElapsedSeconds.value, faceModelWarmupLimitSeconds)
+})
+
+const warmupRemainingSeconds = computed(() => {
+  return Math.max(faceModelWarmupLimitSeconds - recognitionElapsedSeconds.value, 0)
+})
+
+const warmupProgressPercent = computed(() => {
+  if (!isTakingLong.value) return 0
+  const percent = Math.round((warmupElapsedBoundedSeconds.value / faceModelWarmupLimitSeconds) * 100)
+  return Math.min(100, Math.max(4, percent))
+})
+
+const warmupProgressStyle = computed(() => ({
+  '--face-warmup-progress': `${warmupProgressPercent.value}%`,
+}))
+
+const warmupTimeStatus = computed(() => {
+  if (warmupRemainingSeconds.value <= 0) {
+    return t('auth.faceScan.warmupStillWorking')
+  }
+
+  return t('auth.faceScan.warmupRemaining', { seconds: warmupRemainingSeconds.value })
+})
+
+const statusTitle = computed(() => {
+  if (retryPaused.value) return t('auth.faceScan.noMatch')
+  if (isTakingLong.value) return t('auth.faceScan.warmupTitle')
+  if (isRecognizing.value) return t('auth.faceScan.recognizing')
+  if (isCameraReady.value) return t('auth.faceScan.scanning')
+  return t('common.loading')
+})
+
+const statusHint = computed(() => {
+  if (retryPaused.value) return t('auth.faceScan.noMatchHint')
+  if (isTakingLong.value) return t('auth.faceScan.warmupHint')
+  if (isRecognizing.value) return t('auth.faceScan.recognizingHint')
+  return t('auth.faceScan.holdStill')
+})
 
 onMounted(async () => {
   await startCamera()
 })
 
 onBeforeUnmount(() => {
+  scanRequestId += 1
+  clearCaptureTimer()
+  clearOverlayTimer()
+  stopRecognitionTimer()
   stopCamera()
 })
 
 watch(isCameraReady, (ready) => {
   if (ready) {
-    setTimeout(() => {
-      captureAndRecognize()
-    }, 600)
+    scheduleCapture(600)
   }
 })
 
+watch(() => props.state, (state) => {
+  if (state === 'scanning') {
+    retryPaused.value = false
+  }
+})
+
+function clearCaptureTimer() {
+  if (captureTimer) {
+    clearTimeout(captureTimer)
+    captureTimer = null
+  }
+}
+
+function clearOverlayTimer() {
+  if (overlayTimer) {
+    clearTimeout(overlayTimer)
+    overlayTimer = null
+  }
+}
+
+function scheduleCapture(delayMs: number) {
+  clearCaptureTimer()
+  if (!isCameraReady.value || retryPaused.value || showOverlay.value) return
+  captureTimer = setTimeout(() => {
+    captureTimer = null
+    captureAndRecognize()
+  }, delayMs)
+}
+
+function startRecognitionTimer() {
+  stopRecognitionTimer()
+  recognitionStartedAt.value = Date.now()
+  recognitionElapsedSeconds.value = 0
+  recognitionTimer = setInterval(() => {
+    if (!recognitionStartedAt.value) return
+    recognitionElapsedSeconds.value = Math.floor((Date.now() - recognitionStartedAt.value) / 1000)
+  }, 1000)
+}
+
+function stopRecognitionTimer() {
+  if (recognitionTimer) {
+    clearInterval(recognitionTimer)
+    recognitionTimer = null
+  }
+  recognitionStartedAt.value = null
+  recognitionElapsedSeconds.value = 0
+}
+
 async function startCamera() {
   cameraError.value = ''
+  retryPaused.value = false
+  showOverlay.value = false
+  clearCaptureTimer()
+  clearOverlayTimer()
 
   if (!navigator.mediaDevices?.getUserMedia) {
     cameraError.value = t('auth.faceScan.cameraUnavailable')
@@ -71,6 +184,11 @@ async function startCamera() {
 }
 
 function stopCamera() {
+  scanRequestId += 1
+  clearCaptureTimer()
+  clearOverlayTimer()
+  stopRecognitionTimer()
+  isRecognizing.value = false
   stream.value?.getTracks().forEach((track) => track.stop())
   stream.value = null
   isCameraReady.value = false
@@ -95,47 +213,75 @@ function captureFrame() {
 function showResult(result: 'success' | 'no-match') {
   overlayResult.value = result
   showOverlay.value = true
+  clearOverlayTimer()
 
   if (result === 'no-match') {
-    setTimeout(() => {
+    overlayTimer = setTimeout(() => {
+      overlayTimer = null
       showOverlay.value = false
-      captureAndRecognize()
+      if (failedAttempts.value >= maxAutomaticRetries) {
+        retryPaused.value = true
+        return
+      }
+      scheduleCapture(700)
     }, 2000)
   }
 }
 
 async function captureAndRecognize() {
-  if (isRecognizing.value) return
+  if (isRecognizing.value || retryPaused.value) return
 
   const imageData = captureFrame()
 
   if (!imageData) {
     if (cameraError.value) return
-    setTimeout(() => captureAndRecognize(), 500)
+    scheduleCapture(500)
     return
   }
 
   isRecognizing.value = true
+  const requestId = ++scanRequestId
+  startRecognitionTimer()
 
   try {
     const result = await $fetch<{ userId: string }>('/api/auth/recognize-face', {
       method: 'POST',
       body: { imageData },
     })
+    if (requestId !== scanRequestId) return
     isRecognizing.value = false
+    stopRecognitionTimer()
+    failedAttempts.value = 0
     showResult('success')
-    setTimeout(() => {
+    overlayTimer = setTimeout(() => {
+      overlayTimer = null
+      if (requestId !== scanRequestId) return
       emit('scanned', result.userId)
     }, 800)
   } catch {
+    if (requestId !== scanRequestId) return
     isRecognizing.value = false
+    stopRecognitionTimer()
+    failedAttempts.value += 1
     showResult('no-match')
   }
+}
+
+function retryScan() {
+  retryPaused.value = false
+  failedAttempts.value = 0
+  showOverlay.value = false
+  scheduleCapture(250)
 }
 
 function handleCancel() {
   stopCamera()
   emit('cancel')
+}
+
+function useManualFallback() {
+  stopCamera()
+  emit('manual')
 }
 </script>
 
@@ -157,10 +303,70 @@ function handleCancel() {
     <div v-if="cameraError && !showOverlay" class="face-scan-scene__error">
       <KioskIcon name="warning" size="lg" tone="danger" :filled="true" />
       <p>{{ cameraError }}</p>
-      <KioskButton variant="primary" size="large" icon="refresh" @click="startCamera">
-        {{ t('auth.faceScan.retryCamera') }}
-      </KioskButton>
+      <div class="face-scan-scene__error-actions">
+        <KioskButton variant="primary" size="large" icon="refresh" @click="startCamera">
+          {{ t('auth.faceScan.retryCamera') }}
+        </KioskButton>
+        <KioskButton variant="secondary" size="large" icon="badge" @click="useManualFallback">
+          {{ t('auth.faceScan.enterId') }}
+        </KioskButton>
+        <KioskButton variant="ghost" size="large" icon="support_agent" @click="emit('staffHelp')">
+          {{ t('auth.faceScan.callHelp') }}
+        </KioskButton>
+      </div>
     </div>
+
+    <section
+      v-if="!cameraError && !showOverlay"
+      class="face-scan-status"
+      :class="{ 'face-scan-status--warmup': isTakingLong, 'face-scan-status--paused': retryPaused }"
+      role="status"
+      aria-live="polite"
+    >
+      <div class="face-scan-status__visual" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+      </div>
+      <div class="face-scan-status__copy">
+        <h2>{{ statusTitle }}</h2>
+        <p>{{ statusHint }}</p>
+        <div v-if="isTakingLong" class="face-scan-status__warmup" :style="warmupProgressStyle">
+          <div
+            class="face-scan-status__warmup-bar"
+            role="progressbar"
+            :aria-label="t('auth.faceScan.warmupTitle')"
+            aria-valuemin="0"
+            :aria-valuemax="faceModelWarmupLimitSeconds"
+            :aria-valuenow="warmupElapsedBoundedSeconds"
+            :aria-valuetext="t('auth.faceScan.warmupElapsed', { seconds: recognitionElapsedSeconds })"
+          >
+            <span />
+          </div>
+          <div class="face-scan-status__warmup-meta">
+            <span>{{ t('auth.faceScan.warmupElapsed', { seconds: recognitionElapsedSeconds }) }}</span>
+            <span>{{ warmupTimeStatus }}</span>
+          </div>
+        </div>
+      </div>
+      <div v-if="retryPaused || isTakingLong" class="face-scan-status__actions">
+        <KioskButton
+          v-if="retryPaused"
+          variant="primary"
+          size="large"
+          icon="refresh"
+          @click="retryScan"
+        >
+          {{ t('auth.faceScan.tryAgain') }}
+        </KioskButton>
+        <KioskButton variant="secondary" size="large" icon="badge" @click="useManualFallback">
+          {{ t('auth.faceScan.enterId') }}
+        </KioskButton>
+        <KioskButton variant="ghost" size="large" icon="support_agent" @click="emit('staffHelp')">
+          {{ t('auth.faceScan.callHelp') }}
+        </KioskButton>
+      </div>
+    </section>
 
     <Transition name="overlay">
       <div v-if="showOverlay" class="face-scan-overlay" :class="`face-scan-overlay--${overlayResult}`">
@@ -269,6 +475,142 @@ function handleCancel() {
   line-height: 1.5;
 }
 
+.face-scan-scene__error-actions,
+.face-scan-status__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.face-scan-status {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--kiosk-safe-bottom) + 28px);
+  z-index: 12;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  width: min(720px, calc(100vw - 32px));
+  padding: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 24px;
+  background: rgba(0, 0, 0, 0.58);
+  color: #fffaf0;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(14px);
+  transform: translateX(-50%);
+}
+
+.face-scan-status--warmup,
+.face-scan-status--paused {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.face-scan-status__visual {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 999px;
+  background: rgba(183, 255, 69, 0.14);
+  color: #b7ff45;
+}
+
+.face-scan-status__visual span {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border: 2px solid currentColor;
+  border-radius: 999px;
+  animation: face-status-pulse 1.8s ease-out infinite;
+}
+
+.face-scan-status__visual span:nth-child(2) {
+  animation-delay: 0.28s;
+}
+
+.face-scan-status__visual span:nth-child(3) {
+  animation-delay: 0.56s;
+}
+
+.face-scan-status__copy {
+  display: grid;
+  gap: 6px;
+}
+
+.face-scan-status__copy h2 {
+  margin: 0;
+  font-family: var(--kiosk-display-font);
+  font-size: clamp(1.8rem, 3vw, 2.8rem);
+  line-height: 0.92;
+  text-transform: uppercase;
+}
+
+.face-scan-status__copy p,
+.face-scan-status__copy small {
+  margin: 0;
+  color: rgba(255, 250, 240, 0.84);
+  font-weight: 750;
+  line-height: 1.45;
+}
+
+.face-scan-status__copy small {
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.face-scan-status__warmup {
+  display: grid;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.face-scan-status__warmup-bar {
+  height: 12px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 250, 240, 0.18);
+}
+
+.face-scan-status__warmup-bar span {
+  display: block;
+  width: var(--face-warmup-progress, 0%);
+  height: 100%;
+  border-radius: inherit;
+  background: #b7ff45;
+  transition: width var(--duration-normal) var(--ease-out-expo);
+}
+
+.face-scan-status__warmup-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 14px;
+  color: rgba(255, 250, 240, 0.84);
+  font-size: 0.82rem;
+  font-weight: 850;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+
+.face-scan-status__actions {
+  grid-column: 1 / -1;
+}
+
+.face-scan-scene__error-actions :deep(.kiosk-btn-wrapper),
+.face-scan-status__actions :deep(.kiosk-btn-wrapper) {
+  flex: 1 1 180px;
+  min-width: min(100%, 180px);
+}
+
+.face-scan-scene__error-actions :deep(.kiosk-btn),
+.face-scan-status__actions :deep(.kiosk-btn) {
+  width: 100%;
+}
+
 .face-scan-overlay {
   position: absolute;
   inset: 0;
@@ -306,15 +648,15 @@ function handleCancel() {
   line-height: 0.92;
   text-transform: uppercase;
   color: #fff;
-  animation: overlay-fade 0.35s ease 0.1s both;
+  animation: overlay-fade 0.35s var(--ease-out-expo) 0.1s both;
 }
 
 .overlay-enter-active {
-  transition: opacity 0.25s ease;
+  transition: opacity var(--duration-normal) var(--ease-out-expo);
 }
 
 .overlay-leave-active {
-  transition: opacity 0.2s ease;
+  transition: opacity var(--duration-fast) var(--ease-in-out);
 }
 
 .overlay-enter-from,
@@ -330,5 +672,55 @@ function handleCancel() {
 @keyframes overlay-fade {
   0% { opacity: 0; transform: translateY(12px); }
   100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes face-status-pulse {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .face-scan-status__visual span,
+  .face-scan-overlay__icon,
+  .face-scan-overlay__label {
+    animation: none;
+  }
+
+  .face-scan-status__warmup-bar span {
+    transition: none;
+  }
+}
+
+:global(html.layout-stack) .face-scan-status,
+:global(html.viewport-phone) .face-scan-status,
+:global(html.viewport-compact) .face-scan-status {
+  grid-template-columns: 1fr;
+  justify-items: center;
+  text-align: center;
+}
+
+:global(html.layout-stack) .face-scan-status__actions,
+:global(html.viewport-phone) .face-scan-status__actions,
+:global(html.viewport-compact) .face-scan-status__actions,
+:global(html.layout-stack) .face-scan-scene__error-actions,
+:global(html.viewport-phone) .face-scan-scene__error-actions,
+:global(html.viewport-compact) .face-scan-scene__error-actions {
+  width: min(420px, 100%);
+}
+
+:global(html.layout-stack) .face-scan-status__actions :deep(.kiosk-btn-wrapper),
+:global(html.viewport-phone) .face-scan-status__actions :deep(.kiosk-btn-wrapper),
+:global(html.viewport-compact) .face-scan-status__actions :deep(.kiosk-btn-wrapper),
+:global(html.layout-stack) .face-scan-scene__error-actions :deep(.kiosk-btn-wrapper),
+:global(html.viewport-phone) .face-scan-scene__error-actions :deep(.kiosk-btn-wrapper),
+:global(html.viewport-compact) .face-scan-scene__error-actions :deep(.kiosk-btn-wrapper) {
+  flex-basis: 100%;
+  width: 100%;
 }
 </style>

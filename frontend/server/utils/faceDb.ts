@@ -1,8 +1,8 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
-import { dirname } from 'node:path'
 import type { User } from 'shared/types'
 import { hashPin } from './pin'
 import { resolveKioskPath } from './runtimePaths'
+import { atomicWriteJson, atomicReadJson } from './atomicWrite'
+import { generateIdempotencyKey, isBalanceDeltaCompleted, markBalanceDeltaCompleted } from './idempotency'
 
 function roundCurrency(value: number): number {
   return Math.round(value * 100) / 100
@@ -36,24 +36,8 @@ export interface FaceRecord {
 
 const dbPath = resolveKioskPath('server', 'data', 'faces.json')
 
-async function ensureDb() {
-  await mkdir(dirname(dbPath), { recursive: true })
-  try {
-    await readFile(dbPath, 'utf8')
-  } catch {
-    await writeFile(dbPath, '[]', 'utf8')
-  }
-}
-
 async function readPersistedFaceRecords(): Promise<FaceRecord[]> {
-  await ensureDb()
-  const raw = await readFile(dbPath, 'utf8')
-  try {
-    const records = JSON.parse(raw) as FaceRecord[]
-    return Array.isArray(records) ? records : []
-  } catch {
-    return []
-  }
+  return atomicReadJson(dbPath, () => [] as FaceRecord[])
 }
 
 export async function readFaceRecords(): Promise<FaceRecord[]> {
@@ -61,8 +45,7 @@ export async function readFaceRecords(): Promise<FaceRecord[]> {
 }
 
 export async function writeFaceRecords(records: FaceRecord[]) {
-  await ensureDb()
-  await writeFile(dbPath, `${JSON.stringify(records, null, 2)}\n`, 'utf8')
+  await atomicWriteJson(dbPath, records)
 }
 
 export async function upsertFaceRecord(input: {
@@ -135,12 +118,26 @@ export async function updateFaceRecordPin(userId: string, pin: string): Promise<
   })
 }
 
-export async function applyFaceRecordBalanceDelta(userId: string, delta: number): Promise<FaceRecord> {
+export async function applyFaceRecordBalanceDelta(userId: string, delta: number, idempotencyKey?: string): Promise<FaceRecord> {
   if (!Number.isFinite(delta)) {
     throw createError({ statusCode: 400, statusMessage: 'Balance delta must be a finite number' })
   }
 
+  const key = idempotencyKey || generateIdempotencyKey('balance', userId, delta.toFixed(2))
+  if (isBalanceDeltaCompleted(key)) {
+    const records = await readPersistedFaceRecords()
+    const existing = records.find((record) => record.userId === userId)
+    if (existing) return existing
+    throw createError({ statusCode: 404, statusMessage: 'User not found' })
+  }
+
   return serialized(async () => {
+    if (isBalanceDeltaCompleted(key)) {
+      const existing = (await readPersistedFaceRecords()).find((record) => record.userId === userId)
+      if (existing) return existing
+      throw createError({ statusCode: 404, statusMessage: 'User not found' })
+    }
+
     const records = await readPersistedFaceRecords()
     const index = records.findIndex((record) => record.userId === userId)
     if (index < 0) {
@@ -160,6 +157,7 @@ export async function applyFaceRecordBalanceDelta(userId: string, delta: number)
     }
 
     await writeFaceRecords(records)
+    markBalanceDeltaCompleted(key)
     return records[index]
   })
 }

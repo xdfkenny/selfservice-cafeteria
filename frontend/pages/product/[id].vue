@@ -14,16 +14,17 @@
       <!-- Hero Image (Top 35%) -->
       <section class="product-detail__hero" aria-label="Product image">
         <img
-          :src="product.image"
+          :src="productImageSrc"
           :alt="productName"
           class="product-detail__hero-image"
+          @error="useFallbackImage"
         >
         <div class="product-detail__hero-gradient" />
       </section>
 
       <!-- Product Info (Next 15%) -->
       <section class="product-detail__info" aria-label="Product information">
-        <span class="product-detail__category">{{ t(`menu.categories.${product.category}`) }}</span>
+        <span class="product-detail__category">{{ productCategoryLabel }}</span>
         <h2 class="product-detail__name">{{ productName }}</h2>
         <p class="product-detail__description">{{ productDescription }}</p>
         <div class="product-detail__meta">
@@ -62,7 +63,7 @@
 
         <!-- Customizations -->
         <div v-if="product.customizations?.length" class="product-detail__section">
-          <h3 class="product-detail__section-title">{{ t('product.customizations') }}</h3>
+          <h3 class="product-detail__section-title">{{ t('product.customizations.title') }}</h3>
           <div class="product-detail__options">
             <label
               v-for="option in product.customizations"
@@ -188,6 +189,7 @@ import { useKioskStore } from '~/stores/kiosk.store'
 import { useProductStore } from '~/stores/product.store'
 import { useKioskToast } from '~/composables/useKioskToast'
 import { useKioskAudio } from '~/composables/useKioskAudio'
+import { CATEGORY_TRANSLATION_KEYS } from '~/constants/kioskPresentation'
 import { formatCurrency } from '~/utils/formatCurrency'
 import { useRoute, useRouter, useI18n } from '#imports'
 
@@ -199,8 +201,10 @@ const kioskStore = useKioskStore()
 const productStore = useProductStore()
 const toast = useKioskToast()
 const audio = useKioskAudio()
+const PRODUCT_IMAGE_FALLBACK = '/images/placeholder-product.svg'
 
 const product = ref<Product | null>(null)
+const productImageSrc = ref(PRODUCT_IMAGE_FALLBACK)
 const selectedPortion = ref<string>('regular')
 const selectedCustomizations = ref<string[]>([])
 const quantity = ref(1)
@@ -213,6 +217,12 @@ const productName = computed(() => {
 const productDescription = computed(() => {
   if (!product.value) return ''
   return product.value.description[locale.value] || product.value.description.en
+})
+
+const productCategoryLabel = computed(() => {
+  if (!product.value) return ''
+  const translationKey = CATEGORY_TRANSLATION_KEYS[product.value.category]
+  return translationKey ? t(translationKey) : product.value.sourceCategoryName || product.value.category
 })
 
 const portionSizes = computed(() => {
@@ -273,6 +283,12 @@ function customizationLabel(option: CustomizationOption) {
   return option.label[locale.value] || option.label.en
 }
 
+function useFallbackImage() {
+  if (productImageSrc.value !== PRODUCT_IMAGE_FALLBACK) {
+    productImageSrc.value = PRODUCT_IMAGE_FALLBACK
+  }
+}
+
 async function loadProduct() {
   const productId = route.params.id as string
   if (!productId) {
@@ -295,6 +311,7 @@ async function loadProduct() {
   }
 
   product.value = found
+  productImageSrc.value = found.image || PRODUCT_IMAGE_FALLBACK
   // Set default portion
   const defaultSize = found.portionSizes.find((p: PortionSize) => p.key === 'regular')
   selectedPortion.value = defaultSize?.key || found.portionSizes[0]?.key || 'regular'
@@ -377,7 +394,7 @@ onMounted(() => {
   background: #ffffff;
   color: var(--kiosk-slate);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all var(--duration-fast) var(--ease-spring);
   flex-shrink: 0;
 }
 
@@ -515,7 +532,7 @@ onMounted(() => {
   border-radius: 12px;
   background: #ffffff;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all var(--duration-fast) var(--ease-spring);
 }
 
 .product-detail__option:hover {
@@ -663,7 +680,7 @@ onMounted(() => {
   background: #ffffff;
   color: var(--kiosk-slate);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all var(--duration-fast) var(--ease-spring);
 }
 
 .product-detail__quantity-btn:hover {
@@ -739,25 +756,30 @@ onMounted(() => {
 }
 
 /* Responsive */
-:global(html.layout-stack) .product-detail__header {
+</style>
+
+<style>
+html.layout-stack .product-detail__header {
   padding-inline: calc(var(--kiosk-safe-left) + 14px) calc(var(--kiosk-safe-right) + 14px);
 }
 
-:global(html.layout-stack) .product-detail__info,
-:global(html.layout-stack) .product-detail__customization {
+html.layout-stack .product-detail__info,
+html.layout-stack .product-detail__customization {
   padding-inline: calc(var(--kiosk-safe-left) + 14px) calc(var(--kiosk-safe-right) + 14px);
 }
 
-:global(html.layout-stack) .product-detail__footer {
+html.layout-stack .product-detail__footer {
   flex-direction: column;
   align-items: stretch;
   padding-inline: calc(var(--kiosk-safe-left) + 14px) calc(var(--kiosk-safe-right) + 14px);
 }
 
-:global(html.layout-stack) .product-detail__price {
+html.layout-stack .product-detail__price {
   align-items: center;
 }
+</style>
 
+<style scoped>
 /* Screen reader only */
 .sr-only {
   position: absolute;

@@ -1,15 +1,12 @@
 <template>
   <div class="cart-screen kiosk-hardware-shell" @click="kioskStore.heartbeat()">
-    <!-- Header -->
-    <header class="cart-screen__header">
-      <div class="cart-screen__brand">
-        <NuxtImg src="/LOGO.png" alt="Logo" class="cart-screen__logo" />
-        <div>
-          <span class="cart-screen__eyebrow">{{ t('cart.title') }}</span>
-          <h1>{{ t('cart.review') }}</h1>
-        </div>
-      </div>
-
+    <div class="cart-screen__header-wrapper">
+      <KioskHeader
+        :subtitle="t('cart.title')"
+        :title="t('cart.review')"
+        show-back
+        back-route="/menu"
+      />
       <div class="cart-screen__header-actions">
         <span class="cart-screen__item-count">
           {{ t('cart.itemCount', { count: cartStore.itemCount }) }}
@@ -24,14 +21,14 @@
           {{ t('cart.clear') }}
         </button>
       </div>
-    </header>
+    </div>
 
     <main v-if="!cartStore.isCartEmpty" class="cart-screen__main">
       <!-- Item List (70%) -->
-      <section class="cart-screen__items" aria-label="Cart items">
+      <section class="cart-screen__items stagger-children" aria-label="Cart items">
         <div
           v-for="(item, index) in cartStore.items"
-          :key="`${item.productId}-${index}`"
+          :key="cartStore.getLineId(item)"
           class="cart-item"
           :class="{ 'is-removing': removingIndex === index }"
         >
@@ -57,11 +54,12 @@
 
           <div class="cart-item__content">
             <img
-              :src="item.image"
+              :src="itemImage(item)"
               :alt="itemName(item)"
               class="cart-item__thumb"
               width="120"
               height="120"
+              @error="useFallbackImage"
             >
             
             <div class="cart-item__details">
@@ -102,7 +100,7 @@
       <!-- Suggested Add-ons (15%) -->
       <section v-if="suggestedProducts.length" class="cart-screen__suggestions" aria-label="Suggested items">
         <h3 class="cart-screen__section-title">{{ t('cart.suggestions') }}</h3>
-        <div class="cart-screen__suggestion-track">
+        <div class="cart-screen__suggestion-track stagger-children-fast">
           <button
             v-for="product in suggestedProducts"
             :key="product.id"
@@ -110,7 +108,12 @@
             class="cart-suggestion-card"
             @click="addSuggested(product)"
           >
-            <img :src="product.image" :alt="productName(product)" class="cart-suggestion-card__image" />
+            <img
+              :src="productImage(product)"
+              :alt="productName(product)"
+              class="cart-suggestion-card__image"
+              @error="useFallbackImage"
+            >
             <span class="cart-suggestion-card__name">{{ productName(product) }}</span>
             <span class="cart-suggestion-card__price">{{ formatCurrency(product.price) }}</span>
           </button>
@@ -144,12 +147,12 @@
       
       <div class="cart-screen__summary-row">
         <span>{{ t('cart.tax') }}</span>
-        <strong>{{ formatCurrency(tax) }}</strong>
+        <strong>{{ formatCurrency(cartStore.tax) }}</strong>
       </div>
       
       <div class="cart-screen__summary-row is-total">
         <span>{{ t('cart.total') }}</span>
-        <strong>{{ formatCurrency(total) }}</strong>
+        <strong>{{ formatCurrency(cartStore.totalWithTax) }}</strong>
       </div>
 
       <div class="cart-screen__actions">
@@ -210,16 +213,7 @@ const toast = useKioskToast()
 
 const removingIndex = ref<number | null>(null)
 const showClearConfirm = ref(false)
-
-const taxRate = 0.16 // 16% tax
-
-const tax = computed(() => {
-  return Math.round(cartStore.subtotal * taxRate)
-})
-
-const total = computed(() => {
-  return cartStore.total + tax.value
-})
+const PRODUCT_IMAGE_FALLBACK = '/images/placeholder-product.svg'
 
 // Simple suggestion logic based on cart contents
 const suggestedProducts = computed(() => {
@@ -258,12 +252,27 @@ function productName(product: Product) {
   return product.name[locale.value] || product.name.en
 }
 
+function itemImage(item: CartItem) {
+  return item.image || PRODUCT_IMAGE_FALLBACK
+}
+
+function productImage(product: Product) {
+  return product.image || PRODUCT_IMAGE_FALLBACK
+}
+
+function useFallbackImage(event: Event) {
+  const image = event.currentTarget as HTMLImageElement | null
+  if (!image || image.dataset.fallbackApplied === 'true') return
+  image.dataset.fallbackApplied = 'true'
+  image.src = PRODUCT_IMAGE_FALLBACK
+}
+
 function updateQuantity(item: CartItem, qty: number) {
   if (qty <= 0) {
     removeItem(cartStore.items.indexOf(item))
     return
   }
-  cartStore.updateQuantity(item.productId, qty)
+  cartStore.updateLineQuantity(cartStore.getLineId(item), qty)
 }
 
 function removeItem(index: number) {
@@ -273,7 +282,7 @@ function removeItem(index: number) {
   setTimeout(() => {
     const item = cartStore.items[index]
     if (item) {
-      cartStore.removeItem(item.productId)
+      cartStore.removeLine(cartStore.getLineId(item))
       toast.showInfo(t('cart.itemRemoved'))
     }
     removingIndex.value = null
@@ -314,57 +323,12 @@ function goToCheckout() {
   display: flex;
   flex-direction: column;
   background: #fbf7f0;
+  position: relative;
 }
 
-/* Header */
-.cart-screen__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  min-height: 96px;
-  padding:
-    calc(var(--kiosk-safe-top) + 16px)
-    calc(var(--kiosk-safe-right) + 28px)
-    14px
-    calc(var(--kiosk-safe-left) + 28px);
-  border-bottom: 1px solid rgba(92, 109, 112, 0.14);
-  background: rgba(255, 253, 248, 0.94);
-  box-shadow: 0 8px 24px rgba(72, 74, 71, 0.07);
+.cart-screen__header-wrapper {
   flex-shrink: 0;
   z-index: 20;
-}
-
-.cart-screen__brand {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.cart-screen__logo {
-  width: auto;
-  height: 64px;
-  max-width: 100px;
-  object-fit: contain;
-}
-
-.cart-screen__eyebrow {
-  display: block;
-  color: var(--kiosk-ember-strong);
-  font-size: 0.78rem;
-  font-weight: 1000;
-  line-height: 1.1;
-  text-transform: uppercase;
-}
-
-.cart-screen__header h1 {
-  margin: 4px 0 0;
-  color: var(--kiosk-text);
-  font-family: var(--kiosk-display-font);
-  font-size: clamp(1.6rem, 3vw, 3.2rem);
-  font-weight: 900;
-  line-height: 0.88;
-  text-transform: uppercase;
 }
 
 .cart-screen__header-actions {
@@ -383,7 +347,8 @@ function goToCheckout() {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 18px;
+  min-height: 56px;
+  padding: 12px 20px;
   border: 1px solid rgba(213, 0, 0, 0.2);
   border-radius: 999px;
   background: rgba(213, 0, 0, 0.06);
@@ -391,7 +356,7 @@ function goToCheckout() {
   font-weight: 800;
   font-size: 0.9rem;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all var(--duration-fast) var(--ease-spring);
 }
 
 .cart-screen__clear:hover {
@@ -402,7 +367,11 @@ function goToCheckout() {
 .cart-screen__main {
   flex: 1;
   overflow-y: auto;
-  padding: 20px 28px 280px;
+  padding:
+    20px
+    calc(var(--kiosk-safe-right) + 420px)
+    calc(var(--kiosk-safe-bottom) + 48px)
+    calc(var(--kiosk-safe-left) + 28px);
 }
 
 /* Cart Items */
@@ -418,7 +387,7 @@ function goToCheckout() {
   background: #ffffff;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
   overflow: hidden;
-  transition: transform 0.3s ease, opacity 0.3s ease;
+  transition: transform 0.3s var(--ease-spring), opacity 0.3s var(--ease-spring);
 }
 
 .cart-item.is-removing {
@@ -446,7 +415,7 @@ function goToCheckout() {
   font-weight: 800;
   font-size: 0.9rem;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all 0.2s var(--ease-spring);
 }
 
 .cart-item__action--edit {
@@ -520,14 +489,14 @@ function goToCheckout() {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 48px;
+  height: 48px;
   border: 1px solid rgba(92, 109, 112, 0.16);
-  border-radius: 8px;
+  border-radius: 12px;
   background: #ffffff;
   color: var(--kiosk-slate);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all 0.2s var(--ease-spring);
 }
 
 .cart-item__qty-btn:hover {
@@ -587,7 +556,7 @@ function goToCheckout() {
   border-radius: 16px;
   background: #ffffff;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all 0.2s var(--ease-spring);
 }
 
 .cart-suggestion-card:hover {
@@ -657,18 +626,24 @@ function goToCheckout() {
 /* Summary Footer */
 .cart-screen__summary {
   position: fixed;
-  right: 0;
-  bottom: 0;
-  left: 0;
+  top: 165px;
+  right: calc(var(--kiosk-safe-right) + 28px);
+  bottom: calc(var(--kiosk-safe-bottom) + 28px);
+  left: auto;
   z-index: 30;
+  display: flex;
+  width: min(360px, calc(100vw - 56px));
+  flex-direction: column;
   padding:
     20px
-    calc(var(--kiosk-safe-right) + 32px)
-    calc(var(--kiosk-safe-bottom) + 20px)
-    calc(var(--kiosk-safe-left) + 32px);
-  border-top: 1px solid rgba(92, 109, 112, 0.18);
+    22px
+    22px
+    22px;
+  overflow-y: auto;
+  border: 1px solid rgba(92, 109, 112, 0.18);
+  border-radius: 18px;
   background: rgba(255, 253, 248, 0.98);
-  box-shadow: 0 -18px 42px rgba(72, 74, 71, 0.12);
+  box-shadow: 0 18px 42px rgba(72, 74, 71, 0.12);
 }
 
 .cart-screen__summary-row {
@@ -702,8 +677,11 @@ function goToCheckout() {
 
 .cart-screen__actions {
   display: flex;
+  flex-direction: column;
+  justify-content: space-between;
   gap: 12px;
-  margin-top: 16px;
+  margin-top: auto;
+  padding-top: 16px;
 }
 
 /* Modal */
@@ -757,7 +735,7 @@ function goToCheckout() {
 /* Transitions */
 .modal-fade-enter-active,
 .modal-fade-leave-active {
-  transition: opacity 0.3s ease;
+  transition: opacity var(--duration-normal) var(--ease-out-expo);
 }
 
 .modal-fade-enter-from,
@@ -766,32 +744,144 @@ function goToCheckout() {
 }
 
 /* Responsive */
-:global(html.layout-stack) .cart-screen__header,
-:global(html.viewport-phone) .cart-screen__header {
-  padding-inline: calc(var(--kiosk-safe-left) + 14px) calc(var(--kiosk-safe-right) + 14px);
+</style>
+
+<style>
+html.layout-stack .cart-screen__main,
+html.viewport-phone .cart-screen__main {
+  padding:
+    20px
+    calc(var(--kiosk-safe-right) + 14px)
+    calc(var(--kiosk-safe-bottom) + 264px)
+    calc(var(--kiosk-safe-left) + 14px);
+  scroll-padding-bottom: calc(var(--kiosk-safe-bottom) + 264px);
 }
 
-:global(html.layout-stack) .cart-screen__main,
-:global(html.viewport-phone) .cart-screen__main {
-  padding-inline: calc(var(--kiosk-safe-left) + 14px) calc(var(--kiosk-safe-right) + 14px);
+html.layout-stack .cart-screen__summary,
+html.viewport-phone .cart-screen__summary {
+  top: auto;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: auto;
+  max-height: min(48dvh, 278px);
+  padding:
+    14px
+    calc(var(--kiosk-safe-right) + 14px)
+    calc(var(--kiosk-safe-bottom) + 14px)
+    calc(var(--kiosk-safe-left) + 14px);
+  border-right: none;
+  border-bottom: none;
+  border-left: none;
+  border-radius: 18px 18px 0 0;
+  box-shadow: 0 -18px 42px rgba(72, 74, 71, 0.12);
 }
 
-:global(html.layout-stack) .cart-screen__summary,
-:global(html.viewport-phone) .cart-screen__summary {
-  padding-inline: calc(var(--kiosk-safe-left) + 14px) calc(var(--kiosk-safe-right) + 14px);
-}
-
-:global(html.layout-stack) .cart-item__content {
+html.layout-stack .cart-item__content {
   grid-template-columns: 80px 1fr;
 }
 
-:global(html.layout-stack) .cart-item__thumb {
+html.layout-stack .cart-item__thumb {
   width: 80px;
   height: 80px;
 }
 
-:global(html.layout-stack) .cart-screen__actions,
-:global(html.viewport-phone) .cart-screen__actions {
-  flex-direction: column;
+html.layout-stack .cart-screen__actions,
+html.viewport-phone .cart-screen__actions {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 10px;
+  margin-top: 10px;
+  padding-top: 10px;
+}
+
+html.layout-stack .cart-screen__summary-row,
+html.viewport-phone .cart-screen__summary-row {
+  padding: 5px 0;
+  font-size: 0.92rem;
+}
+
+html.layout-stack .cart-screen__summary-row.is-total,
+html.viewport-phone .cart-screen__summary-row.is-total {
+  margin-top: 4px;
+  padding-top: 8px;
+  font-size: 1rem;
+}
+
+html.layout-stack .cart-screen__summary-row.is-total strong,
+html.viewport-phone .cart-screen__summary-row.is-total strong {
+  font-size: 1.9rem;
+}
+
+html.layout-stack .cart-screen__suggestions,
+html.viewport-phone .cart-screen__suggestions {
+  margin-top: 18px;
+  padding-top: 18px;
+}
+
+html.layout-stack .cart-screen__suggestion-track,
+html.viewport-phone .cart-screen__suggestion-track {
+  gap: 10px;
+  padding-bottom: 6px;
+}
+
+html.layout-stack .cart-suggestion-card,
+html.viewport-phone .cart-suggestion-card {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  align-items: center;
+  justify-items: start;
+  min-width: min(76vw, 260px);
+  min-height: 96px;
+  padding: 10px;
+  gap: 10px;
+  text-align: left;
+}
+
+html.layout-stack .cart-suggestion-card__image,
+html.viewport-phone .cart-suggestion-card__image {
+  width: 72px;
+  height: 72px;
+  aspect-ratio: auto;
+}
+
+html.layout-stack .cart-suggestion-card__name,
+html.viewport-phone .cart-suggestion-card__name {
+  display: -webkit-box;
+  overflow: hidden;
+  text-align: left;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+html.layout-stack .cart-screen__actions .kiosk-btn-wrapper,
+html.viewport-phone .cart-screen__actions .kiosk-btn-wrapper {
+  min-width: 0;
+}
+
+html.layout-stack .cart-screen__actions .el-button,
+html.viewport-phone .cart-screen__actions .el-button {
+  min-height: 56px;
+  min-width: 0;
+  padding: 12px 10px;
+  font-size: 0.9rem;
+  border-radius: 18px;
+}
+
+html.layout-stack .cart-screen__actions .el-button__text,
+html.viewport-phone .cart-screen__actions .el-button__text {
+  gap: 6px;
+  white-space: normal;
+  line-height: 1.1;
+}
+
+html.layout-stack .cart-screen__actions .kiosk-btn__label,
+html.viewport-phone .cart-screen__actions .kiosk-btn__label {
+  min-width: 0;
+}
+
+html.layout-stack .cart-screen__actions .kiosk-icon,
+html.viewport-phone .cart-screen__actions .kiosk-icon {
+  flex-shrink: 0;
 }
 </style>

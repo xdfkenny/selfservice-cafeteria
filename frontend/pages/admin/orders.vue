@@ -10,6 +10,13 @@
             <el-option :label="t('admin.orders.pickedUp')" value="picked-up" />
             <el-option :label="t('admin.orders.cancelled')" value="cancelled" />
           </el-select>
+
+          <AdminOrdersLiveStatus
+            :label="liveStatusLabel"
+            :detail="liveStatusDetail"
+            :syncing="backgroundRefreshing"
+            :has-error="Boolean(syncError)"
+          />
         </div>
 
         <el-table
@@ -28,9 +35,7 @@
           </el-table-column>
           <el-table-column :label="t('admin.orders.status')" width="140">
             <template #default="{ row }">
-              <el-tag :type="statusTagType(row.status)" :effect="statusTagEffect(row.status)" size="large">
-                {{ statusLabel(row.status) }}
-              </el-tag>
+              <AdminOrderStatusTag :status="row.status" />
             </template>
           </el-table-column>
           <el-table-column prop="paymentMethod" :label="t('admin.orders.paymentMethod')" width="120" />
@@ -45,6 +50,8 @@
                 :model-value="row.status"
                 size="small"
                 style="width: 130px"
+                :disabled="isStatusUpdating(row.id)"
+                :loading="isStatusUpdating(row.id)"
                 @change="(val: string) => updateStatus(row, val)"
               >
                 <el-option :label="t('admin.orders.pending')" value="pending" />
@@ -58,57 +65,24 @@
         </el-table>
       </section>
 
-      <aside class="orders-sidebar kiosk-split-side">
-        <div class="orders-sidebar__panel kiosk-sticky-panel">
-          <div class="orders-sidebar__header">
-            <div>
-              <el-tag type="success">{{ t('admin.storage.persisted') }}</el-tag>
-              <h2>{{ t('admin.orders.totalOrders', { count: orders.length }) }}</h2>
-            </div>
-            <KioskIcon name="receipt_long" size="lg" tone="steel" :filled="true" />
-          </div>
-          <div class="orders-sidebar__stats">
-            <div class="stat-chip stat-chip--ready">
-              <span>{{ readyCount }}</span>
-              <small>{{ t('admin.orders.ready') }}</small>
-            </div>
-            <div class="stat-chip stat-chip--pending">
-              <span>{{ preparingCount }}</span>
-              <small>{{ t('admin.orders.preparing') }}</small>
-            </div>
-            <div class="stat-chip stat-chip--empty">
-              <span>{{ pendingCount }}</span>
-              <small>{{ t('admin.orders.pending') }}</small>
-            </div>
-          </div>
-          <div class="orders-sidebar__actions">
-            <KioskButton variant="ghost" size="large" icon="refresh" block :loading="loading" @click="loadOrders(true)">
-              {{ t('common.refresh') }}
-            </KioskButton>
-          </div>
-          <h4 class="orders-sidebar__subtitle">{{ t('admin.orders.recentOrders') }}</h4>
-          <el-empty v-if="orders.length === 0" :description="t('admin.orders.empty')" :image-size="80" />
-          <TransitionGroup v-else name="list" tag="div" class="orders-sidebar__scroll kiosk-scroll-panel">
-            <article v-for="order in orders" :key="order.id" class="order-card">
-              <div class="order-card__meta">
-                <strong>#{{ order.orderNumber }} &middot; {{ order.userName }}</strong>
-                <span>{{ order.items }} {{ t('admin.orders.items') }} &middot; {{ formatCurrency(order.total) }}</span>
-                <el-tag :type="statusTagType(order.status)" :effect="statusTagEffect(order.status)" size="small">
-                  {{ statusLabel(order.status) }}
-                </el-tag>
-              </div>
-            </article>
-          </TransitionGroup>
-        </div>
-      </aside>
+      <AdminOrdersSidebar
+        :orders="orders"
+        :ready-count="readyCount"
+        :preparing-count="preparingCount"
+        :pending-count="pendingCount"
+        :refreshing="loading || backgroundRefreshing"
+        :updating-order-ids="updatingStatusIds"
+        @refresh="loadOrders({ notify: true })"
+      />
     </main>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useKioskToast } from '~/composables/useKioskToast'
 import { formatCurrency } from '~/utils/formatCurrency'
+import { getAdminOrderStatusLabelKey } from '~/utils/adminOrderStatus'
 import { definePageMeta, useI18n } from '#imports'
 import type { AdminOrder } from '~/server/utils/mockAdminData'
 
@@ -120,7 +94,14 @@ const toast = useKioskToast()
 const tableRef = ref<any>(null)
 const orders = ref<AdminOrder[]>([])
 const loading = ref(false)
+const backgroundRefreshing = ref(false)
+const syncError = ref('')
+const lastSyncedAt = ref<Date | null>(null)
 const statusFilter = ref('')
+const updatingStatusIds = ref<Set<string>>(new Set())
+const pollTimer = ref<ReturnType<typeof setInterval> | null>(null)
+
+const POLL_INTERVAL_MS = 5000
 
 const filteredOrders = computed(() => {
   if (!statusFilter.value) return orders.value
@@ -131,31 +112,20 @@ const readyCount = computed(() => orders.value.filter(o => o.status === 'ready')
 const preparingCount = computed(() => orders.value.filter(o => o.status === 'preparing').length)
 const pendingCount = computed(() => orders.value.filter(o => o.status === 'pending').length)
 
-const statusMap: Record<string, string> = {
-  pending: 'warning',
-  preparing: 'info',
-  ready: 'success',
-  'picked-up': 'success',
-  cancelled: 'danger',
-}
+const liveStatusLabel = computed(() => {
+  if (syncError.value) return t('admin.orders.liveError')
+  if (backgroundRefreshing.value) return t('admin.orders.liveSyncing')
+  return t('admin.orders.live')
+})
 
-function statusTagType(status: string): 'success' | 'warning' | 'info' | 'danger' {
-  return (statusMap[status] as any) || 'info'
-}
-
-function statusTagEffect(status: string): 'dark' | 'plain' {
-  return status === 'cancelled' ? 'plain' : 'dark'
-}
+const liveStatusDetail = computed(() => {
+  if (syncError.value) return syncError.value
+  if (!lastSyncedAt.value) return t('admin.orders.livePending')
+  return t('admin.orders.lastSynced', { time: formatTime(lastSyncedAt.value) })
+})
 
 function statusLabel(status: string): string {
-  const key: Record<string, string> = {
-    pending: 'admin.orders.pending',
-    preparing: 'admin.orders.preparing',
-    ready: 'admin.orders.ready',
-    'picked-up': 'admin.orders.pickedUp',
-    cancelled: 'admin.orders.cancelled',
-  }
-  return t(key[status] || status)
+  return t(getAdminOrderStatusLabelKey(status))
 }
 
 function formatDate(iso: string): string {
@@ -168,31 +138,115 @@ function formatDate(iso: string): string {
   })
 }
 
-onMounted(() => loadOrders())
+function formatTime(date: Date): string {
+  return date.toLocaleTimeString('es-VE', {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  })
+}
 
-async function loadOrders(notify = false) {
-  loading.value = true
+onMounted(async () => {
+  await loadOrders()
+  startPolling()
+  document.addEventListener('visibilitychange', handleVisibilityChange)
+})
+
+onBeforeUnmount(() => {
+  stopPolling()
+  document.removeEventListener('visibilitychange', handleVisibilityChange)
+})
+
+watch(statusFilter, () => {
+  loadOrders()
+})
+
+async function loadOrders(options: { notify?: boolean; background?: boolean } = {}) {
+  const { notify = false, background = false } = options
+  if (background) {
+    backgroundRefreshing.value = true
+  } else {
+    loading.value = true
+  }
   try {
     const params: Record<string, string> = {}
     if (statusFilter.value) params.status = statusFilter.value
     const result = await $fetch<{ orders: AdminOrder[] }>('/api/admin/orders', { params })
     orders.value = result.orders
+    syncError.value = ''
+    lastSyncedAt.value = new Date()
     if (notify) toast.showSuccess(t('common.refreshed'))
+  } catch (error: any) {
+    syncError.value = error?.statusMessage || error?.message || t('admin.orders.liveError')
+    if (notify) toast.showError(syncError.value)
   } finally {
-    loading.value = false
+    if (background) {
+      backgroundRefreshing.value = false
+    } else {
+      loading.value = false
+    }
   }
 }
 
+function startPolling() {
+  stopPolling()
+  if (document.hidden) return
+  pollTimer.value = setInterval(() => {
+    if (updatingStatusIds.value.size === 0) {
+      loadOrders({ background: true })
+    }
+  }, POLL_INTERVAL_MS)
+}
+
+function stopPolling() {
+  if (pollTimer.value) {
+    clearInterval(pollTimer.value)
+    pollTimer.value = null
+  }
+}
+
+function handleVisibilityChange() {
+  if (document.hidden) {
+    stopPolling()
+    return
+  }
+  loadOrders({ background: true })
+  startPolling()
+}
+
+function isStatusUpdating(orderId: string) {
+  return updatingStatusIds.value.has(orderId)
+}
+
+function setStatusUpdating(orderId: string, updating: boolean) {
+  const next = new Set(updatingStatusIds.value)
+  if (updating) {
+    next.add(orderId)
+  } else {
+    next.delete(orderId)
+  }
+  updatingStatusIds.value = next
+}
+
 async function updateStatus(order: AdminOrder, newStatus: string) {
+  if (order.status === newStatus || isStatusUpdating(order.id)) return
+
+  const previousStatus = order.status
+  order.status = newStatus
+  setStatusUpdating(order.id, true)
+
   try {
     await $fetch(`/api/admin/orders/${order.id}`, {
       method: 'PUT',
       body: { status: newStatus },
     })
-    toast.showSuccess(`${t('admin.orders.status')}: ${statusLabel(newStatus)}`)
-    await loadOrders()
-  } catch {
-    toast.showError(t('common.error'))
+    toast.showSuccess(t('admin.orders.statusUpdated', { status: statusLabel(newStatus) }))
+    await loadOrders({ background: true })
+  } catch (error: any) {
+    order.status = previousStatus
+    toast.showError(error?.statusMessage || t('admin.orders.statusUpdateFailed'))
+  } finally {
+    setStatusUpdating(order.id, false)
   }
 }
 </script>
@@ -219,6 +273,7 @@ async function updateStatus(order: AdminOrder, newStatus: string) {
 
 .orders-toolbar {
   display: flex;
+  align-items: center;
   gap: 12px;
 }
 
@@ -230,132 +285,10 @@ async function updateStatus(order: AdminOrder, newStatus: string) {
   overflow: hidden;
 }
 
-.orders-sidebar__panel {
-  display: flex;
+html.layout-stack .orders-toolbar,
+html.viewport-phone .orders-toolbar,
+html.viewport-compact .orders-toolbar {
+  align-items: stretch;
   flex-direction: column;
-  gap: 14px;
-  max-height: calc(100dvh - var(--kiosk-safe-top) - var(--kiosk-safe-bottom) - 140px);
-  padding: 18px;
-  border: 1px solid rgba(209, 197, 180, 0.92);
-  border-radius: 24px;
-  background: rgba(255, 251, 244, 0.95);
-  box-shadow: var(--kiosk-shadow-soft);
-  overflow: hidden;
-}
-
-.orders-sidebar__header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-}
-
-.orders-sidebar__header h2 {
-  margin: 10px 0 0;
-  font-family: var(--kiosk-display-font);
-  font-size: 1.5rem;
-  line-height: 0.92;
-  text-transform: uppercase;
-}
-
-.orders-sidebar__stats {
-  display: flex;
-  gap: 8px;
-}
-
-.stat-chip {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: 10px 6px;
-  border-radius: 16px;
-  background: rgba(247, 241, 230, 0.8);
-  font-family: var(--kiosk-display-font);
-  font-size: 1.2rem;
-  line-height: 1;
-}
-
-.stat-chip small {
-  font-family: var(--kiosk-ui-font);
-  font-size: 0.62rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  opacity: 0.6;
-}
-
-.stat-chip--ready {
-  color: var(--kiosk-success);
-}
-
-.stat-chip--pending {
-  color: var(--kiosk-warning);
-}
-
-.stat-chip--empty {
-  color: var(--kiosk-steel);
-}
-
-.orders-sidebar__actions {
-  display: flex;
-  gap: 8px;
-}
-
-.orders-sidebar__subtitle {
-  margin: 0;
-  font-family: var(--kiosk-display-font);
-  font-size: 0.92rem;
-  text-transform: uppercase;
-  opacity: 0.5;
-}
-
-.orders-sidebar__scroll {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-height: 0;
-  overflow-y: auto;
-}
-
-.order-card {
-  padding: 10px;
-  border: 1px solid rgba(209, 197, 180, 0.72);
-  border-radius: 18px;
-  background: rgba(255, 253, 248, 0.86);
-}
-
-.order-card__meta strong,
-.order-card__meta span {
-  display: block;
-}
-
-.order-card__meta strong {
-  color: var(--kiosk-text);
-  font-size: 0.86rem;
-  font-weight: 900;
-}
-
-.order-card__meta span {
-  color: var(--kiosk-text-muted);
-  font-size: 0.7rem;
-  font-weight: 800;
-  margin: 3px 0 5px;
-}
-
-.order-card__meta :deep(.el-tag) {
-  font-size: 0.6rem;
-  height: 20px;
-  padding: 0 6px;
-}
-
-.list-enter-active,
-.list-leave-active {
-  transition: all 0.3s ease;
-}
-
-.list-enter-from,
-.list-leave-to {
-  opacity: 0;
-  transform: translateX(-16px);
 }
 </style>

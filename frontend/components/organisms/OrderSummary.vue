@@ -277,16 +277,19 @@ const paymentMethodLabel = computed(() => {
   font-weight: 900;
 }
 
-:global(html.layout-stack) .order-summary__heading,
-:global(html.viewport-phone) .order-summary__heading,
-:global(html.viewport-compact) .order-summary__heading {
+</style>
+
+<style>
+html.layout-stack .order-summary__heading,
+html.viewport-phone .order-summary__heading,
+html.viewport-compact .order-summary__heading {
   align-items: flex-start;
   flex-direction: column;
 }
 
-:global(html.layout-stack) .order-summary__item,
-:global(html.viewport-phone) .order-summary__item,
-:global(html.viewport-compact) .order-summary__item {
+html.layout-stack .order-summary__item,
+html.viewport-phone .order-summary__item,
+html.viewport-compact .order-summary__item {
   align-items: flex-start;
   flex-direction: column;
 }

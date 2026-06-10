@@ -9,6 +9,7 @@
   "idle": {
     "chooseLanguage": "Choisissez votre langue",
     "tapToStart": "Touchez pour commencer",
+    "promoText": "Découvrez les spéciaux du jour !",
     "announcements": {
       "help": "Besoin d'aide? Appelez le personnel depuis n'importe quel ecran.",
       "special": "Essayez le plat scolaire du jour.",
@@ -52,7 +53,12 @@
       "successHint": "Verifiez le compte eleve puis saisissez le code PIN pour continuer.",
       "noMatchHint": "Reessayez ou passez a l'ID eleve et au code PIN.",
       "cameraHelp": "Redemarrez la camera ou continuez avec l'ID eleve et le code PIN.",
-      "recognizingHint": "Restez immobile pendant la verification du compte cafeteria."
+      "recognizingHint": "Restez immobile pendant la verification du compte cafeteria.",
+      "warmupTitle": "Demarrage du modele visage",
+      "warmupHint": "Gardez votre visage visible. Le premier scan peut prendre jusqu'a deux minutes pendant le demarrage du modele.",
+      "warmupElapsed": "Attente {seconds}s",
+      "warmupRemaining": "Encore jusqu'a {seconds}s",
+      "warmupStillWorking": "Traitement en cours"
     },
     "manual": {
       "title": "Connexion par ID eleve",
@@ -111,9 +117,37 @@
     "added": "Ajouté ✓",
     "addedToast": "{name} ajoute au panier",
     "quickAdd": "Ajout Rapide",
+    "quickAddNamed": "Ajouter {name} au panier",
     "quantity": "Quantité",
     "portion": "Portion",
-    "customize": "Personnaliser"
+    "customize": "Personnaliser",
+    "customizeNamed": "Personnaliser {name}",
+    "results": {
+      "loading": "Chargement des produits du menu",
+      "summary": "{count} produits dans {category}",
+      "searchSummary": "{count} produits dans {category} correspondant a {query}"
+    },
+    "catalogStatus": {
+      "live": "Catalogue en direct",
+      "liveDetail": "{count} produits synchronises depuis le service.",
+      "cached": "Catalogue en cache",
+      "cachedDetail": "{count} produits charges depuis le cache du kiosque.",
+      "kioskCache": "Cache du kiosque",
+      "kioskCacheDetail": "{count} produits charges depuis le catalogue garde sur ce kiosque.",
+      "peerCache": "Cache d'un autre kiosque",
+      "peerCacheDetail": "{count} produits charges depuis un autre kiosque pendant la reponse du service.",
+      "p2p": "Catalogue P2P",
+      "p2pDetail": "{count} produits charges depuis le cache synchronise du kiosque.",
+      "stale": "Catalogue hors ligne",
+      "staleDetail": "{count} produits affiches depuis le dernier cache P2P synchronise.",
+      "local": "Catalogue local",
+      "localDetail": "{count} produits locaux de demonstration disponibles.",
+      "fallback": "Catalogue de secours",
+      "fallbackDetail": "{count} produits locaux affiches pendant la reconnexion du service.",
+      "loading": "Chargement du catalogue",
+      "refreshing": "Recherche des mises a jour",
+      "refresh": "Actualiser le catalogue"
+    }
   },
   "product": {
     "detail": "Détails du Produit",
@@ -145,7 +179,13 @@
       "extraProtein": "Protéines Supplémentaires"
     },
     "addToCart": "Ajouter au Panier - {price}",
-    "added": "Ajouté au panier !"
+    "added": "Ajouté au panier !",
+    "size": "Taille",
+    "total": "Total",
+    "addToOrder": "Ajouter à la commande",
+    "mealOfTheDay": "Plat du Jour",
+    "unavailable": "Temporairement indisponible",
+    "limited": "Disponibilité limitée"
   },
   "cart": {
     "title": "Votre Panier",
@@ -163,7 +203,14 @@
     "clear": "Vider le Panier",
     "calorieWarning": "Cette commande dépasse votre limite quotidienne de calories !",
     "nutritionSummary": "Résumé Nutritionnel",
-    "saveChanges": "Enregistrer les Modifications"
+    "saveChanges": "Enregistrer les Modifications",
+    "review": "Vérifiez votre commande",
+    "clearConfirm": "Vider le panier ?",
+    "clearMessage": "Tous les articles seront retirés de votre panier.",
+    "emptyMessage": "Votre panier est vide. Parcourez le menu pour ajouter des articles.",
+    "suggestions": "Complétez votre repas",
+    "itemRemoved": "Article retiré",
+    "cleared": "Panier vidé"
   },
   "checkout": {
     "title": "Confirmez votre Commande",
@@ -240,7 +287,12 @@
     "secondsRemaining": "{seconds} secondes restantes",
     "expired": "Session expirée",
     "logout": "Déconnexion",
-    "loggedOut": "Vous avez été déconnecté"
+    "loggedOut": "Vous avez été déconnecté",
+    "timeoutWarning": "La session expire bientôt",
+    "timeoutMessage": "Votre session expirera dans {seconds} secondes. Souhaitez-vous continuer ?",
+    "seconds": "secondes",
+    "continueOrdering": "Continuer",
+    "endSession": "Terminer la session"
   },
   "accessibility": {
     "title": "Accessibilité",
@@ -249,7 +301,8 @@
     "voiceFeedback": "Retour Vocal",
     "audioFeedback": "Retour Audio",
     "mute": "Silencieux",
-    "unmute": "Activer le Son"
+    "unmute": "Activer le Son",
+    "skipToProducts": "Aller aux produits"
   },
   "receipt": {
     "title": "Reçu de Commande",
@@ -346,7 +399,14 @@
       "cancelled": "Annulé",
       "totalOrders": "{count} commandes",
       "activeOrders": "{count} actives",
-      "recentOrders": "Commandes récentes"
+      "recentOrders": "Commandes récentes",
+      "live": "Commandes en direct",
+      "liveSyncing": "Synchronisation",
+      "liveError": "Echec de synchronisation",
+      "livePending": "En attente du premier rafraichissement.",
+      "lastSynced": "Derniere synchronisation {time}",
+      "statusUpdated": "Statut mis a jour: {status}.",
+      "statusUpdateFailed": "Impossible de mettre a jour ce statut."
     },
     "users": {
       "title": "Utilisateurs",
@@ -435,6 +495,10 @@
       "deleted": "Visage supprime.",
       "deleteFailed": "Echec de la suppression faciale.",
       "deleteRateLimited": "Veuillez patienter avant de supprimer un autre visage.",
+      "deleteConfirmTitle": "Supprimer le visage ?",
+      "deleteConfirmMessage": "Ce visage sera retire de la connexion au kiosque.",
+      "deleteConfirmNamed": "Retirer le visage de {name} de la connexion au kiosque ?",
+      "confirmDelete": "Supprimer le visage",
       "migrateAll": "Tout migrer vers ArcFace",
       "migrationBannerTitle": "{count} visages en attente de migration",
       "migrationDesc": "Ces visages utilisent encore l'ancien descripteur et doivent être recodés en 512D ArcFace.",
@@ -442,6 +506,8 @@
       "migrationFailed": "Échec de la migration. Le serveur est peut-être indisponible.",
       "migrationLocked": "La migration faciale est déjà en cours ou en refroidissement. Veuillez patienter.",
       "migrationReconnecting": "Connexion perdue. Reconnexion ({attempt}/{max})...",
+      "migrationSuccessCount": "Reussis {count}",
+      "migrationFailCount": "Echecs {count}",
       "migratingStudent": "Encodage de {name}...",
       "ready": "Pret",
       "pending": "En attente",
@@ -488,7 +554,67 @@
     "searchMin": "Entrez au moins 2 caractères",
     "required": "Ce champ est requis"
   },
+  "welcome": {
+    "title": "Bienvenue",
+    "subtitle": "Commandez vos favoris",
+    "chooseLanguage": "Choisissez votre langue",
+    "orderTypeTitle": "Comment souhaitez-vous commander ?",
+    "recommended": "Recommandé"
+  },
+  "orderType": {
+    "eatIn": "Sur Place",
+    "eatInDesc": "Manger au restaurant",
+    "takeAway": "À Emporter",
+    "takeAwayDesc": "Emportez votre commande",
+    "driveThru": "Drive-Thru",
+    "driveThruDesc": "Commande au drive"
+  },
+  "status": {
+    "received": "Reçue",
+    "preparing": "En préparation",
+    "ready": "Prête"
+  },
+  "pickup": {
+    "title": "Retrait",
+    "counter": "Comptoir {number}",
+    "estimatedTime": "Prête dans {minutes} minutes"
+  },
+  "queue": {
+    "position": "Vous êtes en position {position}"
+  },
+  "survey": {
+    "title": "Comment s'est passée votre expérience ?",
+    "question": "Évaluez votre visite"
+  },
+  "recovery": {
+    "route": {
+      "eyebrow": "Recuperation de l'ecran",
+      "title": "Cet ecran est interrompu",
+      "description": "Le kiosque a detecte un probleme d'affichage avant que la session ne devienne vide. Reessayez cet ecran, revenez a l'accueil ou appelez le personnel."
+    },
+    "face": {
+      "title": "Scan interrompu",
+      "description": "Le flux camera a rencontre un probleme, mais la session du kiosque reste protegee. Relancez le scan ou utilisez l'identifiant eleve et le code PIN."
+    },
+    "checkout": {
+      "title": "Paiement interrompu",
+      "description": "La commande reste conservee sur cet ecran. Reessayez le paiement, revenez a la verification ou demandez de l'aide au personnel."
+    },
+    "enrollment": {
+      "title": "Enregistrement interrompu",
+      "description": "La liste des visages reste disponible. Redemarrez le panneau d'enregistrement ou fermez-le pour continuer depuis la liste."
+    },
+    "actions": {
+      "retryScan": "Relancer le scan",
+      "useStudentId": "Utiliser l'ID",
+      "retryPayment": "Reessayer le paiement",
+      "retryPin": "Reessayer le PIN",
+      "retryEnrollment": "Relancer l'enregistrement",
+      "retryScreen": "Reessayer l'ecran"
+    }
+  },
   "common": {
+    "home": "Accueil",
     "back": "Retour",
     "continue": "Continuer",
     "next": "Suivant",
@@ -505,8 +631,10 @@
     "delete": "Supprimer",
     "edit": "Modifier",
     "done": "Terminé",
+    "remove": "Supprimer",
     "yes": "Oui",
     "no": "Non",
+    "noReceipt": "Aucun reçu",
     "submit": "Soumettre",
     "search": "Rechercher"
   }

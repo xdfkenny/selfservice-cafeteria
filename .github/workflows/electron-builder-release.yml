@@ -1,0 +1,170 @@
+name: Electron Builder Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version, for example 0.1.0-alpha.2'
+        required: true
+        type: string
+      channel:
+        description: 'Update channel published to GitHub Releases'
+        required: true
+        default: latest
+        type: choice
+        options:
+          - latest
+          - beta
+          - alpha
+
+permissions:
+  contents: write
+
+env:
+  PNPM_VERSION: 11.4.0
+  NODE_VERSION: 22
+  NUXT_ADMIN_CREDENTIALS: admin:1234
+  NUXT_ADMIN_SESSION_SECRET: 1234567890abcdef
+  NUXT_PUBLIC_PRODUCT_SERVICE_MODE: local
+  P2P_ENABLED: 'false'
+  NUXT_IGNORE_LOCK: '1'
+  BUILD_AUDIT_MAX_SERVER_MB: '90'
+
+jobs:
+  release-windows:
+    name: Signed Windows installer
+    runs-on: windows-latest
+    timeout-minutes: 120
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Resolve release metadata
+        shell: pwsh
+        run: |
+          if ('${{ github.event_name }}' -eq 'workflow_dispatch') {
+            $version = '${{ inputs.version }}'
+            $channel = '${{ inputs.channel }}'
+          } else {
+            $version = '${{ github.ref_name }}' -replace '^v', ''
+            $channel = if ($version -match '-') { 'beta' } else { 'latest' }
+          }
+
+          if (-not ($version -match '^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$')) {
+            throw "Invalid release version: $version"
+          }
+
+          if ($channel -notin @('latest', 'beta', 'alpha')) {
+            throw "Invalid update channel: $channel"
+          }
+
+          "RELEASE_VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "ELECTRON_BUILDER_CHANNEL=$channel" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Setup pnpm
+        shell: pwsh
+        run: |
+          corepack enable
+          corepack prepare pnpm@${{ env.PNPM_VERSION }} --activate
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        shell: pwsh
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint frontend
+        working-directory: frontend
+        shell: pwsh
+        run: pnpm lint
+
+      - name: Ensure frontend lint made no edits
+        shell: pwsh
+        run: git diff --exit-code -- frontend
+
+      - name: Typecheck frontend
+        working-directory: frontend
+        shell: pwsh
+        run: pnpm typecheck
+
+      - name: Test frontend
+        working-directory: frontend
+        shell: pwsh
+        run: pnpm test
+
+      - name: Build frontend
+        working-directory: frontend
+        shell: pwsh
+        run: pnpm build
+
+      - name: Audit frontend build output
+        working-directory: frontend
+        shell: pwsh
+        run: pnpm audit:build
+
+      - name: Generate API docs
+        working-directory: frontend
+        shell: pwsh
+        run: pnpm docs:api
+
+      - name: Ensure generated API docs are committed
+        shell: pwsh
+        run: git diff --exit-code -- frontend/docs/API.md
+
+      - name: Install installer dependencies
+        working-directory: installer
+        shell: pwsh
+        run: pnpm install --frozen-lockfile
+
+      - name: Apply release version
+        working-directory: installer
+        shell: pwsh
+        run: npm pkg set version=$env:RELEASE_VERSION
+
+      - name: Lint installer
+        working-directory: installer
+        shell: pwsh
+        run: pnpm lint
+
+      - name: Typecheck installer
+        working-directory: installer
+        shell: pwsh
+        run: pnpm typecheck
+
+      - name: Test installer
+        working-directory: installer
+        shell: pwsh
+        run: pnpm test
+
+      - name: Verify release signing and update configuration
+        working-directory: installer
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
+        run: node scripts/verify-release-env.mjs
+
+      - name: Publish signed installer draft
+        working-directory: installer
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
+        run: pnpm run dist:publish
+
+      - name: Upload installer artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer-${{ env.RELEASE_VERSION }}
+          path: dist/installer/**
+          if-no-files-found: error

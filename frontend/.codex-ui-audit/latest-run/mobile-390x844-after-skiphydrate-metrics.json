@@ -1,0 +1,184 @@
+{
+  "name": "mobile-390x844",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "menuMetrics": {
+    "url": "http://127.0.0.1:3000/menu?lang=en",
+    "title": "Cafetines Escolares Meriandes",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "scroll": {
+      "x": 0,
+      "y": 0,
+      "docWidth": 390,
+      "docHeight": 844,
+      "bodyWidth": 390
+    },
+    "overflowX": false,
+    "visibleBrokenImages": [],
+    "smallTargets": [],
+    "summaryOverlapsSuggestions": false,
+    "overlapArea": 0,
+    "summaryRect": null,
+    "suggestionsRect": null,
+    "missingI18n": [],
+    "cartItemCount": 0,
+    "suggestionCount": 0,
+    "buttonTexts": [
+      "expand_more",
+      "grid_view All",
+      "breakfast_dining Breakfast",
+      "local_fire_department Hot Meals",
+      "ac_unit Cold Meals",
+      "cookie Snacks",
+      "local_cafe Beverages",
+      "icecream Desserts",
+      "bolt Specials",
+      "add",
+      "Customize",
+      "add",
+      "Customize",
+      "add",
+      "Customize",
+      "add",
+      "Customize",
+      "add",
+      "Customize",
+      "add",
+      "add",
+      "Customize",
+      "add",
+      "Customize",
+      "add",
+      "Customize",
+      "add",
+      "Customize"
+    ]
+  },
+  "cartMetrics": {
+    "url": "http://127.0.0.1:3000/cart",
+    "title": "Cafetines Escolares Meriandes",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "scroll": {
+      "x": 0,
+      "y": 0,
+      "docWidth": 390,
+      "docHeight": 844,
+      "bodyWidth": 390
+    },
+    "overflowX": false,
+    "visibleBrokenImages": [],
+    "smallTargets": [],
+    "summaryOverlapsSuggestions": false,
+    "overlapArea": 0,
+    "summaryRect": {
+      "x": 0,
+      "y": 599,
+      "width": 390,
+      "height": 245,
+      "bottom": 844
+    },
+    "suggestionsRect": {
+      "x": 14,
+      "y": 342,
+      "width": 362,
+      "height": 209,
+      "bottom": 551
+    },
+    "missingI18n": [],
+    "cartItemCount": 1,
+    "suggestionCount": 3,
+    "buttonTexts": [
+      "arrow_back",
+      "expand_more",
+      "shopping_cart 1",
+      "delete Clear Cart",
+      "edit Edit",
+      "delete Remove",
+      "remove",
+      "add",
+      "Orange Juice USD 2",
+      "Chocolate Brownie USD 2,50",
+      "Chocolate Chip Cookie USD 1,50",
+      "add_circle Add More Items",
+      "shopping_cart_checkout Proceed to Payment"
+    ]
+  },
+  "consoleMessages": [
+    {
+      "type": "debug",
+      "text": "[vite] connecting...",
+      "location": {
+        "url": "http://127.0.0.1:3000/_nuxt/@vite/client",
+        "line": 732,
+        "column": 8,
+        "lineNumber": 732,
+        "columnNumber": 8
+      }
+    },
+    {
+      "type": "debug",
+      "text": "[vite] connected.",
+      "location": {
+        "url": "http://127.0.0.1:3000/_nuxt/@vite/client",
+        "line": 826,
+        "column": 11,
+        "lineNumber": 826,
+        "columnNumber": 11
+      }
+    },
+    {
+      "type": "log",
+      "text": "%cssr:success%c Vite server hmr 3 files \n      background: #2ecc71;\n      border-radius: 0.5em;\n      color: white;\n      font-weight: bold;\n      padding: 2px 0.5em;\n      in 0.003ms \n  at vite_node_entry_default (/node_modules/.pnpm/@nuxt+vite-builder@3.21.6_@_930f8d81f465ffca0250e49c12f67716/node_modules/@nuxt/vite-builder/dist/vite-node-entry.mjs)\n  at process.processTicksAndRejections (node:internal/process/task_queues)\n  at async Object.renderToString (/node_modules/.pnpm/vue-bundle-renderer@2.2.0/node_modules/vue-bundle-renderer/dist/runtime.mjs)\n",
+      "location": {
+        "url": "http://127.0.0.1:3000/_nuxt/node_modules/.pnpm/consola@3.4.2/node_modules/consola/dist/browser.mjs?v=1b375209",
+        "line": 47,
+        "column": 6,
+        "lineNumber": 47,
+        "columnNumber": 6
+      }
+    },
+    {
+      "type": "info",
+      "text": "<Suspense> is an experimental feature and its API will likely change.",
+      "location": {
+        "url": "http://127.0.0.1:3000/_nuxt/node_modules/.pnpm/@vue+runtime-core@3.5.35/node_modules/@vue/runtime-core/dist/runtime-core.esm-bundler.js?v=1b375209",
+        "line": 7248,
+        "column": 42,
+        "lineNumber": 7248,
+        "columnNumber": 42
+      }
+    },
+    {
+      "type": "debug",
+      "text": "[vite] hot updated: /node_modules/.pnpm/tailwindcss@3.4.19_yaml@2.9.0/node_modules/tailwindcss/tailwind.css",
+      "location": {
+        "url": "http://127.0.0.1:3000/_nuxt/@vite/client",
+        "line": 809,
+        "column": 28,
+        "lineNumber": 809,
+        "columnNumber": 28
+      }
+    },
+    {
+      "type": "debug",
+      "text": "[vite] css hot updated: /node_modules/.pnpm/tailwindcss@3.4.19_yaml@2.9.0/node_modules/tailwindcss/tailwind.css",
+      "location": {
+        "url": "http://127.0.0.1:3000/_nuxt/@vite/client",
+        "line": 849,
+        "column": 14,
+        "lineNumber": 849,
+        "columnNumber": 14
+      }
+    }
+  ],
+  "pageErrors": [],
+  "requestFailures": []
+}

@@ -61,8 +61,18 @@ export async function getSharedAnnouncements(event: H3Event): Promise<KioskAnnou
         const { requestFromPeer: doRequest } = await import('./p2pClient')
         const peerState = usePeerState()
         const peer = peerState.get(nodeId)
-        if (!peer) return null
-        return doRequest(resource, peer, sharedSecret)
+        if (!peer) {
+          peerState.recordFailure(nodeId)
+          return null
+        }
+
+        const entry = await doRequest<KioskAnnouncement[]>(resource, peer, sharedSecret)
+        if (entry) {
+          peerState.recordSuccess(nodeId)
+        } else {
+          peerState.recordFailure(nodeId)
+        }
+        return entry
       },
     }
   )

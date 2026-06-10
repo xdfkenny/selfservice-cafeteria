@@ -342,43 +342,6 @@ watch(() => props.order.orderNumber, async () => {
   margin: 0;
 }
 
-:global(html.viewport-tablet-portrait) .receipt {
-  width: min(100%, 520px);
-}
-
-:global(html.viewport-phone) .receipt,
-:global(html.viewport-compact) .receipt {
-  width: 100%;
-  padding: 20px 16px;
-}
-
-:global(html.viewport-phone) .receipt-meta-row,
-:global(html.viewport-phone) .receipt-item,
-:global(html.viewport-phone) .receipt-total-row,
-:global(html.viewport-compact) .receipt-meta-row,
-:global(html.viewport-compact) .receipt-item,
-:global(html.viewport-compact) .receipt-total-row {
-  align-items: flex-start;
-  flex-direction: column;
-}
-
-:global(html.viewport-phone) .receipt-items-header,
-:global(html.viewport-compact) .receipt-items-header {
-  display: none;
-}
-
-:global(html.viewport-phone) .receipt-item-total,
-:global(html.viewport-phone) .receipt-total-row > span:last-child,
-:global(html.viewport-compact) .receipt-item-total,
-:global(html.viewport-compact) .receipt-total-row > span:last-child {
-  text-align: left;
-}
-
-:global(html.viewport-phone) .qr-code,
-:global(html.viewport-compact) .qr-code {
-  width: min(100%, 180px);
-}
-
 @media print {
   .receipt {
     max-width: 100%;
@@ -391,5 +354,44 @@ watch(() => props.order.orderNumber, async () => {
   .receipt-barcode {
     page-break-inside: avoid;
   }
+}
+</style>
+
+<style>
+html.viewport-tablet-portrait .receipt {
+  width: min(100%, 520px);
+}
+
+html.viewport-phone .receipt,
+html.viewport-compact .receipt {
+  width: 100%;
+  padding: 20px 16px;
+}
+
+html.viewport-phone .receipt-meta-row,
+html.viewport-phone .receipt-item,
+html.viewport-phone .receipt-total-row,
+html.viewport-compact .receipt-meta-row,
+html.viewport-compact .receipt-item,
+html.viewport-compact .receipt-total-row {
+  align-items: flex-start;
+  flex-direction: column;
+}
+
+html.viewport-phone .receipt-items-header,
+html.viewport-compact .receipt-items-header {
+  display: none;
+}
+
+html.viewport-phone .receipt-item-total,
+html.viewport-phone .receipt-total-row > span:last-child,
+html.viewport-compact .receipt-item-total,
+html.viewport-compact .receipt-total-row > span:last-child {
+  text-align: left;
+}
+
+html.viewport-phone .qr-code,
+html.viewport-compact .qr-code {
+  width: min(100%, 180px);
 }
 </style>

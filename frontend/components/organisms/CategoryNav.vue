@@ -90,7 +90,7 @@ function getPresentation(category: string) {
   color: var(--kiosk-text);
   box-shadow: var(--kiosk-shadow-soft);
   cursor: pointer;
-  transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  transition: transform var(--duration-fast) var(--ease-spring), border-color var(--duration-fast) var(--ease-spring), box-shadow var(--duration-fast) var(--ease-spring), background var(--duration-fast) var(--ease-spring);
   text-align: left;
 }
 
@@ -141,13 +141,16 @@ function getPresentation(category: string) {
   box-shadow: 0 0 0 8px color-mix(in srgb, var(--category-accent) 18%, transparent);
 }
 
-:global(html.viewport-phone) .category-nav,
-:global(html.viewport-compact) .category-nav {
+</style>
+
+<style>
+html.viewport-phone .category-nav,
+html.viewport-compact .category-nav {
   grid-auto-columns: minmax(142px, 1fr);
 }
 
-:global(html.viewport-phone) .category-tile,
-:global(html.viewport-compact) .category-tile {
+html.viewport-phone .category-tile,
+html.viewport-compact .category-tile {
   min-height: 74px;
   padding: 12px 14px;
   border-radius: 20px;

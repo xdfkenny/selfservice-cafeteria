@@ -199,39 +199,42 @@ function useFallbackImage() {
   order: 5;
 }
 
-:global(html.layout-stack) .cart-item,
-:global(html.viewport-compact) .cart-item {
+</style>
+
+<style>
+html.layout-stack .cart-item,
+html.viewport-compact .cart-item {
   align-items: flex-start;
   flex-wrap: wrap;
 }
 
-:global(html.layout-stack) .item-details,
-:global(html.viewport-compact) .item-details {
+html.layout-stack .item-details,
+html.viewport-compact .item-details {
   flex-basis: calc(100% - 88px);
 }
 
-:global(html.layout-stack) .item-name,
-:global(html.viewport-compact) .item-name {
+html.layout-stack .item-name,
+html.viewport-compact .item-name {
   white-space: normal;
   overflow: visible;
   text-overflow: clip;
 }
 
-:global(html.layout-stack) .quantity-stepper,
-:global(html.viewport-compact) .quantity-stepper {
+html.layout-stack .quantity-stepper,
+html.viewport-compact .quantity-stepper {
   order: 3;
   flex: 1 1 auto;
 }
 
-:global(html.layout-stack) .line-total,
-:global(html.viewport-compact) .line-total {
+html.layout-stack .line-total,
+html.viewport-compact .line-total {
   order: 4;
   min-width: 0;
   text-align: left;
 }
 
-:global(html.layout-stack) .cart-item__remove,
-:global(html.viewport-compact) .cart-item__remove {
+html.layout-stack .cart-item__remove,
+html.viewport-compact .cart-item__remove {
   order: 5;
 }
 </style>

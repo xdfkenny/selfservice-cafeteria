@@ -75,6 +75,8 @@ def silence_fd() -> Generator[None, None, None]:
 # Global engine (lazy-init)
 # ---------------------------------------------------------------------------
 _engine: Optional[FaceAnalysis] = None
+_MODEL_NAME = "buffalo_l"
+_REQUIRED_MODEL_FILES = ("det_10g.onnx", "w600k_r50.onnx")
 
 _HERE = Path(__file__).resolve().parent
 _PROVIDER_FILE = _HERE / ".provider"
@@ -99,6 +101,20 @@ def _resolve_model_root() -> str:
     return "~/.insightface"
 
 
+def _resolve_model_dir(model_root: str) -> Path:
+    return Path(os.path.expanduser(model_root)).resolve() / "models" / _MODEL_NAME
+
+
+def _missing_model_files(model_root: str) -> list[str]:
+    model_dir = _resolve_model_dir(model_root)
+    return [name for name in _REQUIRED_MODEL_FILES if not (model_dir / name).exists()]
+
+
+def _should_require_existing_model() -> bool:
+    value = os.environ.get("KIOSK_FACE_REQUIRE_PREWARMED_MODEL", "")
+    return value.strip().lower() in {"1", "true", "yes", "on"}
+
+
 def _get_engine() -> FaceAnalysis:
     global _engine
     if _engine is not None:
@@ -108,10 +124,17 @@ def _get_engine() -> FaceAnalysis:
 
     providers = _load_providers()
     model_root = _resolve_model_root()
+    missing = _missing_model_files(model_root)
+    if missing and _should_require_existing_model():
+        model_dir = _resolve_model_dir(model_root)
+        raise RuntimeError(
+            f"InsightFace {_MODEL_NAME} model is not ready at {model_dir}. "
+            f"Missing: {', '.join(missing)}. Run first-run install with network access."
+        )
 
     with silence_fd():
         _engine = FaceAnalysis(
-            name="buffalo_l",
+            name=_MODEL_NAME,
             providers=providers,
             root=model_root,
             allowed_modules=["detection", "recognition"],
@@ -227,7 +250,14 @@ def _coerce_descriptor(value: Any) -> list[float]:
 def _dispatch(payload: dict[str, Any]) -> dict[str, Any]:
     command = payload.get("command", "")
 
-    if command == "encode":
+    if command == "heartbeat":
+        result = {
+            "command": "heartbeat",
+            "engine": "heartbeat",
+            "modelLoaded": _engine is not None,
+        }
+
+    elif command == "encode":
         descriptor = payload.get("descriptor")
         if descriptor:
             coerced = _coerce_descriptor(descriptor)
@@ -275,6 +305,32 @@ def _write_result(obj: dict[str, Any]) -> None:
     sys.stdout.flush()
 
 
+def warmup_model() -> int:
+    try:
+        model_root = _resolve_model_root()
+        _get_engine()
+        missing = _missing_model_files(model_root)
+        if missing:
+            _write_result({
+                "ok": False,
+                "error": f"InsightFace {_MODEL_NAME} model warmup did not create: {', '.join(missing)}",
+            })
+            return 1
+
+        _write_result({
+            "ok": True,
+            "command": "warmup-model",
+            "model": _MODEL_NAME,
+            "modelRoot": model_root,
+            "modelDir": str(_resolve_model_dir(model_root)),
+            "providers": _load_providers(),
+        })
+        return 0
+    except Exception as exc:
+        _write_result({"ok": False, "error": str(exc)})
+        return 1
+
+
 # ---------------------------------------------------------------------------
 # One-shot mode (original behaviour — runs once, exits)
 # ---------------------------------------------------------------------------
@@ -313,7 +369,9 @@ def main_persistent() -> int:
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(line_buffering=True)
-    if "--persistent" in sys.argv[1:]:
+    if "--warmup-model" in sys.argv[1:]:
+        raise SystemExit(warmup_model())
+    elif "--persistent" in sys.argv[1:]:
         raise SystemExit(main_persistent())
     else:
         raise SystemExit(main())

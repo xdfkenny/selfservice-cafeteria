@@ -28,20 +28,23 @@ const props = withDefaults(defineProps<{
   filled: false,
   weight: 500,
   grade: 0,
-  opticalSize: 24,
 })
 
 const sizeMap: Record<string, number> = {
-  xs: 16,
-  sm: 20,
-  md: 24,
-  lg: 32,
-  xl: 44,
+  xs: 14,
+  sm: 18,
+  md: 22,
+  lg: 28,
+  xl: 40,
 }
 
 const resolvedSize = computed(() => {
   if (typeof props.size === 'number') return props.size
-  return sizeMap[props.size] || 24
+  return sizeMap[props.size] || sizeMap.md
+})
+
+const resolvedOpticalSize = computed(() => {
+  return props.opticalSize ?? Math.min(Math.max(resolvedSize.value, 20), 48)
 })
 
 const iconStyle = computed(() => {
@@ -49,7 +52,7 @@ const iconStyle = computed(() => {
     '--kiosk-icon-fill': String(props.filled ? 1 : 0),
     '--kiosk-icon-weight': String(props.weight),
     '--kiosk-icon-grade': String(props.grade),
-    '--kiosk-icon-opsz': String(props.opticalSize),
+    '--kiosk-icon-opsz': String(resolvedOpticalSize.value),
     '--kiosk-icon-size': `${resolvedSize.value}px`,
     color: props.color || undefined,
   }
@@ -73,7 +76,7 @@ const iconStyle = computed(() => {
     'wght' var(--kiosk-icon-weight),
     'GRAD' var(--kiosk-icon-grade),
     'opsz' var(--kiosk-icon-opsz);
-  transition: color 0.2s ease, transform 0.2s ease;
+  transition: color var(--duration-fast) var(--ease-spring), transform var(--duration-fast) var(--ease-spring);
 }
 
 .kiosk-icon--default { color: var(--kiosk-text); }

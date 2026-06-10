@@ -138,6 +138,7 @@ function classifyPeerStatus(entry: PeerLedgerEntry, now: number): AdminNetworkPe
 
 function toAdminPeer(entry: PeerLedgerEntry, now: number): AdminNetworkPeer {
   const status = classifyPeerStatus(entry, now)
+  const health = usePeerState().getHealthSnapshot(entry.snapshot.nodeId)
 
   return {
     nodeId: entry.snapshot.nodeId,
@@ -147,6 +148,12 @@ function toAdminPeer(entry: PeerLedgerEntry, now: number): AdminNetworkPeer {
     version: entry.snapshot.version || 'unknown',
     isAlive: status === 'alive',
     status,
+    healthScore: health?.score,
+    healthHealthy: health?.healthy,
+    successfulRequests: health?.successfulRequests,
+    failedRequests: health?.failedRequests,
+    consecutiveFailures: health?.consecutiveFailures,
+    lastFailureAt: health?.lastFailureAt || undefined,
     lastSeen: entry.snapshot.lastSeen,
     observedAt: entry.firstObservedAt,
     uptimeSeconds: Math.max(0, Math.floor((now - entry.firstObservedAt) / 1000)),

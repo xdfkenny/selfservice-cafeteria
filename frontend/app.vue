@@ -1,7 +1,22 @@
 <template>
-  <NuxtLayout>
-    <NuxtPage />
-  </NuxtLayout>
+  <KioskErrorBoundary
+    :reset-key="routeBoundaryKey"
+    :eyebrow="t('recovery.route.eyebrow')"
+    :title="t('recovery.route.title')"
+    :description="t('recovery.route.description')"
+    :retry-label="t('recovery.actions.retryScreen')"
+    :secondary-label="t('common.home')"
+    secondary-icon="home"
+    :staff-label="t('help.callStaff')"
+    @reset="resetRouteBoundary"
+    @secondary="returnHomeFromRouteError"
+    @staff-help="handleRouteBoundaryHelp"
+    @captured="handleRouteBoundaryCaptured"
+  >
+    <NuxtLayout>
+      <NuxtPage :key="route.fullPath" />
+    </NuxtLayout>
+  </KioskErrorBoundary>
   <ClientOnly>
     <SessionBanner />
   </ClientOnly>
@@ -9,9 +24,10 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { useHelpActions } from '~/composables/useHelpActions'
 import { useKioskStore } from './stores/kiosk.store'
 import { useUiStore } from './stores/ui.store'
-import { useHead, useI18n } from '#imports'
+import { useHead, useI18n, useRoute, useRouter } from '#imports'
 
 type ViewportMode = 'desktop' | 'tablet-landscape' | 'tablet-portrait' | 'phone'
 
@@ -33,11 +49,15 @@ const initialViewport = import.meta.client
 
 const kioskStore = useKioskStore()
 const uiStore = useUiStore()
-const { locale } = useI18n()
+const { locale, t } = useI18n()
+const route = useRoute()
+const router = useRouter()
+const { notifyStaff } = useHelpActions()
 const viewportMode = ref<ViewportMode>(initialViewport.mode)
 const isPortraitViewport = ref(initialViewport.isPortrait)
 const isTouchViewport = ref(initialViewport.isTouch)
 const isCompactViewport = ref(initialViewport.isCompact)
+const routeBoundaryKey = ref(0)
 
 const viewportClass = computed(() => {
   if (!import.meta.client) return ''
@@ -116,19 +136,45 @@ function getViewportState(): ViewportState {
 
   return { mode: 'desktop', isPortrait, isTouch, isCompact }
 }
+
+function resetRouteBoundary() {
+  routeBoundaryKey.value += 1
+}
+
+function returnHomeFromRouteError() {
+  routeBoundaryKey.value += 1
+  void router.push('/')
+}
+
+function handleRouteBoundaryHelp() {
+  notifyStaff()
+}
+
+function handleRouteBoundaryCaptured(payload: { error: unknown; info: string }) {
+  if (import.meta.dev) {
+    console.error('[RouteBoundary]', route.fullPath, payload.info, payload.error)
+  }
+}
 </script>
 
 <style>
-.page-enter-active,
+/* Page transitions — spring-based, GPU-composited (Emil Kowalski principles) */
+.page-enter-active {
+  transition:
+    opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
 .page-leave-active {
-  transition: opacity 0.3s ease, transform 0.3s ease;
+  transition:
+    opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .page-enter-from {
   opacity: 0;
-  transform: translateY(20px);
+  transform: translateY(12px) scale(0.99);
 }
 .page-leave-to {
   opacity: 0;
-  transform: translateY(-20px);
+  transform: translateY(-8px) scale(0.99);
 }
 </style>

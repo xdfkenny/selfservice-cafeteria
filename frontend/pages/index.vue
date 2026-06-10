@@ -11,7 +11,6 @@
     <WelcomeScreen
       v-else-if="showWelcome"
       @select-language="handleLanguageSelect"
-      @start="handleStartOrder"
     />
 
     <!-- Session Timeout Warning Modal -->
@@ -106,6 +105,10 @@ const showTimeoutWarning = computed(() => {
 })
 
 function handleStart() {
+  if (import.meta.client && document.fullscreenEnabled && !document.fullscreenElement) {
+    void kioskStore.enterFullscreen()
+  }
+
   // Transition from attractor to welcome
   kioskStore.isIdle = false
   showWelcome.value = true
@@ -121,12 +124,8 @@ async function handleLanguageSelect(code: string) {
 
   uiStore.setLanguage(code)
   languageCookie.value = code
-}
-
-function handleStartOrder() {
-  kioskStore.heartbeat()
-  showWelcome.value = false
-  router.push('/menu')
+  kioskStore.startSessionTimer()
+  await router.push('/menu')
 }
 
 function extendSession() {
@@ -244,7 +243,7 @@ function handleReturnHome() {
 /* Transitions */
 .modal-fade-enter-active,
 .modal-fade-leave-active {
-  transition: opacity 0.3s ease;
+  transition: opacity var(--duration-slow) var(--ease-out-expo);
 }
 
 .modal-fade-enter-from,

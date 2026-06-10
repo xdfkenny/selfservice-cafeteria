@@ -1,6 +1,7 @@
 import type { Allergen, NutritionInfo } from './product'
 
 export interface CartItem {
+  lineId?: string
   productId: string
   name: Record<string, string>
   image: string

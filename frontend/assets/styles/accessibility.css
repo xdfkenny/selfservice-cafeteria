@@ -105,12 +105,7 @@
   font-size: 56px;
 }
 
-/* Focus Management */
-*:focus-visible {
-  outline: 3px solid var(--kiosk-ember);
-  outline-offset: 2px;
-  border-radius: 4px;
-}
+/* Focus Management - moved to kiosk-global.css */
 
 /* Skip Link */
 .skip-link {
@@ -125,7 +120,7 @@
   text-decoration: none;
   border-radius: 0 0 12px 12px;
   z-index: 9999;
-  transition: top 0.2s ease;
+  transition: top 0.2s var(--ease-spring);
 }
 
 .skip-link:focus {
@@ -242,15 +237,6 @@ button:active {
 button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
-}
-
-/* Live Region for Screen Readers */
-[aria-live="polite"] {
-  position: absolute;
-  left: -10000px;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
 }
 
 /* Error States */

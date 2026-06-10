@@ -11,6 +11,12 @@ export interface AdminNetworkPeer {
   version: string
   isAlive: boolean
   status: AdminNetworkPeerStatus
+  healthScore?: number
+  healthHealthy?: boolean
+  successfulRequests?: number
+  failedRequests?: number
+  consecutiveFailures?: number
+  lastFailureAt?: number
   lastSeen: number
   observedAt?: number
   uptimeSeconds?: number

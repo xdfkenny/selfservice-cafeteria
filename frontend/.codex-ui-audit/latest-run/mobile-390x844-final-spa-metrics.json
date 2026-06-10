@@ -1,0 +1,109 @@
+{
+  "menuBeforeAdd": {
+    "url": "http://127.0.0.1:3000/menu",
+    "htmlClasses": "viewport-phone orientation-portrait input-precision viewport-compact layout-stack light",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "overflowX": false,
+    "visibleBrokenImages": [],
+    "smallTargets": [],
+    "menuCards": 10,
+    "summary": null,
+    "suggestions": null,
+    "items": null,
+    "main": null,
+    "summaryOverlapsSuggestions": false,
+    "summaryOverlapArea": 0,
+    "textSample": "expand_more\nsearch\ngrid_view\nAll\nbreakfast_dining\nBreakfast\nlocal_fire_department\nHot Meals\nac_unit\nCold Meals\ncookie\nSnacks\nlocal_cafe\nBeverages\nicecream\nDesserts\nbolt\nSpecials\nMEAL OF THE DAY\nGLUTEN-FREE\nLOW-SODIUM\nHOT MEALS\nGrilled Chicken\n\nHerb-marinated grilled chicken breast\n\n350 Calories\n$5.50\nadd\nCustomize\necoVEGETARIAN\nCOLD MEALS\nCaesar Salad\n\nFresh romaine lettuce with parmesan\n\n280 Calories\n$4.50\nadd\nCustomize\necoVEGETARIAN\nSNACKS\nChocolate Chip Cookie\n\nSoft-baked cookie with dark chocolate chips\n\n180 Calories\n$1.50\nadd\nCustomize\nspaVEGAN\nGLUTEN-FREE\nLOW-SODIUM\nBEVERAGES\nOrange Juice\n\nFreshly squeezed orange juice\n\n120 Calories\n$2.00\nadd\nCustomize\necoVEGETARIAN\nDESSERTS\nChocolate Brownie\n\nRich fudge brownie with walnuts\n\n320 Calories\n$2.50\nadd\nCustomize\nTEMPORARILY UNAVAILABLE\nLOW-SUGAR\nHOT MEALS\nBeef Noodle Soup\n\nHand-pulled noodles in beef broth\n\n480 Calories\n$6.00\nadd\nLIMITED AVAILABILITY\nspaVEGAN\nGLUTEN-FREE\nLOW-SODIUM\nCOLD MEALS\nFruit Cup\n\nSeasonal fresh fruit assortment\n\n90 Calories\n$3.00\nadd\nCustomize\nGLUTEN-FREE\nLOW-SODIUM\nBEVERAGES\nMilk\n\nFresh whole milk\n\n150 Calories\n$1.50\nadd\nCustomize\nspaVEGAN\nLOW-FAT\nCOLD MEALS\nVeggie Wrap\n\nWhole wheat wrap with mixed vegeta"
+  },
+  "menuAfterAdd": {
+    "url": "http://127.0.0.1:3000/menu",
+    "htmlClasses": "viewport-phone orientation-portrait input-precision viewport-compact layout-stack light",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "overflowX": false,
+    "visibleBrokenImages": [],
+    "smallTargets": [],
+    "menuCards": 10,
+    "summary": null,
+    "suggestions": null,
+    "items": null,
+    "main": null,
+    "summaryOverlapsSuggestions": false,
+    "summaryOverlapArea": 0,
+    "textSample": "expand_more\nshopping_cart\n1\nsearch\ngrid_view\nAll\nbreakfast_dining\nBreakfast\nlocal_fire_department\nHot Meals\nac_unit\nCold Meals\ncookie\nSnacks\nlocal_cafe\nBeverages\nicecream\nDesserts\nbolt\nSpecials\nMEAL OF THE DAY\nGLUTEN-FREE\nLOW-SODIUM\nHOT MEALS\nGrilled Chicken\n\nHerb-marinated grilled chicken breast\n\n350 Calories\n$5.50\nadd\nCustomize\necoVEGETARIAN\nCOLD MEALS\nCaesar Salad\n\nFresh romaine lettuce with parmesan\n\n280 Calories\n$4.50\nadd\nCustomize\necoVEGETARIAN\nSNACKS\nChocolate Chip Cookie\n\nSoft-baked cookie with dark chocolate chips\n\n180 Calories\n$1.50\nadd\nCustomize\nspaVEGAN\nGLUTEN-FREE\nLOW-SODIUM\nBEVERAGES\nOrange Juice\n\nFreshly squeezed orange juice\n\n120 Calories\n$2.00\nadd\nCustomize\necoVEGETARIAN\nDESSERTS\nChocolate Brownie\n\nRich fudge brownie with walnuts\n\n320 Calories\n$2.50\nadd\nCustomize\nTEMPORARILY UNAVAILABLE\nLOW-SUGAR\nHOT MEALS\nBeef Noodle Soup\n\nHand-pulled noodles in beef broth\n\n480 Calories\n$6.00\nadd\nLIMITED AVAILABILITY\nspaVEGAN\nGLUTEN-FREE\nLOW-SODIUM\nCOLD MEALS\nFruit Cup\n\nSeasonal fresh fruit assortment\n\n90 Calories\n$3.00\nadd\nCustomize\nGLUTEN-FREE\nLOW-SODIUM\nBEVERAGES\nMilk\n\nFresh whole milk\n\n150 Calories\n$1.50\nadd\nCustomize\nspaVEGAN\nLOW-FAT\nCOLD MEALS\nVeggie Wrap\n\nWhole wheat wrap w"
+  },
+  "cartMetrics": {
+    "url": "http://127.0.0.1:3000/cart",
+    "htmlClasses": "viewport-phone orientation-portrait input-precision viewport-compact layout-stack light",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "overflowX": false,
+    "visibleBrokenImages": [],
+    "smallTargets": [],
+    "menuCards": 0,
+    "summary": {
+      "top": 514,
+      "left": 0,
+      "right": 390,
+      "bottom": 844,
+      "width": 390,
+      "height": 330
+    },
+    "suggestions": {
+      "top": 347.828125,
+      "left": 14,
+      "right": 376,
+      "bottom": 683.5,
+      "width": 362,
+      "height": 335.671875
+    },
+    "items": {
+      "top": 172,
+      "left": 14,
+      "right": 376,
+      "bottom": 323.828125,
+      "width": 362,
+      "height": 151.828125
+    },
+    "main": {
+      "top": 152,
+      "left": 0,
+      "right": 390,
+      "bottom": 844,
+      "width": 390,
+      "height": 692
+    },
+    "summaryOverlapsSuggestions": true,
+    "summaryOverlapArea": 61359,
+    "textSample": "YOUR CART\narrow_back\nexpand_more\nshopping_cart\n1\n1 item\ndelete\nClear Cart\nedit\nEdit\ndelete\nRemove\nGrilled Chicken\nREGULAR\nremove\n1\nadd\nUSD 5,50\nCOMPLETE YOUR MEAL\nOrange Juice\nUSD 2\nChocolate Brownie\nUSD 2,50\nChocolate Chip Cookie\nUSD 1,50\nSubtotal\nUSD 5,50\nTax\nUSD 1\nTotal\nUSD 6,50\nadd_circle\nAdd More Items\nshopping_cart_checkout\nProceed to Payment"
+  },
+  "logs": [
+    {
+      "type": "debug",
+      "text": "[vite] connecting..."
+    },
+    {
+      "type": "debug",
+      "text": "[vite] connected."
+    },
+    {
+      "type": "log",
+      "text": "%cssr:success%c Vite server hmr 5 files \n      background: #2ecc71;\n      border-radius: 0.5em;\n      color: white;\n      font-weight: bold;\n      padding: 2px 0.5em;\n      in 0.002ms \n  at vite_node_entry_default (/node_modules/.pnpm/@nuxt+vite-builder@3.21.6_@_930f8d81f465ffca0250e49c12f67716/node_modules/@nuxt/vite-builder/dist/vite-node-entry.mjs)\n  at process.processTicksAndRejections (node:internal/process/task_queues)\n  at async Object.renderToString (/node_modules/.pnpm/vue-bundle-renderer@2.2.0/node_modules/vue-bundle-renderer/dist/runtime.mjs)\n"
+    },
+    {
+      "type": "info",
+      "text": "<Suspense> is an experimental feature and its API will likely change."
+    },
+    {
+      "type": "warning",
+      "text": "[Vue warn] Set operation on key \"value\" failed: target is readonly. RefImpl"
+    }
+  ]
+}

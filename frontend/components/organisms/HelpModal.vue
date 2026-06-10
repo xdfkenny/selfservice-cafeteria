@@ -143,10 +143,12 @@ const emergencyContacts = [
 
 .help-hero,
 .help-card {
-  border: 1px solid rgba(209, 197, 180, 0.92);
+  border: none;
   border-radius: 30px;
   background: rgba(255, 251, 244, 0.94);
-  box-shadow: var(--kiosk-shadow-soft);
+  box-shadow:
+    0 0 0 1px rgba(209, 197, 180, 0.92),
+    var(--kiosk-shadow-soft);
 }
 
 .help-hero {
@@ -246,7 +248,7 @@ const emergencyContacts = [
   padding: 16px 18px;
   border-radius: 22px;
   background: rgba(255, 253, 248, 0.98);
-  border: 1px solid rgba(209, 197, 180, 0.82);
+  box-shadow: 0 0 0 1px rgba(209, 197, 180, 0.82);
 }
 
 .help-contact-row strong,
@@ -292,18 +294,21 @@ const emergencyContacts = [
   font-weight: 800;
 }
 
-:global(html.layout-stack) .help-hero,
-:global(html.layout-stack) .help-grid,
-:global(html.viewport-phone) .help-hero,
-:global(html.viewport-phone) .help-grid,
-:global(html.viewport-compact) .help-hero,
-:global(html.viewport-compact) .help-grid {
+</style>
+
+<style>
+html.layout-stack .help-hero,
+html.layout-stack .help-grid,
+html.viewport-phone .help-hero,
+html.viewport-phone .help-grid,
+html.viewport-compact .help-hero,
+html.viewport-compact .help-grid {
   grid-template-columns: 1fr;
 }
 
-:global(html.layout-stack) .help-scene,
-:global(html.viewport-phone) .help-scene,
-:global(html.viewport-compact) .help-scene {
+html.layout-stack .help-scene,
+html.viewport-phone .help-scene,
+html.viewport-compact .help-scene {
   padding:
     calc(var(--kiosk-safe-top) + 16px)
     calc(var(--kiosk-safe-right) + 16px)
@@ -311,9 +316,9 @@ const emergencyContacts = [
     calc(var(--kiosk-safe-left) + 16px);
 }
 
-:global(html.layout-stack) .help-contact-row,
-:global(html.viewport-phone) .help-contact-row,
-:global(html.viewport-compact) .help-contact-row {
+html.layout-stack .help-contact-row,
+html.viewport-phone .help-contact-row,
+html.viewport-compact .help-contact-row {
   align-items: flex-start;
   flex-direction: column;
 }

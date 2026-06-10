@@ -1,31 +1,45 @@
-import { defineNuxtRouteMiddleware, navigateTo } from '#imports'
+import { defineNuxtRouteMiddleware, navigateTo, useRequestHeaders, useState } from '#imports'
 
 const PUBLIC_ADMIN_ROUTES = ['/admin/login']
-
-let sessionCache: { ok: boolean; expiresAt: number } | null = null
+const SESSION_CACHE_TTL_MS = 5000
 
 export default defineNuxtRouteMiddleware(async (to: any) => {
-  // Skip auth check for public admin pages
+  const sessionCache = useState<{ ok: boolean; expiresAt: number } | null>('admin-session-cache', () => null)
+
   if (PUBLIC_ADMIN_ROUTES.includes(to.path)) return
 
-  // Fast-path: cached session (5s TTL) avoids an HTTP round-trip on every
-  // client-side navigation while still being reactive to session expiry.
-  if (sessionCache && Date.now() < sessionCache.expiresAt) {
-    if (!sessionCache.ok) {
-      return navigateTo({
-        path: '/admin/login',
-        query: { redirect: to.fullPath },
-      })
-    }
+  // Keep a short-lived client cache so normal admin navigation does not hammer
+  // the auth endpoint, but avoid sharing auth state through module scope.
+  if (import.meta.client && sessionCache.value?.ok && Date.now() < sessionCache.value.expiresAt) {
     return
   }
 
-  // Lightweight API check — verifies the httpOnly cookie server-side.
   try {
-    await $fetch('/api/admin/auth/me', { method: 'GET' })
-    sessionCache = { ok: true, expiresAt: Date.now() + 5000 }
-  } catch {
-    sessionCache = { ok: false, expiresAt: Date.now() + 5000 }
+    await $fetch('/api/admin/auth/me', {
+      method: 'GET',
+      headers: import.meta.server ? useRequestHeaders(['cookie']) : undefined,
+    })
+
+    sessionCache.value = {
+      ok: true,
+      expiresAt: Date.now() + SESSION_CACHE_TTL_MS,
+    }
+  } catch (error: any) {
+    sessionCache.value = null
+
+    const statusCode = Number(
+      error?.statusCode
+      ?? error?.response?.status
+      ?? error?.data?.statusCode
+      ?? 0,
+    )
+
+    // During dev-server rebuilds and transient HMR turbulence, do not eject
+    // the user unless the server explicitly confirms the session is gone.
+    if (statusCode !== 401) {
+      return
+    }
+
     return navigateTo({
       path: '/admin/login',
       query: { redirect: to.fullPath },

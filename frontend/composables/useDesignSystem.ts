@@ -1,21 +1,27 @@
 /**
- * McDonald's Kiosk Design System - Composable
+ * Self-Service Cafeteria Kiosk Design System - Composable
  * Provides design tokens matching the specification
  */
 
 export const KIOSK_DESIGN_TOKENS = {
   colors: {
     primary: {
-      warmEmber: '#FF8C42',
-      paleGold: '#FFF275',
-      stoneGray: '#5C6D70',
-      darkSlate: '#484A47',
+      panel: '#146e68',
+      panelDeep: '#103f3c',
+      ember: '#FF8C42',
+      emberStrong: '#c2410c',
+      gold: '#FFF275',
+      goldStrong: '#ffbc0d',
+      stone: '#5C6D70',
+      slate: '#484A47',
     },
     semantic: {
-      success: '#56A3A6',
-      warning: '#FF8C42',
+      success: '#2d9f63',
+      warning: '#ff8c42',
       error: '#D50000',
-      info: '#5C6D70',
+      info: '#60737c',
+      lime: '#b7ff45',
+      danger: '#d50000',
     },
     darkMode: {
       background: '#121212',
@@ -27,7 +33,8 @@ export const KIOSK_DESIGN_TOKENS = {
 
   typography: {
     fontFamily: {
-      primary: 'Speedee, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+      primary: 'Manrope, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+      display: 'Barlow Condensed, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
       fallback: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
       monospace: 'SF Mono, Monaco, "Cascadia Code", monospace',
     },
@@ -36,7 +43,7 @@ export const KIOSK_DESIGN_TOKENS = {
       displayL: { size: '36px', lineHeight: '44px', weight: '700' },
       displayM: { size: '28px', lineHeight: '36px', weight: '600' },
       bodyL: { size: '20px', lineHeight: '28px', weight: '400' },
-      bodyM: { size: '16px', lineHeight: '24px', weight: '400' },
+      bodyM: { size: '18px', lineHeight: '28px', weight: '400' },
       bodyS: { size: '14px', lineHeight: '20px', weight: '400' },
       label: { size: '12px', lineHeight: '16px', weight: '600' },
     },
@@ -73,16 +80,16 @@ export const KIOSK_DESIGN_TOKENS = {
   },
 
   shadows: {
-    level1: '0 1px 3px rgba(0,0,0,0.08)',
-    level2: '0 4px 12px rgba(0,0,0,0.12)',
-    level3: '0 8px 24px rgba(0,0,0,0.16)',
-    level4: '0 16px 48px rgba(0,0,0,0.20)',
+    level1: '0 1px 3px rgba(24,23,19,0.08)',
+    level2: '0 4px 12px rgba(24,23,19,0.12)',
+    level3: '0 8px 24px rgba(24,23,19,0.16)',
+    level4: '0 16px 48px rgba(24,23,19,0.20)',
   },
 
   borderRadius: {
     small: '8px',
-    medium: '16px',
-    large: '24px',
+    medium: '22px',
+    large: '28px',
     pill: '9999px',
   },
 
@@ -90,15 +97,16 @@ export const KIOSK_DESIGN_TOKENS = {
     timing: {
       instant: '0ms',
       micro: '100ms',
-      fast: '200ms',
-      standard: '300ms',
-      slow: '500ms',
+      fast: '150ms',
+      standard: '250ms',
+      slow: '400ms',
+      emphasis: '600ms',
       ambient: '3000-8000ms',
     },
     easing: {
-      easeOutExpo: 'cubic-bezier(0.16, 1, 0.3, 1)',
-      easeInOutQuint: 'cubic-bezier(0.86, 0, 0.07, 1)',
-      spring: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+      spring: 'cubic-bezier(0.22, 1, 0.36, 1)',
+      springBouncy: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+      outExpo: 'cubic-bezier(0.16, 1, 0.3, 1)',
       linear: 'linear',
     },
   },
@@ -154,7 +162,7 @@ export function useDesignSystem() {
     return tokens.motion.timing[speed]
   }
 
-  function getEasing(type: 'easeOutExpo' | 'easeInOutQuint' | 'spring' | 'linear') {
+  function getEasing(type: 'spring' | 'springBouncy' | 'outExpo' | 'linear') {
     return tokens.motion.easing[type]
   }
 

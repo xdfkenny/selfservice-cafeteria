@@ -76,7 +76,7 @@ const progressColor = computed(() => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: opacity 0.3s ease;
+  transition: opacity var(--duration-normal) var(--ease-out-expo);
 }
 
 .countdown-timer :deep(.el-progress__text) {

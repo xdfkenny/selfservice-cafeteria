@@ -156,16 +156,46 @@ pnpm dist
 
 The launcher supervises `frontend/scripts/start-production.mjs`, writes default local config to `frontend/config/.env.local` in development or the packaged kiosk resource directory in production, and stores mutable data under Electron `userData/runtime` unless `KIOSK_DATA_ROOT` is set.
 
+Signed release builds use Electron Builder. Tag pushes matching `v*` and manual dispatches run `.github/workflows/electron-builder-release.yml`, which applies the tag/manual version to `installer/package.json`, verifies signing/update secrets, builds the frontend, and publishes a signed draft installer through `pnpm run dist:publish`.
+
 Echoo's public driver packages were used as architecture references only. Their source is marked `UNLICENSED`, so this repository implements its own driver readiness catalog and keeps payment processing inside the server API.
+
+## CI And Release Governance
+
+Pull requests and protected branches should require the `CI / Frontend quality gates` and `CI / Installer quality gates` jobs before merge. The installer job depends on the frontend gate and then builds the same Nuxt output that will be packaged, so a broken kiosk build cannot be shipped by the launcher job.
+
+Recommended repository rules:
+
+1. Protect `main` and `master`; require pull requests, at least one approving review, and current required status checks.
+2. Require the GitHub checks `Frontend quality gates` and `Installer quality gates` from `.github/workflows/ci.yml`.
+3. If GitLab mirrors are used, require `frontend_quality` and `installer_quality`; the installer job requires a Windows runner tagged `windows`.
+4. Restrict release tag creation to maintainers. Signed installer publishing runs only from `v*` tags or manual dispatch.
+5. Store release secrets in the CI secret store, not in the repo: `WIN_CSC_LINK`, `WIN_CSC_KEY_PASSWORD`, and the GitHub release token used by Electron Builder.
+6. Enable manual approval for release environments when publishing outside a test channel.
+
+Check the GitHub-side prerequisites before a signed release:
+
+```sh
+node scripts/check-release-governance.mjs xdfkenny/selfservice-cafeteria
+```
+
+This preflight verifies the release workflows exist, required signing secrets are configured, and the default branch requires the frontend and installer quality gates.
 
 ## Release Checklist
 
 Before publishing a release:
 
-1. Run `cd frontend && pnpm test`.
+1. Run `cd frontend && pnpm lint`, then confirm lint made no edits.
 2. Run `cd frontend && pnpm typecheck`.
-3. Run `cd frontend && pnpm build`.
-4. Run `cd installer && pnpm typecheck`.
-5. Run `cd installer && pnpm build`.
-6. Package with `cd installer && pnpm dist`.
-7. Install on a clean or simulated-clean user profile and confirm the launcher starts the kiosk, reports Verifone/printer status, and keeps mutable data under the configured data root.
+3. Run `cd frontend && pnpm test`.
+4. Run `cd frontend && pnpm build`.
+5. Run `cd frontend && pnpm audit:build`. CI uses `BUILD_AUDIT_MAX_SERVER_MB=90`; adjust the budget only after reviewing `pnpm analyze:build`.
+6. Run `cd frontend && pnpm docs:api`, then confirm `frontend/docs/API.md` is up to date.
+7. Run `cd installer && pnpm lint`.
+8. Run `cd installer && pnpm typecheck`.
+9. Run `cd installer && pnpm test`.
+10. Run `cd installer && pnpm build`.
+11. For unsigned local packaging, run `cd installer && pnpm dist`.
+12. Run `node scripts/check-release-governance.mjs xdfkenny/selfservice-cafeteria`.
+13. For signed release packaging, set `ELECTRON_BUILDER_CHANNEL`, `GH_TOKEN` or `GITHUB_TOKEN`, `WIN_CSC_LINK`, and `WIN_CSC_KEY_PASSWORD`, then run `cd installer && pnpm run dist:publish`.
+14. Install on a clean or simulated-clean user profile and confirm the launcher starts the kiosk, reports Verifone/printer status, and keeps mutable data under the configured data root.

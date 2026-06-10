@@ -3,12 +3,22 @@
     <section v-if="activeOrder" class="confirmation-screen__content">
       <!-- Order Number Panel (40%) -->
       <div class="confirmation-screen__number-panel">
-        <div class="confirmation-screen__success-mark">
-          <KioskIcon name="check_circle" size="xl" tone="success" :filled="true" />
+        <div class="confirmation-screen__success-container">
+          <div class="confirmation-screen__success-mark animate-success-pop">
+            <KioskIcon name="check_circle" size="xl" tone="success" :filled="true" />
+          </div>
+          <div aria-hidden="true" class="confirmation-screen__confetti">
+            <span class="confetti-piece" style="--hue: 140; --fall-distance: 80px; --spin: 180deg; --delay: 0.1s" />
+            <span class="confetti-piece" style="--hue: 200; --fall-distance: 100px; --spin: 240deg; --delay: 0.2s" />
+            <span class="confetti-piece" style="--hue: 50; --fall-distance: 70px; --spin: 300deg; --delay: 0.15s" />
+            <span class="confetti-piece" style="--hue: 340; --fall-distance: 90px; --spin: 200deg; --delay: 0.25s" />
+            <span class="confetti-piece" style="--hue: 170; --fall-distance: 110px; --spin: 160deg; --delay: 0.3s" />
+            <span class="confetti-piece" style="--hue: 30; --fall-distance: 85px; --spin: 280deg; --delay: 0.12s" />
+          </div>
         </div>
 
         <span class="confirmation-screen__eyebrow">{{ t('success.title') }}</span>
-        <h1>{{ orderNumber }}</h1>
+        <h1 class="animate-number-pop">{{ orderNumber }}</h1>
         <p>{{ t('success.subtitle') }}</p>
 
         <!-- Order Status Visualization -->
@@ -35,7 +45,7 @@
       </div>
 
       <!-- Details Panel -->
-      <aside class="confirmation-screen__details">
+      <aside class="confirmation-screen__details stagger-children-fast">
         <!-- Pickup Info -->
         <section class="confirmation-card confirmation-card--pickup">
           <KioskIcon name="storefront" size="lg" tone="primary" :filled="true" />
@@ -306,6 +316,13 @@ await hydrateConfirmation()
   text-align: center;
 }
 
+.confirmation-screen__success-container {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .confirmation-screen__success-mark,
 .confirmation-screen__empty-icon {
   display: inline-flex;
@@ -315,6 +332,24 @@ await hydrateConfirmation()
   height: 132px;
   border-radius: 999px;
   background: rgba(45, 159, 99, 0.13);
+}
+
+.confirmation-screen__confetti {
+  position: absolute;
+  inset: -40px;
+  pointer-events: none;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: hsl(var(--hue, 140), 70%, 55%);
+  opacity: 0;
+  animation: confetti-piece 1s var(--ease-out-expo) var(--delay, 0s) both;
 }
 
 .confirmation-screen__eyebrow {
@@ -450,7 +485,7 @@ await hydrateConfirmation()
   color: var(--kiosk-text);
   font-weight: 1000;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all 0.2s var(--ease-spring);
 }
 
 .confirmation-screen__receipt-button:hover {
@@ -472,7 +507,7 @@ await hydrateConfirmation()
   background: none;
   color: rgba(92, 109, 112, 0.3);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all 0.15s var(--ease-spring);
 }
 
 .confirmation-screen__star.is-filled {
@@ -527,9 +562,12 @@ await hydrateConfirmation()
   }
 }
 
-:global(html.layout-stack) .confirmation-screen__content,
-:global(html.viewport-phone) .confirmation-screen__content,
-:global(html.viewport-compact) .confirmation-screen__content {
+</style>
+
+<style>
+html.layout-stack .confirmation-screen__content,
+html.viewport-phone .confirmation-screen__content,
+html.viewport-compact .confirmation-screen__content {
   grid-template-columns: 1fr;
   padding:
     calc(var(--kiosk-safe-top) + 18px)
@@ -538,26 +576,26 @@ await hydrateConfirmation()
     calc(var(--kiosk-safe-left) + 14px);
 }
 
-:global(html.layout-stack) .confirmation-screen h1 {
+html.layout-stack .confirmation-screen h1 {
   font-size: clamp(5rem, 30vw, 10rem);
 }
 
-:global(html.layout-stack) .confirmation-card,
-:global(html.viewport-phone) .confirmation-card,
-:global(html.viewport-compact) .confirmation-card {
+html.layout-stack .confirmation-card,
+html.viewport-phone .confirmation-card,
+html.viewport-compact .confirmation-card {
   align-items: flex-start;
   flex-direction: column;
 }
 
-:global(html.layout-stack) .confirmation-screen__receipt-actions,
-:global(html.viewport-phone) .confirmation-screen__receipt-actions,
-:global(html.viewport-compact) .confirmation-screen__receipt-actions {
+html.layout-stack .confirmation-screen__receipt-actions,
+html.viewport-phone .confirmation-screen__receipt-actions,
+html.viewport-compact .confirmation-screen__receipt-actions {
   grid-template-columns: 1fr;
 }
 
-:global(html.layout-stack) .confirmation-screen__footer,
-:global(html.viewport-phone) .confirmation-screen__footer,
-:global(html.viewport-compact) .confirmation-screen__footer {
+html.layout-stack .confirmation-screen__footer,
+html.viewport-phone .confirmation-screen__footer,
+html.viewport-compact .confirmation-screen__footer {
   align-items: stretch;
   flex-direction: column;
 }

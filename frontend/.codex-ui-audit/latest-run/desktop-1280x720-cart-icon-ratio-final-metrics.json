@@ -1,0 +1,244 @@
+{
+  "url": "http://localhost:3000/cart",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "scroll": {
+    "width": 1280,
+    "clientWidth": 1280,
+    "overflowX": false
+  },
+  "brokenImages": [],
+  "smallTargets": [],
+  "ratios": [
+    {
+      "glyph": "arrow_back",
+      "label": "Back",
+      "isInteractive": true,
+      "targetTag": "button",
+      "targetClass": "kiosk-header__back kiosk-touch-target",
+      "iconRect": {
+        "x": 1053,
+        "y": 40,
+        "width": 20,
+        "height": 20
+      },
+      "targetRect": {
+        "x": 1038,
+        "y": 25,
+        "width": 50,
+        "height": 50
+      },
+      "ratioMin": 0.4,
+      "ratioMax": 0.4
+    },
+    {
+      "glyph": "shopping_cart",
+      "label": "Your Cart",
+      "isInteractive": true,
+      "targetTag": "button",
+      "targetClass": "kiosk-header__cart kiosk-touch-target",
+      "iconRect": {
+        "x": 1210,
+        "y": 38,
+        "width": 24,
+        "height": 24
+      },
+      "targetRect": {
+        "x": 1192,
+        "y": 20,
+        "width": 60,
+        "height": 60
+      },
+      "ratioMin": 0.4,
+      "ratioMax": 0.4
+    },
+    {
+      "glyph": "remove",
+      "label": "remove",
+      "isInteractive": true,
+      "targetTag": "button",
+      "targetClass": "cart-item__qty-btn",
+      "iconRect": {
+        "x": 175,
+        "y": 277.83,
+        "width": 18,
+        "height": 18
+      },
+      "targetRect": {
+        "x": 160,
+        "y": 262.83,
+        "width": 48,
+        "height": 48
+      },
+      "ratioMin": 0.375,
+      "ratioMax": 0.375
+    },
+    {
+      "glyph": "add",
+      "label": "add",
+      "isInteractive": true,
+      "targetTag": "button",
+      "targetClass": "cart-item__qty-btn",
+      "iconRect": {
+        "x": 250.17,
+        "y": 277.83,
+        "width": 18,
+        "height": 18
+      },
+      "targetRect": {
+        "x": 235.17,
+        "y": 262.83,
+        "width": 48,
+        "height": 48
+      },
+      "ratioMin": 0.375,
+      "ratioMax": 0.375
+    },
+    {
+      "glyph": "expand_more",
+      "label": "Language",
+      "isInteractive": true,
+      "targetTag": "button",
+      "targetClass": "kiosk-header__language kiosk-touch-target el-tooltip__trigger el-tooltip__trigger",
+      "iconRect": {
+        "x": 1147,
+        "y": 41,
+        "width": 18,
+        "height": 18
+      },
+      "targetRect": {
+        "x": 1100,
+        "y": 25,
+        "width": 80,
+        "height": 50
+      },
+      "ratioMin": 0.36,
+      "ratioMax": 0.225
+    },
+    {
+      "glyph": "add_circle",
+      "label": "add_circleAdd More Items",
+      "isInteractive": true,
+      "targetTag": "button",
+      "targetClass": "el-button el-button--default el-button--large is-round kiosk-btn kiosk-btn--secondary kiosk-btn--large kiosk-btn--ripple",
+      "iconRect": {
+        "x": 942,
+        "y": 540,
+        "width": 20,
+        "height": 20
+      },
+      "targetRect": {
+        "x": 915,
+        "y": 519,
+        "width": 213.25,
+        "height": 62
+      },
+      "ratioMin": 0.323,
+      "ratioMax": 0.094
+    },
+    {
+      "glyph": "delete",
+      "label": "delete Clear Cart",
+      "isInteractive": true,
+      "targetTag": "button",
+      "targetClass": "cart-screen__clear",
+      "iconRect": {
+        "x": 87.33,
+        "y": 118,
+        "width": 18,
+        "height": 18
+      },
+      "targetRect": {
+        "x": 66.33,
+        "y": 99,
+        "width": 149.33,
+        "height": 56
+      },
+      "ratioMin": 0.321,
+      "ratioMax": 0.121
+    },
+    {
+      "glyph": "shopping_cart_checkout",
+      "label": "shopping_cart_checkoutProceed to Payment",
+      "isInteractive": true,
+      "targetTag": "button",
+      "targetClass": "el-button el-button--primary el-button--large is-round kiosk-btn kiosk-btn--primary kiosk-btn--xlarge kiosk-btn--ripple",
+      "iconRect": {
+        "x": 950,
+        "y": 620,
+        "width": 22,
+        "height": 22
+      },
+      "targetRect": {
+        "x": 915,
+        "y": 593,
+        "width": 305.48,
+        "height": 76
+      },
+      "ratioMin": 0.289,
+      "ratioMax": 0.072
+    },
+    {
+      "glyph": "edit",
+      "label": "edit Edit",
+      "isInteractive": true,
+      "targetTag": "button",
+      "targetClass": "cart-item__action cart-item__action--edit",
+      "iconRect": {
+        "x": 701,
+        "y": 225.77,
+        "width": 18,
+        "height": 18
+      },
+      "targetRect": {
+        "x": 660,
+        "y": 175,
+        "width": 100,
+        "height": 151.83
+      },
+      "ratioMin": 0.18,
+      "ratioMax": 0.119
+    },
+    {
+      "glyph": "delete",
+      "label": "delete Remove",
+      "isInteractive": true,
+      "targetTag": "button",
+      "targetClass": "cart-item__action cart-item__action--remove",
+      "iconRect": {
+        "x": 801,
+        "y": 225.77,
+        "width": 18,
+        "height": 18
+      },
+      "targetRect": {
+        "x": 760,
+        "y": 175,
+        "width": 100,
+        "height": 151.83
+      },
+      "ratioMin": 0.18,
+      "ratioMax": 0.119
+    }
+  ],
+  "console": [
+    {
+      "type": "debug",
+      "text": "[vite] connecting..."
+    },
+    {
+      "type": "debug",
+      "text": "[vite] connected."
+    },
+    {
+      "type": "log",
+      "text": "%cssr:success%c Vite server hmr 4 files \n      background: #2ecc71;\n      border-radius: 0.5em;\n      color: white;\n      font-weight: bold;\n      padding: 2px 0.5em;\n      in 0.004ms \n  at vite_node_entry_default (/node_modules/.pnpm/@nuxt+vite-builder@3.21.6_@_930f8d81f465ffca0250e49c12f67716/node_modules/@nuxt/vite-builder/dist/vite-node-entry.mjs)\n  at process.processTicksAndRejections (node:internal/process/task_queues)\n  at async Object.renderToString (/node_modules/.pnpm/vue-bundle-renderer@2.2.0/node_modules/vue-bundle-renderer/dist/runtime.mjs)\n"
+    },
+    {
+      "type": "info",
+      "text": "<Suspense> is an experimental feature and its API will likely change."
+    }
+  ]
+}

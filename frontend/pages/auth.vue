@@ -39,12 +39,29 @@
     </div>
 
     <div v-else-if="step === 'face'" class="auth-stage auth-stage--scene">
-      <FaceScanInterface
-        :state="faceState"
-        @scanned="onFaceScanned"
-        @cancel="handleCancel"
+      <KioskErrorBoundary
+        :reset-key="authFaceBoundaryKey"
+        :eyebrow="t('auth.faceScan.title')"
+        :title="t('recovery.face.title')"
+        :description="t('recovery.face.description')"
+        :retry-label="t('recovery.actions.retryScan')"
+        :secondary-label="t('recovery.actions.useStudentId')"
+        secondary-icon="badge"
+        :staff-label="t('help.callStaff')"
+        @reset="resetAuthFaceScan"
+        @secondary="goToManual"
         @staff-help="helpVisible = true"
-      />
+        @captured="handleBoundaryCaptured('auth-face', $event)"
+      >
+        <FaceScanInterface
+          :key="authFaceBoundaryKey"
+          :state="faceState"
+          @scanned="onFaceScanned"
+          @cancel="handleCancel"
+          @manual="goToManual"
+          @staff-help="helpVisible = true"
+        />
+      </KioskErrorBoundary>
     </div>
 
     <div v-else-if="step === 'manual'" class="auth-stage animate-slide-in-up">
@@ -56,8 +73,9 @@
         </div>
 
         <div class="auth-card__field">
-          <label class="auth-card__label">{{ t('auth.faceScan.enterId') }}</label>
+          <label class="auth-card__label" for="auth-manual-input">{{ t('auth.faceScan.enterId') }}</label>
           <KioskInput
+            id="auth-manual-input"
             v-model="manualUserId"
             prefix-icon="badge"
             :placeholder="t('auth.manual.studentIdPlaceholder')"
@@ -66,7 +84,7 @@
           />
         </div>
 
-        <p v-if="manualLookupError" class="auth-card__error">{{ manualLookupError }}</p>
+        <p v-if="manualLookupError" class="auth-card__error" role="alert" aria-live="polite">{{ manualLookupError }}</p>
 
         <div class="auth-card__actions">
           <KioskButton variant="secondary" size="large" icon="arrow_back" @click="resetAuth">
@@ -134,16 +152,32 @@
         </div>
       </section>
 
-      <PinKeypad
-        ref="pinKeypadRef"
-        :min-digits="4"
-        :max-digits="6"
-        :current-attempts="authStore.pinAttempts"
-        :max-attempts="3"
-        @complete="onPinComplete"
-        @back="step = 'review'"
-        @lockout="step = 'locked'"
-      />
+      <KioskErrorBoundary
+        :reset-key="authPinBoundaryKey"
+        :eyebrow="t('checkout.steps.verify')"
+        :title="t('recovery.checkout.title')"
+        :description="t('recovery.checkout.description')"
+        :retry-label="t('recovery.actions.retryPin')"
+        :secondary-label="t('common.back')"
+        secondary-icon="arrow_back"
+        :staff-label="t('help.callStaff')"
+        @reset="resetAuthPin"
+        @secondary="step = 'review'"
+        @staff-help="helpVisible = true"
+        @captured="handleBoundaryCaptured('auth-pin', $event)"
+      >
+        <PinKeypad
+          :key="authPinBoundaryKey"
+          ref="pinKeypadRef"
+          :min-digits="4"
+          :max-digits="6"
+          :current-attempts="authStore.pinAttempts"
+          :max-attempts="3"
+          @complete="onPinComplete"
+          @back="step = 'review'"
+          @lockout="step = 'locked'"
+        />
+      </KioskErrorBoundary>
     </div>
 
     <div v-else-if="step === 'locked'" class="auth-stage animate-fade-in">
@@ -208,6 +242,8 @@ const userGrade = ref('')
 const userPhoto = ref('')
 const helpVisible = ref(false)
 const pinKeypadRef = ref<any>(null)
+const authFaceBoundaryKey = ref(0)
+const authPinBoundaryKey = ref(0)
 
 const isManualModeRoute = computed(() => {
   const mode = Array.isArray(route.query.mode) ? route.query.mode[0] : route.query.mode
@@ -347,6 +383,21 @@ function resetAuth() {
   userPhoto.value = ''
   faceState.value = 'scanning'
   step.value = 'choose'
+}
+
+function resetAuthFaceScan() {
+  faceState.value = 'scanning'
+  authFaceBoundaryKey.value++
+}
+
+function resetAuthPin() {
+  authPinBoundaryKey.value++
+}
+
+function handleBoundaryCaptured(surface: string, payload: { error: unknown; info: string }) {
+  if (import.meta.dev) {
+    console.error(`[AuthBoundary:${surface}]`, payload.info, payload.error)
+  }
 }
 
 function getPostLoginTarget() {
@@ -608,7 +659,7 @@ function getPostLoginTarget() {
   background: rgba(255, 251, 244, 0.96);
   color: var(--kiosk-text);
   cursor: pointer;
-  transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: transform var(--duration-fast) var(--ease-spring), border-color var(--duration-fast) var(--ease-spring), box-shadow var(--duration-fast) var(--ease-spring);
   text-align: center;
 }
 
@@ -637,34 +688,37 @@ function getPostLoginTarget() {
   line-height: 1.4;
 }
 
-:global(html.layout-stack) .auth-card__actions,
-:global(html.layout-stack) .review-card__actions,
-:global(html.layout-stack) .locked-card__actions,
-:global(html.viewport-phone) .auth-card__actions,
-:global(html.viewport-phone) .review-card__actions,
-:global(html.viewport-phone) .locked-card__actions,
-:global(html.viewport-compact) .auth-card__actions,
-:global(html.viewport-compact) .review-card__actions,
-:global(html.viewport-compact) .locked-card__actions {
+</style>
+
+<style>
+html.layout-stack .auth-card__actions,
+html.layout-stack .review-card__actions,
+html.layout-stack .locked-card__actions,
+html.viewport-phone .auth-card__actions,
+html.viewport-phone .review-card__actions,
+html.viewport-phone .locked-card__actions,
+html.viewport-compact .auth-card__actions,
+html.viewport-compact .review-card__actions,
+html.viewport-compact .locked-card__actions {
   flex-direction: column;
 }
 
-:global(html.layout-stack) .review-card__profile,
-:global(html.layout-stack) .review-card__balance,
-:global(html.layout-stack) .pin-band,
-:global(html.viewport-phone) .review-card__profile,
-:global(html.viewport-phone) .review-card__balance,
-:global(html.viewport-phone) .pin-band,
-:global(html.viewport-compact) .review-card__profile,
-:global(html.viewport-compact) .review-card__balance,
-:global(html.viewport-compact) .pin-band {
+html.layout-stack .review-card__profile,
+html.layout-stack .review-card__balance,
+html.layout-stack .pin-band,
+html.viewport-phone .review-card__profile,
+html.viewport-phone .review-card__balance,
+html.viewport-phone .pin-band,
+html.viewport-compact .review-card__profile,
+html.viewport-compact .review-card__balance,
+html.viewport-compact .pin-band {
   align-items: flex-start;
   flex-direction: column;
 }
 
-:global(html.layout-stack) .pin-band__amount,
-:global(html.viewport-phone) .pin-band__amount,
-:global(html.viewport-compact) .pin-band__amount {
+html.layout-stack .pin-band__amount,
+html.viewport-phone .pin-band__amount,
+html.viewport-compact .pin-band__amount {
   text-align: left;
 }
 </style>

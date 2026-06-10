@@ -1,4 +1,4 @@
-import { defineStore } from 'pinia'
+import { defineStore, skipHydrate } from 'pinia'
 import { ref, computed } from 'vue'
 import type { Product, Category } from 'shared/types/index'
 import { useProductService } from '~/composables/services/useProductService'
@@ -18,11 +18,17 @@ export const useProductStore = defineStore('product', () => {
   const searchQuery = ref<string>('')
   const activeFilters = ref<ProductFilters>({})
   const mealOfTheDay = ref<Product | null>(null)
+  const catalogStatus = skipHydrate(productService.catalogStatus)
 
   async function fetchProducts() {
-    products.value = await productService.getProducts()
-    categories.value = (await productService.getCategories()) as Category[]
-    mealOfTheDay.value = await productService.getMealOfTheDay()
+    const nextProducts = await productService.getProducts()
+    products.value = nextProducts
+    categories.value = Array.from(new Set(nextProducts.map(product => product.category))) as Category[]
+    mealOfTheDay.value = nextProducts.find(product => product.isMealOfTheDay)
+      ?? nextProducts.find(product => product.stock > 0 && product.category === 'hot-meals')
+      ?? nextProducts.find(product => product.stock > 0)
+      ?? nextProducts[0]
+      ?? null
   }
 
   function search(query: string) {
@@ -43,7 +49,8 @@ export const useProductStore = defineStore('product', () => {
   }
 
   async function fetchMealOfTheDay() {
-    mealOfTheDay.value = await productService.getMealOfTheDay()
+    mealOfTheDay.value = products.value.find(product => product.isMealOfTheDay)
+      ?? await productService.getMealOfTheDay()
   }
 
   const filteredProducts = computed(() => {
@@ -98,6 +105,7 @@ export const useProductStore = defineStore('product', () => {
     searchQuery,
     activeFilters,
     mealOfTheDay,
+    catalogStatus,
     fetchProducts,
     search,
     setFilter,

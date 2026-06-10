@@ -1,0 +1,3510 @@
+[
+  {
+    "name": "idle-1080x1920",
+    "viewport": {
+      "width": 1080,
+      "height": 1920
+    },
+    "logs": [
+      {
+        "type": "debug",
+        "text": "[vite] connecting..."
+      },
+      {
+        "type": "debug",
+        "text": "[vite] connected."
+      },
+      {
+        "type": "log",
+        "text": "%cssr:success%c Vite server hmr 2 files \n      background: #2ecc71;\n      border-radius: 0.5em;\n      color: white;\n      font-weight: bold;\n      padding: 2px 0.5em;\n      in 3570.273ms \n  at vite_node_entry_default (/node_modules/.pnpm/@nuxt+vite-builder@3.21.6_@_930f8d81f465ffca0250e49c12f67716/node_modules/@nuxt/vite-builder/dist/vite-node-entry.mjs)\n  at process.processTicksAndRejections (node:internal/process/task_queues)\n  at async Object.renderToString (/node_modules/.pnpm/vue-bundle-renderer@2.2.0/node_modules/vue-bundle-renderer/dist/runtime.mjs)\n"
+      },
+      {
+        "type": "info",
+        "text": "<Suspense> is an experimental feature and its API will likely change."
+      },
+      {
+        "type": "warning",
+        "text": "Failed to execute 'requestFullscreen' on 'Element': API can only be initiated by a user gesture."
+      },
+      {
+        "type": "log",
+        "text": "✨ %cNuxt DevTools %c Press Shift + Alt + D to open DevTools color: black; border-radius: 3px 0 0 3px; padding: 2px 2px 1px 10px; background: #00DC82 border-radius: 0 3px 3px 0; padding: 2px 10px 1px 2px; background: #00DC8220 "
+      }
+    ],
+    "metrics": {
+      "url": "http://127.0.0.1:3000/",
+      "title": "Cafetines Escolares Meriandes",
+      "htmlClasses": "viewport-tablet-portrait orientation-portrait input-touch layout-stack light",
+      "scrollWidth": 1080,
+      "clientWidth": 1080,
+      "scrollHeight": 1920,
+      "clientHeight": 1920,
+      "focusables": [
+        {
+          "tag": "BUTTON",
+          "text": "support_agentNeed Help?",
+          "aria": "Need Help?",
+          "role": "",
+          "disabled": false,
+          "w": 163,
+          "h": 50,
+          "x": 901,
+          "y": 18,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Tap to start ordering",
+          "aria": "Tap to start ordering",
+          "role": "",
+          "disabled": false,
+          "w": 455,
+          "h": 74,
+          "x": 313,
+          "y": 957,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "contrastHigh Contrast",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 176,
+          "h": 46,
+          "x": 303,
+          "y": 1856,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "format_sizeLarge Text",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 148,
+          "h": 46,
+          "x": 489,
+          "y": 1856,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "volume_offUnmute",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 130,
+          "h": 46,
+          "x": 647,
+          "y": 1856,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 30,
+          "h": 30,
+          "x": 483,
+          "y": 1881,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 30,
+          "h": 30,
+          "x": 567,
+          "y": 1881,
+          "visible": true
+        }
+      ],
+      "smallTargets": [
+        {
+          "tag": "BUTTON",
+          "text": "support_agentNeed Help?",
+          "aria": "Need Help?",
+          "role": "",
+          "disabled": false,
+          "w": 163,
+          "h": 50,
+          "x": 901,
+          "y": 18,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "contrastHigh Contrast",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 176,
+          "h": 46,
+          "x": 303,
+          "y": 1856,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "format_sizeLarge Text",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 148,
+          "h": 46,
+          "x": 489,
+          "y": 1856,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "volume_offUnmute",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 130,
+          "h": 46,
+          "x": 647,
+          "y": 1856,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 30,
+          "h": 30,
+          "x": 483,
+          "y": 1881,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 30,
+          "h": 30,
+          "x": 567,
+          "y": 1881,
+          "visible": true
+        }
+      ],
+      "headings": [],
+      "clickableNonButtons": [
+        {
+          "tag": "DIV",
+          "cls": "attractor-bg",
+          "text": ""
+        },
+        {
+          "tag": "DIV",
+          "cls": "attractor-bg__gradient animate-gradient-shift",
+          "text": ""
+        },
+        {
+          "tag": "DIV",
+          "cls": "attractor-bg__glow",
+          "text": ""
+        },
+        {
+          "tag": "DIV",
+          "cls": "attractor-bg__pattern",
+          "text": ""
+        },
+        {
+          "tag": "DIV",
+          "cls": "attractor-hero",
+          "text": "Tap to start ordering"
+        },
+        {
+          "tag": "DIV",
+          "cls": "attractor-logo animate-float",
+          "text": ""
+        }
+      ],
+      "visibleTextSample": "support_agent Need Help? TAP TO START ORDERING contrast High Contrast format_size Large Text volume_off Unmute 57 ms"
+    }
+  },
+  {
+    "name": "welcome-1080x1920",
+    "viewport": {
+      "width": 1080,
+      "height": 1920
+    },
+    "error": "TimeoutError: locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.attractor-start-button')\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" data-v-7df385b2=\"\" aria-label=\"Tap to start ordering\" class=\"attractor-start-button animate-pulse-guide\" data-v-inspector=\"components/organisms/IdleScreen.vue:78:9\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not stable\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not stable\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    9 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not stable\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 500ms\u001b[22m\n",
+    "logs": [
+      {
+        "type": "debug",
+        "text": "[vite] connecting..."
+      },
+      {
+        "type": "debug",
+        "text": "[vite] connected."
+      },
+      {
+        "type": "log",
+        "text": "%cssr:success%c Vite server hmr 1 files \n      background: #2ecc71;\n      border-radius: 0.5em;\n      color: white;\n      font-weight: bold;\n      padding: 2px 0.5em;\n      in 0.003ms \n  at vite_node_entry_default (/node_modules/.pnpm/@nuxt+vite-builder@3.21.6_@_930f8d81f465ffca0250e49c12f67716/node_modules/@nuxt/vite-builder/dist/vite-node-entry.mjs)\n  at process.processTicksAndRejections (node:internal/process/task_queues)\n  at async Object.renderToString (/node_modules/.pnpm/vue-bundle-renderer@2.2.0/node_modules/vue-bundle-renderer/dist/runtime.mjs)\n"
+      },
+      {
+        "type": "info",
+        "text": "<Suspense> is an experimental feature and its API will likely change."
+      },
+      {
+        "type": "warning",
+        "text": "Failed to execute 'requestFullscreen' on 'Element': API can only be initiated by a user gesture."
+      },
+      {
+        "type": "log",
+        "text": "✨ %cNuxt DevTools %c Press Shift + Alt + D to open DevTools color: black; border-radius: 3px 0 0 3px; padding: 2px 2px 1px 10px; background: #00DC82 border-radius: 0 3px 3px 0; padding: 2px 10px 1px 2px; background: #00DC8220 "
+      }
+    ],
+    "metrics": null
+  },
+  {
+    "name": "menu-1080x1920",
+    "viewport": {
+      "width": 1080,
+      "height": 1920
+    },
+    "logs": [
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: validation failed for prop \"type\". Expected one of [\"primary\", \"success\", \"info\", \"warning\", \"danger\"], got value \"\". \n  at <ElTag type=\"\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"low-sodium\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-8\" product= {id: prod-8, name: Object, description: Object, price: 1.5, category: beverages} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, hash: , query: Object, name: menu, path: /menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: custom validator check failed for prop \"type\". \n  at <ElTag type=\"\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"low-sodium\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-8\" product= {id: prod-8, name: Object, description: Object, price: 1.5, category: beverages} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, hash: , query: Object, name: menu, path: /menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: validation failed for prop \"size\". Expected one of [\"\", \"default\", \"small\", \"large\"], got value \"sm\". \n  at <ElTag type=\"\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"low-sodium\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-8\" product= {id: prod-8, name: Object, description: Object, price: 1.5, category: beverages} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, hash: , query: Object, name: menu, path: /menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: custom validator check failed for prop \"size\". \n  at <ElTag type=\"\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"low-sodium\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-8\" product= {id: prod-8, name: Object, description: Object, price: 1.5, category: beverages} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, hash: , query: Object, name: menu, path: /menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "warning",
+        "text": "[intlify] Not found 'product.nutrition.calories' key in 'en' locale messages."
+      },
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: validation failed for prop \"size\". Expected one of [\"\", \"default\", \"small\", \"large\"], got value \"sm\". \n  at <ElTag type=\"success\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"vegan\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-9\" product= {id: prod-9, name: Object, description: Object, price: 4, category: cold-meals} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, hash: , query: Object, name: menu, path: /menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: custom validator check failed for prop \"size\". \n  at <ElTag type=\"success\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"vegan\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-9\" product= {id: prod-9, name: Object, description: Object, price: 4, category: cold-meals} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, hash: , query: Object, name: menu, path: /menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: validation failed for prop \"type\". Expected one of [\"primary\", \"success\", \"info\", \"warning\", \"danger\"], got value \"\". \n  at <ElTag type=\"\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"low-fat\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-9\" product= {id: prod-9, name: Object, description: Object, price: 4, category: cold-meals} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, hash: , query: Object, name: menu, path: /menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: custom validator check failed for prop \"type\". \n  at <ElTag type=\"\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"low-fat\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-9\" product= {id: prod-9, name: Object, description: Object, price: 4, category: cold-meals} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, hash: , query: Object, name: menu, path: /menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: validation failed for prop \"size\". Expected one of [\"\", \"default\", \"small\", \"large\"], got value \"sm\". \n  at <ElTag type=\"\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"low-fat\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-9\" product= {id: prod-9, name: Object, description: Object, price: 4, category: cold-meals} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, hash: , query: Object, name: menu, path: /menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: custom validator check failed for prop \"size\". \n  at <ElTag type=\"\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"low-fat\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-9\" product= {id: prod-9, name: Object, description: Object, price: 4, category: cold-meals} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, hash: , query: Object, name: menu, path: /menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "warning",
+        "text": "[intlify] Not found 'product.nutrition.calories' key in 'en' locale messages."
+      },
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: validation failed for prop \"type\". Expected one of [\"primary\", \"success\", \"info\", \"warning\", \"danger\"], got value \"\". \n  at <ElTag type=\"\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"gluten-free\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-10\" product= {id: prod-10, name: Object, description: Object, price: 7.5, category: specials} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, hash: , query: Object, name: menu, path: /menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: custom validator check failed for prop \"type\". \n  at <ElTag type=\"\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"gluten-free\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-10\" product= {id: prod-10, name: Object, description: Object, price: 7.5, category: specials} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, hash: , query: Object, name: menu, path: /menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: validation failed for prop \"size\". Expected one of [\"\", \"default\", \"small\", \"large\"], got value \"sm\". \n  at <ElTag type=\"\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"gluten-free\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-10\" product= {id: prod-10, name: Object, description: Object, price: 7.5, category: specials} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, hash: , query: Object, name: menu, path: /menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: custom validator check failed for prop \"size\". \n  at <ElTag type=\"\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"gluten-free\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-10\" product= {id: prod-10, name: Object, description: Object, price: 7.5, category: specials} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, hash: , query: Object, name: menu, path: /menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: validation failed for prop \"type\". Expected one of [\"primary\", \"success\", \"info\", \"warning\", \"danger\"], got value \"\". \n  at <ElTag type=\"\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"low-sodium\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-10\" product= {id: prod-10, name: Object, description: Object, price: 7.5, category: specials} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, hash: , query: Object, name: menu, path: /menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: custom validator check failed for prop \"type\". \n  at <ElTag type=\"\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"low-sodium\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-10\" product= {id: prod-10, name: Object, description: Object, price: 7.5, category: specials} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, hash: , query: Object, name: menu, path: /menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: validation failed for prop \"size\". Expected one of [\"\", \"default\", \"small\", \"large\"], got value \"sm\". \n  at <ElTag type=\"\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"low-sodium\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-10\" product= {id: prod-10, name: Object, description: Object, price: 7.5, category: specials} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, hash: , query: Object, name: menu, path: /menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: custom validator check failed for prop \"size\". \n  at <ElTag type=\"\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"low-sodium\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-10\" product= {id: prod-10, name: Object, description: Object, price: 7.5, category: specials} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, hash: , query: Object, name: menu, path: /menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Page not found: /images/catalog/grilled-chicken.png)"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Page not found: /images/catalog/caesar-salad.png)"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Page not found: /images/catalog/cookie.png)"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Page not found: /images/catalog/orange-juice.png)"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Page not found: /images/catalog/beef-noodle.png)"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Page not found: /images/catalog/brownie.png)"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Page not found: /images/catalog/fruit-cup.png)"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Page not found: /images/catalog/milk.png)"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Page not found: /images/catalog/veggie-wrap.png)"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Page not found: /images/catalog/combo-a.png)"
+      }
+    ],
+    "metrics": {
+      "url": "http://127.0.0.1:3000/menu",
+      "title": "Cafetines Escolares Meriandes",
+      "htmlClasses": "viewport-tablet-portrait orientation-portrait input-touch layout-stack light",
+      "scrollWidth": 1080,
+      "clientWidth": 1080,
+      "scrollHeight": 1920,
+      "clientHeight": 1920,
+      "focusables": [
+        {
+          "tag": "BUTTON",
+          "text": "expand_more",
+          "aria": "Language",
+          "role": "button",
+          "disabled": false,
+          "w": 90,
+          "h": 50,
+          "x": 976,
+          "y": 24,
+          "visible": true
+        },
+        {
+          "tag": "INPUT",
+          "text": "",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 940,
+          "h": 64,
+          "x": 66,
+          "y": 122,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "grid_viewAll",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 91,
+          "h": 44,
+          "x": 16,
+          "y": 202,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "breakfast_diningBreakfast",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 146,
+          "h": 44,
+          "x": 117,
+          "y": 202,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "local_fire_departmentHot Meals",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 149,
+          "h": 44,
+          "x": 273,
+          "y": 202,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "ac_unitCold Meals",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 157,
+          "h": 44,
+          "x": 432,
+          "y": 202,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "cookieSnacks",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 128,
+          "h": 44,
+          "x": 599,
+          "y": 202,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "local_cafeBeverages",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 153,
+          "h": 44,
+          "x": 737,
+          "y": 202,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "icecreamDesserts",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 142,
+          "h": 44,
+          "x": 900,
+          "y": 202,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "boltSpecials",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 138,
+          "h": 44,
+          "x": 1052,
+          "y": 202,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 48,
+          "h": 48,
+          "x": 465,
+          "y": 781,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 481,
+          "h": 24,
+          "x": 32,
+          "y": 841,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 48,
+          "h": 48,
+          "x": 1002,
+          "y": 783,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 485,
+          "h": 24,
+          "x": 565,
+          "y": 843,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 48,
+          "h": 48,
+          "x": 467,
+          "y": 1366,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 485,
+          "h": 24,
+          "x": 30,
+          "y": 1426,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 48,
+          "h": 48,
+          "x": 1002,
+          "y": 1366,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 485,
+          "h": 24,
+          "x": 565,
+          "y": 1426,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 48,
+          "h": 48,
+          "x": 467,
+          "y": 1949,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 485,
+          "h": 24,
+          "x": 30,
+          "y": 2009,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": true,
+          "w": 48,
+          "h": 48,
+          "x": 1002,
+          "y": 1984,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 48,
+          "h": 48,
+          "x": 466,
+          "y": 2531,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 483,
+          "h": 24,
+          "x": 31,
+          "y": 2591,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 48,
+          "h": 48,
+          "x": 1002,
+          "y": 2532,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 485,
+          "h": 24,
+          "x": 565,
+          "y": 2592,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 48,
+          "h": 48,
+          "x": 467,
+          "y": 3115,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 485,
+          "h": 24,
+          "x": 30,
+          "y": 3175,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 48,
+          "h": 48,
+          "x": 1002,
+          "y": 3115,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 485,
+          "h": 24,
+          "x": 565,
+          "y": 3175,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 30,
+          "h": 30,
+          "x": 483,
+          "y": 1881,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 30,
+          "h": 30,
+          "x": 567,
+          "y": 1881,
+          "visible": true
+        }
+      ],
+      "smallTargets": [
+        {
+          "tag": "BUTTON",
+          "text": "expand_more",
+          "aria": "Language",
+          "role": "button",
+          "disabled": false,
+          "w": 90,
+          "h": 50,
+          "x": 976,
+          "y": 24,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "grid_viewAll",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 91,
+          "h": 44,
+          "x": 16,
+          "y": 202,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "breakfast_diningBreakfast",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 146,
+          "h": 44,
+          "x": 117,
+          "y": 202,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "local_fire_departmentHot Meals",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 149,
+          "h": 44,
+          "x": 273,
+          "y": 202,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "ac_unitCold Meals",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 157,
+          "h": 44,
+          "x": 432,
+          "y": 202,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "cookieSnacks",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 128,
+          "h": 44,
+          "x": 599,
+          "y": 202,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "local_cafeBeverages",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 153,
+          "h": 44,
+          "x": 737,
+          "y": 202,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "icecreamDesserts",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 142,
+          "h": 44,
+          "x": 900,
+          "y": 202,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "boltSpecials",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 138,
+          "h": 44,
+          "x": 1052,
+          "y": 202,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 48,
+          "h": 48,
+          "x": 465,
+          "y": 781,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 481,
+          "h": 24,
+          "x": 32,
+          "y": 841,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 48,
+          "h": 48,
+          "x": 1002,
+          "y": 783,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 485,
+          "h": 24,
+          "x": 565,
+          "y": 843,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 48,
+          "h": 48,
+          "x": 467,
+          "y": 1366,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 485,
+          "h": 24,
+          "x": 30,
+          "y": 1426,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 48,
+          "h": 48,
+          "x": 1002,
+          "y": 1366,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 485,
+          "h": 24,
+          "x": 565,
+          "y": 1426,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 48,
+          "h": 48,
+          "x": 467,
+          "y": 1949,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 485,
+          "h": 24,
+          "x": 30,
+          "y": 2009,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 48,
+          "h": 48,
+          "x": 466,
+          "y": 2531,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 483,
+          "h": 24,
+          "x": 31,
+          "y": 2591,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 48,
+          "h": 48,
+          "x": 1002,
+          "y": 2532,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 485,
+          "h": 24,
+          "x": 565,
+          "y": 2592,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 48,
+          "h": 48,
+          "x": 467,
+          "y": 3115,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 485,
+          "h": 24,
+          "x": 30,
+          "y": 3175,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 48,
+          "h": 48,
+          "x": 1002,
+          "y": 3115,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 485,
+          "h": 24,
+          "x": 565,
+          "y": 3175,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 30,
+          "h": 30,
+          "x": 483,
+          "y": 1881,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 30,
+          "h": 30,
+          "x": 567,
+          "y": 1881,
+          "visible": true
+        }
+      ],
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Tap to start ordering",
+          "y": 0
+        },
+        {
+          "tag": "H2",
+          "text": "Grilled Chicken",
+          "y": 676
+        },
+        {
+          "tag": "H2",
+          "text": "Caesar Salad",
+          "y": 645
+        },
+        {
+          "tag": "H2",
+          "text": "Chocolate Chip Cookie",
+          "y": 1267
+        },
+        {
+          "tag": "H2",
+          "text": "Orange Juice",
+          "y": 1267
+        },
+        {
+          "tag": "H2",
+          "text": "Chocolate Brownie",
+          "y": 1850
+        },
+        {
+          "tag": "H2",
+          "text": "Beef Noodle Soup",
+          "y": 1850
+        },
+        {
+          "tag": "H2",
+          "text": "Fruit Cup",
+          "y": 2433
+        },
+        {
+          "tag": "H2",
+          "text": "Milk",
+          "y": 2433
+        },
+        {
+          "tag": "H2",
+          "text": "Veggie Wrap",
+          "y": 3017
+        },
+        {
+          "tag": "H2",
+          "text": "Special Combo A",
+          "y": 3017
+        }
+      ],
+      "clickableNonButtons": [
+        {
+          "tag": "ARTICLE",
+          "cls": "menu-product-card is-featured",
+          "text": "Meal of the Daygluten-freelow-sodiumHot MealsGrilled ChickenHerb-marinated grill"
+        },
+        {
+          "tag": "DIV",
+          "cls": "menu-product-card__image-wrapper",
+          "text": "Meal of the Daygluten-freelow-sodium"
+        },
+        {
+          "tag": "DIV",
+          "cls": "menu-product-card__badges",
+          "text": "Meal of the Day"
+        },
+        {
+          "tag": "DIV",
+          "cls": "menu-product-card__dietary",
+          "text": "gluten-freelow-sodium"
+        },
+        {
+          "tag": "DIV",
+          "cls": "menu-product-card__content",
+          "text": "Hot MealsGrilled ChickenHerb-marinated grilled chicken breast350 product.nutriti"
+        },
+        {
+          "tag": "DIV",
+          "cls": "menu-product-card__meta",
+          "text": "350 product.nutrition.calories"
+        },
+        {
+          "tag": "DIV",
+          "cls": "menu-product-card__price-row",
+          "text": "$5.50add"
+        },
+        {
+          "tag": "ARTICLE",
+          "cls": "menu-product-card",
+          "text": "ecoVegetarianCold MealsCaesar SaladFresh romaine lettuce with parmesan280 produc"
+        },
+        {
+          "tag": "DIV",
+          "cls": "menu-product-card__image-wrapper",
+          "text": "ecoVegetarian"
+        },
+        {
+          "tag": "DIV",
+          "cls": "menu-product-card__dietary",
+          "text": "ecoVegetarian"
+        },
+        {
+          "tag": "DIV",
+          "cls": "menu-product-card__content",
+          "text": "Cold MealsCaesar SaladFresh romaine lettuce with parmesan280 product.nutrition.c"
+        },
+        {
+          "tag": "DIV",
+          "cls": "menu-product-card__meta",
+          "text": "280 product.nutrition.calories"
+        },
+        {
+          "tag": "DIV",
+          "cls": "menu-product-card__price-row",
+          "text": "$4.50add"
+        },
+        {
+          "tag": "ARTICLE",
+          "cls": "menu-product-card",
+          "text": "ecoVegetarianSnacksChocolate Chip CookieSoft-baked cookie with dark chocolate ch"
+        },
+        {
+          "tag": "DIV",
+          "cls": "menu-product-card__image-wrapper",
+          "text": "ecoVegetarian"
+        },
+        {
+          "tag": "DIV",
+          "cls": "menu-product-card__dietary",
+          "text": "ecoVegetarian"
+        },
+        {
+          "tag": "DIV",
+          "cls": "menu-product-card__content",
+          "text": "SnacksChocolate Chip CookieSoft-baked cookie with dark chocolate chips180 produc"
+        },
+        {
+          "tag": "DIV",
+          "cls": "menu-product-card__meta",
+          "text": "180 product.nutrition.calories"
+        },
+        {
+          "tag": "DIV",
+          "cls": "menu-product-card__price-row",
+          "text": "$1.50add"
+        },
+        {
+          "tag": "ARTICLE",
+          "cls": "menu-product-card",
+          "text": "spaVegangluten-freelow-sodiumBeveragesOrange JuiceFreshly squeezed orange juice1"
+        }
+      ],
+      "visibleTextSample": "MENU expand_more search grid_view All breakfast_dining Breakfast local_fire_department Hot Meals ac_unit Cold Meals cookie Snacks local_cafe Beverages icecream Desserts bolt Specials MEAL OF THE DAY GLUTEN-FREE LOW-SODIUM HOT MEALS Grilled Chicken Herb-marinated grilled chicken breast 350 product.nutrition.calories $5.50 add Customize ecoVEGETARIAN COLD MEALS Caesar Salad Fresh romaine lettuce with parmesan 280 product.nutrition.calories $4.50 add Customize ecoVEGETARIAN SNACKS Chocolate Chip Cookie Soft-baked cookie with dark chocolate chips 180 product.nutrition.calories $1.50 add Customize spaVEGAN GLUTEN-FREE LOW-SODIUM BEVERAGES Orange Juice Freshly squeezed orange juice 120 product.nutrition.calories $2.00 add Customize ecoVEGETARIAN DESSERTS Chocolate Brownie Rich fudge brownie with walnuts 320 product.nutrition.calories $2.50 add Customize TEMPORARILY UNAVAILABLE LOW-SUGAR HOT MEALS Beef Noodle Soup Hand-pulled noodles in beef broth 480 product.nutrition.calories $6.00 add LIMI"
+    }
+  },
+  {
+    "name": "menu-390x844",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "logs": [
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: validation failed for prop \"type\". Expected one of [\"primary\", \"success\", \"info\", \"warning\", \"danger\"], got value \"\". \n  at <ElTag type=\"\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"low-sodium\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-8\" product= {id: prod-8, name: Object, description: Object, price: 1.5, category: beverages} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, hash: , query: Object, name: menu, path: /menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: custom validator check failed for prop \"type\". \n  at <ElTag type=\"\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"low-sodium\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-8\" product= {id: prod-8, name: Object, description: Object, price: 1.5, category: beverages} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, hash: , query: Object, name: menu, path: /menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: validation failed for prop \"size\". Expected one of [\"\", \"default\", \"small\", \"large\"], got value \"sm\". \n  at <ElTag type=\"\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"low-sodium\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-8\" product= {id: prod-8, name: Object, description: Object, price: 1.5, category: beverages} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, hash: , query: Object, name: menu, path: /menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: custom validator check failed for prop \"size\". \n  at <ElTag type=\"\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"low-sodium\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-8\" product= {id: prod-8, name: Object, description: Object, price: 1.5, category: beverages} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, hash: , query: Object, name: menu, path: /menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "warning",
+        "text": "[intlify] Not found 'product.nutrition.calories' key in 'en' locale messages."
+      },
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: validation failed for prop \"size\". Expected one of [\"\", \"default\", \"small\", \"large\"], got value \"sm\". \n  at <ElTag type=\"success\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"vegan\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-9\" product= {id: prod-9, name: Object, description: Object, price: 4, category: cold-meals} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, hash: , query: Object, name: menu, path: /menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: custom validator check failed for prop \"size\". \n  at <ElTag type=\"success\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"vegan\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-9\" product= {id: prod-9, name: Object, description: Object, price: 4, category: cold-meals} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, hash: , query: Object, name: menu, path: /menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: validation failed for prop \"type\". Expected one of [\"primary\", \"success\", \"info\", \"warning\", \"danger\"], got value \"\". \n  at <ElTag type=\"\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"low-fat\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-9\" product= {id: prod-9, name: Object, description: Object, price: 4, category: cold-meals} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, hash: , query: Object, name: menu, path: /menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: custom validator check failed for prop \"type\". \n  at <ElTag type=\"\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"low-fat\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-9\" product= {id: prod-9, name: Object, description: Object, price: 4, category: cold-meals} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, hash: , query: Object, name: menu, path: /menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: validation failed for prop \"size\". Expected one of [\"\", \"default\", \"small\", \"large\"], got value \"sm\". \n  at <ElTag type=\"\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"low-fat\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-9\" product= {id: prod-9, name: Object, description: Object, price: 4, category: cold-meals} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, hash: , query: Object, name: menu, path: /menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: custom validator check failed for prop \"size\". \n  at <ElTag type=\"\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"low-fat\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-9\" product= {id: prod-9, name: Object, description: Object, price: 4, category: cold-meals} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, hash: , query: Object, name: menu, path: /menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "warning",
+        "text": "[intlify] Not found 'product.nutrition.calories' key in 'en' locale messages."
+      },
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: validation failed for prop \"type\". Expected one of [\"primary\", \"success\", \"info\", \"warning\", \"danger\"], got value \"\". \n  at <ElTag type=\"\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"gluten-free\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-10\" product= {id: prod-10, name: Object, description: Object, price: 7.5, category: specials} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, hash: , query: Object, name: menu, path: /menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: custom validator check failed for prop \"type\". \n  at <ElTag type=\"\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"gluten-free\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-10\" product= {id: prod-10, name: Object, description: Object, price: 7.5, category: specials} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, hash: , query: Object, name: menu, path: /menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: validation failed for prop \"size\". Expected one of [\"\", \"default\", \"small\", \"large\"], got value \"sm\". \n  at <ElTag type=\"\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"gluten-free\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-10\" product= {id: prod-10, name: Object, description: Object, price: 7.5, category: specials} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, hash: , query: Object, name: menu, path: /menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: custom validator check failed for prop \"size\". \n  at <ElTag type=\"\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"gluten-free\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-10\" product= {id: prod-10, name: Object, description: Object, price: 7.5, category: specials} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, hash: , query: Object, name: menu, path: /menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: validation failed for prop \"type\". Expected one of [\"primary\", \"success\", \"info\", \"warning\", \"danger\"], got value \"\". \n  at <ElTag type=\"\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"low-sodium\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-10\" product= {id: prod-10, name: Object, description: Object, price: 7.5, category: specials} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, hash: , query: Object, name: menu, path: /menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: custom validator check failed for prop \"type\". \n  at <ElTag type=\"\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"low-sodium\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-10\" product= {id: prod-10, name: Object, description: Object, price: 7.5, category: specials} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, hash: , query: Object, name: menu, path: /menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: validation failed for prop \"size\". Expected one of [\"\", \"default\", \"small\", \"large\"], got value \"sm\". \n  at <ElTag type=\"\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"low-sodium\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-10\" product= {id: prod-10, name: Object, description: Object, price: 7.5, category: specials} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, hash: , query: Object, name: menu, path: /menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: custom validator check failed for prop \"size\". \n  at <ElTag type=\"\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"low-sodium\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-10\" product= {id: prod-10, name: Object, description: Object, price: 7.5, category: specials} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, hash: , query: Object, name: menu, path: /menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Page not found: /images/catalog/cookie.png)"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Page not found: /images/catalog/caesar-salad.png)"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Page not found: /images/catalog/grilled-chicken.png)"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Page not found: /images/catalog/orange-juice.png)"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Page not found: /images/catalog/brownie.png)"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Page not found: /images/catalog/beef-noodle.png)"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Page not found: /images/catalog/fruit-cup.png)"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Page not found: /images/catalog/milk.png)"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Page not found: /images/catalog/veggie-wrap.png)"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Page not found: /images/catalog/combo-a.png)"
+      }
+    ],
+    "metrics": {
+      "url": "http://127.0.0.1:3000/menu",
+      "title": "Cafetines Escolares Meriandes",
+      "htmlClasses": "viewport-phone orientation-portrait input-touch viewport-compact layout-stack light",
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "scrollHeight": 844,
+      "clientHeight": 844,
+      "focusables": [
+        {
+          "tag": "BUTTON",
+          "text": "expand_more",
+          "aria": "Language",
+          "role": "button",
+          "disabled": false,
+          "w": 90,
+          "h": 50,
+          "x": 286,
+          "y": 24,
+          "visible": true
+        },
+        {
+          "tag": "INPUT",
+          "text": "",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 250,
+          "h": 64,
+          "x": 66,
+          "y": 122,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "grid_viewAll",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 91,
+          "h": 44,
+          "x": 16,
+          "y": 202,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "breakfast_diningBreakfast",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 146,
+          "h": 44,
+          "x": 117,
+          "y": 202,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "local_fire_departmentHot Meals",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 149,
+          "h": 44,
+          "x": 273,
+          "y": 202,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "ac_unitCold Meals",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 157,
+          "h": 44,
+          "x": 432,
+          "y": 202,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "cookieSnacks",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 128,
+          "h": 44,
+          "x": 599,
+          "y": 202,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "local_cafeBeverages",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 153,
+          "h": 44,
+          "x": 737,
+          "y": 202,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "icecreamDesserts",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 142,
+          "h": 44,
+          "x": 900,
+          "y": 202,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "boltSpecials",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 138,
+          "h": 44,
+          "x": 1052,
+          "y": 202,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 48,
+          "h": 48,
+          "x": 120,
+          "y": 617,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 136,
+          "h": 24,
+          "x": 32,
+          "y": 677,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 48,
+          "h": 48,
+          "x": 312,
+          "y": 619,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 140,
+          "h": 24,
+          "x": 220,
+          "y": 679,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 48,
+          "h": 48,
+          "x": 122,
+          "y": 1053,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 140,
+          "h": 24,
+          "x": 30,
+          "y": 1113,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 48,
+          "h": 48,
+          "x": 312,
+          "y": 1053,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 140,
+          "h": 24,
+          "x": 220,
+          "y": 1113,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 48,
+          "h": 48,
+          "x": 122,
+          "y": 1462,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 140,
+          "h": 24,
+          "x": 30,
+          "y": 1522,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": true,
+          "w": 48,
+          "h": 48,
+          "x": 312,
+          "y": 1498,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 48,
+          "h": 48,
+          "x": 121,
+          "y": 1872,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 138,
+          "h": 24,
+          "x": 31,
+          "y": 1932,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 48,
+          "h": 48,
+          "x": 312,
+          "y": 1873,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 140,
+          "h": 24,
+          "x": 220,
+          "y": 1933,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 48,
+          "h": 48,
+          "x": 122,
+          "y": 2283,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 140,
+          "h": 24,
+          "x": 30,
+          "y": 2343,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 48,
+          "h": 48,
+          "x": 312,
+          "y": 2283,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 140,
+          "h": 24,
+          "x": 220,
+          "y": 2343,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 30,
+          "h": 30,
+          "x": 138,
+          "y": 805,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 30,
+          "h": 30,
+          "x": 222,
+          "y": 805,
+          "visible": true
+        }
+      ],
+      "smallTargets": [
+        {
+          "tag": "BUTTON",
+          "text": "expand_more",
+          "aria": "Language",
+          "role": "button",
+          "disabled": false,
+          "w": 90,
+          "h": 50,
+          "x": 286,
+          "y": 24,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "grid_viewAll",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 91,
+          "h": 44,
+          "x": 16,
+          "y": 202,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "breakfast_diningBreakfast",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 146,
+          "h": 44,
+          "x": 117,
+          "y": 202,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "local_fire_departmentHot Meals",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 149,
+          "h": 44,
+          "x": 273,
+          "y": 202,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "ac_unitCold Meals",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 157,
+          "h": 44,
+          "x": 432,
+          "y": 202,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "cookieSnacks",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 128,
+          "h": 44,
+          "x": 599,
+          "y": 202,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "local_cafeBeverages",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 153,
+          "h": 44,
+          "x": 737,
+          "y": 202,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "icecreamDesserts",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 142,
+          "h": 44,
+          "x": 900,
+          "y": 202,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "boltSpecials",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 138,
+          "h": 44,
+          "x": 1052,
+          "y": 202,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 48,
+          "h": 48,
+          "x": 120,
+          "y": 617,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 136,
+          "h": 24,
+          "x": 32,
+          "y": 677,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 48,
+          "h": 48,
+          "x": 312,
+          "y": 619,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 140,
+          "h": 24,
+          "x": 220,
+          "y": 679,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 48,
+          "h": 48,
+          "x": 122,
+          "y": 1053,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 140,
+          "h": 24,
+          "x": 30,
+          "y": 1113,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 48,
+          "h": 48,
+          "x": 312,
+          "y": 1053,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 140,
+          "h": 24,
+          "x": 220,
+          "y": 1113,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 48,
+          "h": 48,
+          "x": 122,
+          "y": 1462,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 140,
+          "h": 24,
+          "x": 30,
+          "y": 1522,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 48,
+          "h": 48,
+          "x": 121,
+          "y": 1872,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 138,
+          "h": 24,
+          "x": 31,
+          "y": 1932,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 48,
+          "h": 48,
+          "x": 312,
+          "y": 1873,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 140,
+          "h": 24,
+          "x": 220,
+          "y": 1933,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 48,
+          "h": 48,
+          "x": 122,
+          "y": 2283,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 140,
+          "h": 24,
+          "x": 30,
+          "y": 2343,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 48,
+          "h": 48,
+          "x": 312,
+          "y": 2283,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 140,
+          "h": 24,
+          "x": 220,
+          "y": 2343,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 30,
+          "h": 30,
+          "x": 138,
+          "y": 805,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 30,
+          "h": 30,
+          "x": 222,
+          "y": 805,
+          "visible": true
+        }
+      ],
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Tap to start ordering",
+          "y": 0
+        },
+        {
+          "tag": "H2",
+          "text": "Grilled Chicken",
+          "y": 439
+        },
+        {
+          "tag": "H2",
+          "text": "Caesar Salad",
+          "y": 429
+        },
+        {
+          "tag": "H2",
+          "text": "Chocolate Chip Cookie",
+          "y": 888
+        },
+        {
+          "tag": "H2",
+          "text": "Orange Juice",
+          "y": 888
+        },
+        {
+          "tag": "H2",
+          "text": "Chocolate Brownie",
+          "y": 1321
+        },
+        {
+          "tag": "H2",
+          "text": "Beef Noodle Soup",
+          "y": 1321
+        },
+        {
+          "tag": "H2",
+          "text": "Fruit Cup",
+          "y": 1731
+        },
+        {
+          "tag": "H2",
+          "text": "Milk",
+          "y": 1731
+        },
+        {
+          "tag": "H2",
+          "text": "Veggie Wrap",
+          "y": 2142
+        },
+        {
+          "tag": "H2",
+          "text": "Special Combo A",
+          "y": 2142
+        }
+      ],
+      "clickableNonButtons": [
+        {
+          "tag": "ARTICLE",
+          "cls": "menu-product-card is-featured",
+          "text": "Meal of the Daygluten-freelow-sodiumHot MealsGrilled ChickenHerb-marinated grill"
+        },
+        {
+          "tag": "DIV",
+          "cls": "menu-product-card__image-wrapper",
+          "text": "Meal of the Daygluten-freelow-sodium"
+        },
+        {
+          "tag": "DIV",
+          "cls": "menu-product-card__badges",
+          "text": "Meal of the Day"
+        },
+        {
+          "tag": "DIV",
+          "cls": "menu-product-card__dietary",
+          "text": "gluten-freelow-sodium"
+        },
+        {
+          "tag": "DIV",
+          "cls": "menu-product-card__content",
+          "text": "Hot MealsGrilled ChickenHerb-marinated grilled chicken breast350 product.nutriti"
+        },
+        {
+          "tag": "DIV",
+          "cls": "menu-product-card__meta",
+          "text": "350 product.nutrition.calories"
+        },
+        {
+          "tag": "DIV",
+          "cls": "menu-product-card__price-row",
+          "text": "$5.50add"
+        },
+        {
+          "tag": "ARTICLE",
+          "cls": "menu-product-card",
+          "text": "ecoVegetarianCold MealsCaesar SaladFresh romaine lettuce with parmesan280 produc"
+        },
+        {
+          "tag": "DIV",
+          "cls": "menu-product-card__image-wrapper",
+          "text": "ecoVegetarian"
+        },
+        {
+          "tag": "DIV",
+          "cls": "menu-product-card__dietary",
+          "text": "ecoVegetarian"
+        },
+        {
+          "tag": "DIV",
+          "cls": "menu-product-card__content",
+          "text": "Cold MealsCaesar SaladFresh romaine lettuce with parmesan280 product.nutrition.c"
+        },
+        {
+          "tag": "DIV",
+          "cls": "menu-product-card__meta",
+          "text": "280 product.nutrition.calories"
+        },
+        {
+          "tag": "DIV",
+          "cls": "menu-product-card__price-row",
+          "text": "$4.50add"
+        },
+        {
+          "tag": "ARTICLE",
+          "cls": "menu-product-card",
+          "text": "ecoVegetarianSnacksChocolate Chip CookieSoft-baked cookie with dark chocolate ch"
+        },
+        {
+          "tag": "DIV",
+          "cls": "menu-product-card__image-wrapper",
+          "text": "ecoVegetarian"
+        },
+        {
+          "tag": "DIV",
+          "cls": "menu-product-card__dietary",
+          "text": "ecoVegetarian"
+        },
+        {
+          "tag": "DIV",
+          "cls": "menu-product-card__content",
+          "text": "SnacksChocolate Chip CookieSoft-baked cookie with dark chocolate chips180 produc"
+        },
+        {
+          "tag": "DIV",
+          "cls": "menu-product-card__meta",
+          "text": "180 product.nutrition.calories"
+        },
+        {
+          "tag": "DIV",
+          "cls": "menu-product-card__price-row",
+          "text": "$1.50add"
+        },
+        {
+          "tag": "ARTICLE",
+          "cls": "menu-product-card",
+          "text": "spaVegangluten-freelow-sodiumBeveragesOrange JuiceFreshly squeezed orange juice1"
+        }
+      ],
+      "visibleTextSample": "MENU expand_more search grid_view All breakfast_dining Breakfast local_fire_department Hot Meals ac_unit Cold Meals cookie Snacks local_cafe Beverages icecream Desserts bolt Specials MEAL OF THE DAY GLUTEN-FREE LOW-SODIUM HOT MEALS Grilled Chicken Herb-marinated grilled chicken breast 350 product.nutrition.calories $5.50 add Customize ecoVEGETARIAN COLD MEALS Caesar Salad Fresh romaine lettuce with parmesan 280 product.nutrition.calories $4.50 add Customize ecoVEGETARIAN SNACKS Chocolate Chip Cookie Soft-baked cookie with dark chocolate chips 180 product.nutrition.calories $1.50 add Customize spaVEGAN GLUTEN-FREE LOW-SODIUM BEVERAGES Orange Juice Freshly squeezed orange juice 120 product.nutrition.calories $2.00 add Customize ecoVEGETARIAN DESSERTS Chocolate Brownie Rich fudge brownie with walnuts 320 product.nutrition.calories $2.50 add Customize TEMPORARILY UNAVAILABLE LOW-SUGAR HOT MEALS Beef Noodle Soup Hand-pulled noodles in beef broth 480 product.nutrition.calories $6.00 add LIMI"
+    }
+  },
+  {
+    "name": "checkout-1080x1920",
+    "viewport": {
+      "width": 1080,
+      "height": 1920
+    },
+    "logs": [
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: validation failed for prop \"type\". Expected one of [\"primary\", \"success\", \"info\", \"warning\", \"danger\"], got value \"\". \n  at <ElTag type=\"\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"low-sodium\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-8\" product= {id: prod-8, name: Object, description: Object, price: 1.5, category: beverages} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, path: /menu, query: Object, hash: , name: menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: custom validator check failed for prop \"type\". \n  at <ElTag type=\"\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"low-sodium\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-8\" product= {id: prod-8, name: Object, description: Object, price: 1.5, category: beverages} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, path: /menu, query: Object, hash: , name: menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: validation failed for prop \"size\". Expected one of [\"\", \"default\", \"small\", \"large\"], got value \"sm\". \n  at <ElTag type=\"\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"low-sodium\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-8\" product= {id: prod-8, name: Object, description: Object, price: 1.5, category: beverages} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, path: /menu, query: Object, hash: , name: menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: custom validator check failed for prop \"size\". \n  at <ElTag type=\"\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"low-sodium\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-8\" product= {id: prod-8, name: Object, description: Object, price: 1.5, category: beverages} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, path: /menu, query: Object, hash: , name: menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "warning",
+        "text": "[intlify] Not found 'product.nutrition.calories' key in 'en' locale messages."
+      },
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: validation failed for prop \"size\". Expected one of [\"\", \"default\", \"small\", \"large\"], got value \"sm\". \n  at <ElTag type=\"success\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"vegan\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-9\" product= {id: prod-9, name: Object, description: Object, price: 4, category: cold-meals} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, path: /menu, query: Object, hash: , name: menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: custom validator check failed for prop \"size\". \n  at <ElTag type=\"success\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"vegan\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-9\" product= {id: prod-9, name: Object, description: Object, price: 4, category: cold-meals} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, path: /menu, query: Object, hash: , name: menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: validation failed for prop \"type\". Expected one of [\"primary\", \"success\", \"info\", \"warning\", \"danger\"], got value \"\". \n  at <ElTag type=\"\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"low-fat\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-9\" product= {id: prod-9, name: Object, description: Object, price: 4, category: cold-meals} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, path: /menu, query: Object, hash: , name: menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: custom validator check failed for prop \"type\". \n  at <ElTag type=\"\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"low-fat\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-9\" product= {id: prod-9, name: Object, description: Object, price: 4, category: cold-meals} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, path: /menu, query: Object, hash: , name: menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: validation failed for prop \"size\". Expected one of [\"\", \"default\", \"small\", \"large\"], got value \"sm\". \n  at <ElTag type=\"\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"low-fat\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-9\" product= {id: prod-9, name: Object, description: Object, price: 4, category: cold-meals} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, path: /menu, query: Object, hash: , name: menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: custom validator check failed for prop \"size\". \n  at <ElTag type=\"\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"low-fat\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-9\" product= {id: prod-9, name: Object, description: Object, price: 4, category: cold-meals} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, path: /menu, query: Object, hash: , name: menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "warning",
+        "text": "[intlify] Not found 'product.nutrition.calories' key in 'en' locale messages."
+      },
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: validation failed for prop \"type\". Expected one of [\"primary\", \"success\", \"info\", \"warning\", \"danger\"], got value \"\". \n  at <ElTag type=\"\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"gluten-free\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-10\" product= {id: prod-10, name: Object, description: Object, price: 7.5, category: specials} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, path: /menu, query: Object, hash: , name: menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: custom validator check failed for prop \"type\". \n  at <ElTag type=\"\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"gluten-free\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-10\" product= {id: prod-10, name: Object, description: Object, price: 7.5, category: specials} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, path: /menu, query: Object, hash: , name: menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: validation failed for prop \"size\". Expected one of [\"\", \"default\", \"small\", \"large\"], got value \"sm\". \n  at <ElTag type=\"\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"gluten-free\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-10\" product= {id: prod-10, name: Object, description: Object, price: 7.5, category: specials} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, path: /menu, query: Object, hash: , name: menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: custom validator check failed for prop \"size\". \n  at <ElTag type=\"\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"gluten-free\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-10\" product= {id: prod-10, name: Object, description: Object, price: 7.5, category: specials} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, path: /menu, query: Object, hash: , name: menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: validation failed for prop \"type\". Expected one of [\"primary\", \"success\", \"info\", \"warning\", \"danger\"], got value \"\". \n  at <ElTag type=\"\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"low-sodium\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-10\" product= {id: prod-10, name: Object, description: Object, price: 7.5, category: specials} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, path: /menu, query: Object, hash: , name: menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: custom validator check failed for prop \"type\". \n  at <ElTag type=\"\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"low-sodium\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-10\" product= {id: prod-10, name: Object, description: Object, price: 7.5, category: specials} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, path: /menu, query: Object, hash: , name: menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: validation failed for prop \"size\". Expected one of [\"\", \"default\", \"small\", \"large\"], got value \"sm\". \n  at <ElTag type=\"\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"low-sodium\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-10\" product= {id: prod-10, name: Object, description: Object, price: 7.5, category: specials} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, path: /menu, query: Object, hash: , name: menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "warning",
+        "text": "[Vue warn]: Invalid prop: custom validator check failed for prop \"size\". \n  at <ElTag type=\"\" size=\"sm\" class=\"dietary-badge\" > \n  at <DietaryBadge type=\"low-sodium\" size=\"sm\" > \n  at <MenuProductCard key=\"prod-10\" product= {id: prod-10, name: Object, description: Object, price: 7.5, category: specials} featured=false  ... > \n  at <Menu onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > \n  at <RouteProvider key=\"/menu\" vnode= {__v_isVNode: true, __v_skip: true, type: Object, props: Object, key: null} route= {fullPath: /menu, path: /menu, query: Object, hash: , name: menu}  ... > \n  at <BaseTransition onAfterLeave= [] onBeforeLeave=undefined mode=\"out-in\"  ... > \n  at <Transition onAfterLeave= [] onBeforeLeave=undefined name=\"page\"  ... > \n  at <RouterView name=undefined route=undefined > \n  at <NuxtPage > \n  at <Default ref=Ref< Proxy(Object) > > \n  at <AsyncComponentWrapper ref=Ref< Proxy(Object) > > \n  at <LayoutLoader key=\"default\" layoutProps= {ref: RefImpl} name=\"default\" > \n  at <NuxtLayoutProvider layoutProps= {ref: RefImpl} key=\"default\" name=\"default\"  ... > \n  at <NuxtLayout > \n  at <App key=4 > \n  at <NuxtRoot>"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Page not found: /images/catalog/caesar-salad.png)"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Page not found: /images/catalog/grilled-chicken.png)"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Page not found: /images/catalog/cookie.png)"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Page not found: /images/catalog/brownie.png)"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Page not found: /images/catalog/orange-juice.png)"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Page not found: /images/catalog/beef-noodle.png)"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Page not found: /images/catalog/fruit-cup.png)"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Page not found: /images/catalog/milk.png)"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Page not found: /images/catalog/combo-a.png)"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Page not found: /images/catalog/veggie-wrap.png)"
+      }
+    ],
+    "metrics": {
+      "url": "http://127.0.0.1:3000/menu",
+      "title": "Cafetines Escolares Meriandes",
+      "htmlClasses": "viewport-tablet-portrait orientation-portrait input-touch layout-stack light",
+      "scrollWidth": 1080,
+      "clientWidth": 1080,
+      "scrollHeight": 1920,
+      "clientHeight": 1920,
+      "focusables": [
+        {
+          "tag": "BUTTON",
+          "text": "expand_more",
+          "aria": "Language",
+          "role": "button",
+          "disabled": false,
+          "w": 90,
+          "h": 50,
+          "x": 976,
+          "y": 24,
+          "visible": true
+        },
+        {
+          "tag": "INPUT",
+          "text": "",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 940,
+          "h": 64,
+          "x": 66,
+          "y": 122,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "grid_viewAll",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 91,
+          "h": 44,
+          "x": 16,
+          "y": 202,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "breakfast_diningBreakfast",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 146,
+          "h": 44,
+          "x": 117,
+          "y": 202,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "local_fire_departmentHot Meals",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 149,
+          "h": 44,
+          "x": 273,
+          "y": 202,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "ac_unitCold Meals",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 157,
+          "h": 44,
+          "x": 432,
+          "y": 202,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "cookieSnacks",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 128,
+          "h": 44,
+          "x": 599,
+          "y": 202,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "local_cafeBeverages",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 153,
+          "h": 44,
+          "x": 737,
+          "y": 202,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "icecreamDesserts",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 142,
+          "h": 44,
+          "x": 900,
+          "y": 202,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "boltSpecials",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 138,
+          "h": 44,
+          "x": 1052,
+          "y": 202,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 53,
+          "h": 53,
+          "x": 463,
+          "y": 779,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 481,
+          "h": 24,
+          "x": 32,
+          "y": 841,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 48,
+          "h": 48,
+          "x": 1002,
+          "y": 783,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 485,
+          "h": 24,
+          "x": 565,
+          "y": 843,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 48,
+          "h": 48,
+          "x": 467,
+          "y": 1366,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 485,
+          "h": 24,
+          "x": 30,
+          "y": 1426,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 48,
+          "h": 48,
+          "x": 1002,
+          "y": 1366,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 485,
+          "h": 24,
+          "x": 565,
+          "y": 1426,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 48,
+          "h": 48,
+          "x": 467,
+          "y": 1949,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 485,
+          "h": 24,
+          "x": 30,
+          "y": 2009,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": true,
+          "w": 48,
+          "h": 48,
+          "x": 1002,
+          "y": 1984,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 48,
+          "h": 48,
+          "x": 466,
+          "y": 2531,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 483,
+          "h": 24,
+          "x": 31,
+          "y": 2591,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 48,
+          "h": 48,
+          "x": 1002,
+          "y": 2532,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 485,
+          "h": 24,
+          "x": 565,
+          "y": 2592,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 48,
+          "h": 48,
+          "x": 467,
+          "y": 3115,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 485,
+          "h": 24,
+          "x": 30,
+          "y": 3175,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 48,
+          "h": 48,
+          "x": 1002,
+          "y": 3115,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 485,
+          "h": 24,
+          "x": 565,
+          "y": 3175,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 30,
+          "h": 30,
+          "x": 483,
+          "y": 1881,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 30,
+          "h": 30,
+          "x": 567,
+          "y": 1881,
+          "visible": true
+        }
+      ],
+      "smallTargets": [
+        {
+          "tag": "BUTTON",
+          "text": "expand_more",
+          "aria": "Language",
+          "role": "button",
+          "disabled": false,
+          "w": 90,
+          "h": 50,
+          "x": 976,
+          "y": 24,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "grid_viewAll",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 91,
+          "h": 44,
+          "x": 16,
+          "y": 202,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "breakfast_diningBreakfast",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 146,
+          "h": 44,
+          "x": 117,
+          "y": 202,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "local_fire_departmentHot Meals",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 149,
+          "h": 44,
+          "x": 273,
+          "y": 202,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "ac_unitCold Meals",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 157,
+          "h": 44,
+          "x": 432,
+          "y": 202,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "cookieSnacks",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 128,
+          "h": 44,
+          "x": 599,
+          "y": 202,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "local_cafeBeverages",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 153,
+          "h": 44,
+          "x": 737,
+          "y": 202,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "icecreamDesserts",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 142,
+          "h": 44,
+          "x": 900,
+          "y": 202,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "boltSpecials",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 138,
+          "h": 44,
+          "x": 1052,
+          "y": 202,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 53,
+          "h": 53,
+          "x": 463,
+          "y": 779,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 481,
+          "h": 24,
+          "x": 32,
+          "y": 841,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 48,
+          "h": 48,
+          "x": 1002,
+          "y": 783,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 485,
+          "h": 24,
+          "x": 565,
+          "y": 843,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 48,
+          "h": 48,
+          "x": 467,
+          "y": 1366,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 485,
+          "h": 24,
+          "x": 30,
+          "y": 1426,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 48,
+          "h": 48,
+          "x": 1002,
+          "y": 1366,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 485,
+          "h": 24,
+          "x": 565,
+          "y": 1426,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 48,
+          "h": 48,
+          "x": 467,
+          "y": 1949,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 485,
+          "h": 24,
+          "x": 30,
+          "y": 2009,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 48,
+          "h": 48,
+          "x": 466,
+          "y": 2531,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 483,
+          "h": 24,
+          "x": 31,
+          "y": 2591,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 48,
+          "h": 48,
+          "x": 1002,
+          "y": 2532,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 485,
+          "h": 24,
+          "x": 565,
+          "y": 2592,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 48,
+          "h": 48,
+          "x": 467,
+          "y": 3115,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 485,
+          "h": 24,
+          "x": 30,
+          "y": 3175,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "add",
+          "aria": "Add to Cart",
+          "role": "",
+          "disabled": false,
+          "w": 48,
+          "h": 48,
+          "x": 1002,
+          "y": 3115,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Customize",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 485,
+          "h": 24,
+          "x": 565,
+          "y": 3175,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 30,
+          "h": 30,
+          "x": 483,
+          "y": 1881,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 30,
+          "h": 30,
+          "x": 567,
+          "y": 1881,
+          "visible": true
+        }
+      ],
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Tap to start ordering",
+          "y": 0
+        },
+        {
+          "tag": "H2",
+          "text": "Grilled Chicken",
+          "y": 676
+        },
+        {
+          "tag": "H2",
+          "text": "Caesar Salad",
+          "y": 645
+        },
+        {
+          "tag": "H2",
+          "text": "Chocolate Chip Cookie",
+          "y": 1267
+        },
+        {
+          "tag": "H2",
+          "text": "Orange Juice",
+          "y": 1267
+        },
+        {
+          "tag": "H2",
+          "text": "Chocolate Brownie",
+          "y": 1850
+        },
+        {
+          "tag": "H2",
+          "text": "Beef Noodle Soup",
+          "y": 1850
+        },
+        {
+          "tag": "H2",
+          "text": "Fruit Cup",
+          "y": 2433
+        },
+        {
+          "tag": "H2",
+          "text": "Milk",
+          "y": 2433
+        },
+        {
+          "tag": "H2",
+          "text": "Veggie Wrap",
+          "y": 3017
+        },
+        {
+          "tag": "H2",
+          "text": "Special Combo A",
+          "y": 3017
+        }
+      ],
+      "clickableNonButtons": [
+        {
+          "tag": "ARTICLE",
+          "cls": "menu-product-card is-featured",
+          "text": "Meal of the Daygluten-freelow-sodiumHot MealsGrilled ChickenHerb-marinated grill"
+        },
+        {
+          "tag": "DIV",
+          "cls": "menu-product-card__image-wrapper",
+          "text": "Meal of the Daygluten-freelow-sodium"
+        },
+        {
+          "tag": "DIV",
+          "cls": "menu-product-card__badges",
+          "text": "Meal of the Day"
+        },
+        {
+          "tag": "DIV",
+          "cls": "menu-product-card__dietary",
+          "text": "gluten-freelow-sodium"
+        },
+        {
+          "tag": "DIV",
+          "cls": "menu-product-card__content",
+          "text": "Hot MealsGrilled ChickenHerb-marinated grilled chicken breast350 product.nutriti"
+        },
+        {
+          "tag": "DIV",
+          "cls": "menu-product-card__meta",
+          "text": "350 product.nutrition.calories"
+        },
+        {
+          "tag": "DIV",
+          "cls": "menu-product-card__price-row",
+          "text": "$5.50add"
+        },
+        {
+          "tag": "ARTICLE",
+          "cls": "menu-product-card",
+          "text": "ecoVegetarianCold MealsCaesar SaladFresh romaine lettuce with parmesan280 produc"
+        },
+        {
+          "tag": "DIV",
+          "cls": "menu-product-card__image-wrapper",
+          "text": "ecoVegetarian"
+        },
+        {
+          "tag": "DIV",
+          "cls": "menu-product-card__dietary",
+          "text": "ecoVegetarian"
+        },
+        {
+          "tag": "DIV",
+          "cls": "menu-product-card__content",
+          "text": "Cold MealsCaesar SaladFresh romaine lettuce with parmesan280 product.nutrition.c"
+        },
+        {
+          "tag": "DIV",
+          "cls": "menu-product-card__meta",
+          "text": "280 product.nutrition.calories"
+        },
+        {
+          "tag": "DIV",
+          "cls": "menu-product-card__price-row",
+          "text": "$4.50add"
+        },
+        {
+          "tag": "ARTICLE",
+          "cls": "menu-product-card",
+          "text": "ecoVegetarianSnacksChocolate Chip CookieSoft-baked cookie with dark chocolate ch"
+        },
+        {
+          "tag": "DIV",
+          "cls": "menu-product-card__image-wrapper",
+          "text": "ecoVegetarian"
+        },
+        {
+          "tag": "DIV",
+          "cls": "menu-product-card__dietary",
+          "text": "ecoVegetarian"
+        },
+        {
+          "tag": "DIV",
+          "cls": "menu-product-card__content",
+          "text": "SnacksChocolate Chip CookieSoft-baked cookie with dark chocolate chips180 produc"
+        },
+        {
+          "tag": "DIV",
+          "cls": "menu-product-card__meta",
+          "text": "180 product.nutrition.calories"
+        },
+        {
+          "tag": "DIV",
+          "cls": "menu-product-card__price-row",
+          "text": "$1.50add"
+        },
+        {
+          "tag": "ARTICLE",
+          "cls": "menu-product-card",
+          "text": "spaVegangluten-freelow-sodiumBeveragesOrange JuiceFreshly squeezed orange juice1"
+        }
+      ],
+      "visibleTextSample": "MENU expand_more search grid_view All breakfast_dining Breakfast local_fire_department Hot Meals ac_unit Cold Meals cookie Snacks local_cafe Beverages icecream Desserts bolt Specials MEAL OF THE DAY GLUTEN-FREE LOW-SODIUM HOT MEALS Grilled Chicken Herb-marinated grilled chicken breast 350 product.nutrition.calories $5.50 add Customize ecoVEGETARIAN COLD MEALS Caesar Salad Fresh romaine lettuce with parmesan 280 product.nutrition.calories $4.50 add Customize ecoVEGETARIAN SNACKS Chocolate Chip Cookie Soft-baked cookie with dark chocolate chips 180 product.nutrition.calories $1.50 add Customize spaVEGAN GLUTEN-FREE LOW-SODIUM BEVERAGES Orange Juice Freshly squeezed orange juice 120 product.nutrition.calories $2.00 add Customize ecoVEGETARIAN DESSERTS Chocolate Brownie Rich fudge brownie with walnuts 320 product.nutrition.calories $2.50 add Customize TEMPORARILY UNAVAILABLE LOW-SUGAR HOT MEALS Beef Noodle Soup Hand-pulled noodles in beef broth 480 product.nutrition.calories $6.00 add LIMI"
+    }
+  },
+  {
+    "name": "admin-network-1440x1000",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "logs": [
+      {
+        "type": "debug",
+        "text": "[vite] connecting..."
+      },
+      {
+        "type": "debug",
+        "text": "[vite] connected."
+      },
+      {
+        "type": "info",
+        "text": "<Suspense> is an experimental feature and its API will likely change."
+      },
+      {
+        "type": "warning",
+        "text": "Failed to execute 'requestFullscreen' on 'Element': API can only be initiated by a user gesture."
+      },
+      {
+        "type": "log",
+        "text": "✨ %cNuxt DevTools %c Press Shift + Alt + D to open DevTools color: black; border-radius: 3px 0 0 3px; padding: 2px 2px 1px 10px; background: #00DC82 border-radius: 0 3px 3px 0; padding: 2px 10px 1px 2px; background: #00DC8220 "
+      }
+    ],
+    "metrics": {
+      "url": "http://127.0.0.1:3000/admin/login?redirect=/admin/network",
+      "title": "Cafetines Escolares Meriandes",
+      "htmlClasses": "viewport-desktop orientation-landscape input-touch layout-wide light",
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "scrollHeight": 1000,
+      "clientHeight": 1000,
+      "focusables": [
+        {
+          "tag": "INPUT",
+          "text": "",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 291,
+          "h": 62,
+          "x": 588,
+          "y": 464,
+          "visible": true
+        },
+        {
+          "tag": "INPUT",
+          "text": "",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 291,
+          "h": 62,
+          "x": 588,
+          "y": 573,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Enter Admin Panel",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 348,
+          "h": 52,
+          "x": 546,
+          "y": 654,
+          "visible": true
+        },
+        {
+          "tag": "A",
+          "text": "arrow_back Back to Kiosk",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 117,
+          "h": 22,
+          "x": 661,
+          "y": 731,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 30,
+          "h": 30,
+          "x": 663,
+          "y": 961,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 30,
+          "h": 30,
+          "x": 747,
+          "y": 961,
+          "visible": true
+        }
+      ],
+      "smallTargets": [
+        {
+          "tag": "BUTTON",
+          "text": "Enter Admin Panel",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 348,
+          "h": 52,
+          "x": 546,
+          "y": 654,
+          "visible": true
+        },
+        {
+          "tag": "A",
+          "text": "arrow_back Back to Kiosk",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 117,
+          "h": 22,
+          "x": 661,
+          "y": 731,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 30,
+          "h": 30,
+          "x": 663,
+          "y": 961,
+          "visible": true
+        },
+        {
+          "tag": "BUTTON",
+          "text": "",
+          "aria": "",
+          "role": "",
+          "disabled": false,
+          "w": 30,
+          "h": 30,
+          "x": 747,
+          "y": 961,
+          "visible": true
+        }
+      ],
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Admin Login",
+          "y": 337
+        }
+      ],
+      "clickableNonButtons": [],
+      "visibleTextSample": "Admin Login Sign in to manage the cafeteria system USERNAME PIN CODE Enter Admin Panel arrow_back Back to Kiosk 20 ms"
+    }
+  }
+]

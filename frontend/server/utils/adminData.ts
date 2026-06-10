@@ -1,10 +1,9 @@
 // AGENT 4 — adminData.ts
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
-import { dirname } from 'node:path'
 import type { AdminProduct, AdminSettings, AdminUser } from './mockAdminData'
 import { defaultAdminSettings, mockAdminUsers, mockProducts } from './mockAdminData'
 import { readFaceRecords } from './faceDb'
 import { resolveKioskPath } from './runtimePaths'
+import { atomicWriteJson, atomicReadJson } from './atomicWrite'
 
 const productsPath = resolveKioskPath('data', 'admin', 'products.json')
 const usersPath = resolveKioskPath('data', 'admin', 'users.json')
@@ -30,32 +29,12 @@ function withWriteLock<T>(fn: () => Promise<T>): Promise<T> {
   })
 }
 
-async function ensureJsonFile<T>(filePath: string, seedFactory: () => T): Promise<void> {
-  await mkdir(dirname(filePath), { recursive: true })
-
-  try {
-    await readFile(filePath, 'utf8')
-  } catch {
-    await writeFile(filePath, `${JSON.stringify(seedFactory(), null, 2)}\n`, 'utf8')
-  }
-}
-
 async function readJsonFile<T>(filePath: string, seedFactory: () => T): Promise<T> {
-  await ensureJsonFile(filePath, seedFactory)
-  const raw = await readFile(filePath, 'utf8')
-
-  try {
-    return JSON.parse(raw) as T
-  } catch {
-    const fallback = seedFactory()
-    await writeJsonFile(filePath, fallback)
-    return fallback
-  }
+  return atomicReadJson(filePath, seedFactory)
 }
 
 async function writeJsonFile<T>(filePath: string, value: T): Promise<void> {
-  await mkdir(dirname(filePath), { recursive: true })
-  await writeFile(filePath, `${JSON.stringify(value, null, 2)}\n`, 'utf8')
+  await atomicWriteJson(filePath, value)
 }
 
 export async function readAdminSettings(): Promise<AdminSettings> {

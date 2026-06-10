@@ -1,5 +1,6 @@
 import type { H3Event } from 'h3'
 import type { Cart, CartItem } from 'shared/types'
+import { mockProducts } from '../../composables/services/useProductService'
 import { getAndinoProducts } from './andino'
 
 export function isValidCart(cart?: Cart): cart is Cart {
@@ -17,8 +18,24 @@ export function roundCurrency(value: number): number {
   return Math.round(value * 100) / 100
 }
 
+function normalizeCustomizations(customizations: unknown): string[] {
+  if (!Array.isArray(customizations)) return []
+  return customizations
+    .filter((value): value is string => typeof value === 'string')
+    .map((value) => value.trim())
+    .filter(Boolean)
+    .sort((left, right) => left.localeCompare(right))
+}
+
+function buildCartLineId(productId: string, portion: CartItem['portion'], customizations: string[]): string {
+  return JSON.stringify([productId, portion, customizations])
+}
+
 export async function normalizeCart(event: H3Event, cart: Cart): Promise<Cart> {
-  const products = await getAndinoProducts(event)
+  const config = useRuntimeConfig(event) as { public?: { productServiceMode?: unknown } }
+  const products = String(config.public?.productServiceMode || '') === 'local'
+    ? mockProducts
+    : await getAndinoProducts(event)
   const productsById = new Map(products.map((product) => [product.id, product]))
   const items: CartItem[] = []
 
@@ -38,16 +55,17 @@ export async function normalizeCart(event: H3Event, cart: Cart): Promise<Cart> {
       throw createError({ statusCode: 400, statusMessage: `Invalid portion for product: ${rawItem.productId}` })
     }
 
+    const customizations = normalizeCustomizations(rawItem.customizations)
+
     items.push({
+      lineId: buildCartLineId(product.id, rawItem.portion, customizations),
       productId: product.id,
       name: product.name,
       image: product.image,
       portion: rawItem.portion,
       quantity,
       unitPrice: roundCurrency(product.price + portionSize.priceModifier),
-      customizations: Array.isArray(rawItem.customizations)
-        ? rawItem.customizations.filter((value): value is string => typeof value === 'string')
-        : [],
+      customizations,
       allergens: product.allergens,
       nutrition: product.nutrition,
     })

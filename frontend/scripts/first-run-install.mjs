@@ -4,17 +4,21 @@ import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
 
 const INSTALL_TIMEOUT_MS = Number(process.env.KIOSK_NODE_DEPS_TIMEOUT_MS || 20 * 60 * 1000)
 const RETRY_DELAYS_MS = [0, 2000, 7000]
 const REQUIRED_FILES = ['package.json', 'pnpm-lock.yaml']
 const MANIFEST_FILES = ['package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', '.npmrc']
 const PYTHON_REQUIREMENT_CANDIDATES = ['server/python/requirements-bundle.txt', 'server/python/requirements.txt']
+const INSIGHTFACE_MODEL_NAME = 'buffalo_l'
+const INSIGHTFACE_REQUIRED_MODEL_FILES = ['det_10g.onnx', 'w600k_r50.onnx']
 
 const appRoot = resolve(process.env.KIOSK_ROOT || process.cwd())
 const bootstrapDir = join(appRoot, '.bootstrap')
 const nodeStatePath = join(bootstrapDir, 'node-deps-state.json')
 const pythonStatePath = join(bootstrapDir, 'python-deps-state.json')
+const modelStatePath = join(bootstrapDir, 'insightface-model-state.json')
 
 function log(message) {
   console.log(`[first-run-install] ${message}`)
@@ -75,7 +79,7 @@ async function getManifestHash() {
   return hash.digest('hex')
 }
 
-async function readState() {
+async function readNodeState() {
   return readJsonFile(nodeStatePath)
 }
 
@@ -87,15 +91,23 @@ async function readJsonFile(path) {
   }
 }
 
-function hasInstalledNodeModules() {
-  return existsSync(join(appRoot, 'node_modules'))
-    && existsSync(join(appRoot, 'node_modules', '.modules.yaml'))
+export function hasInstalledNodeModules(root = appRoot, exists = existsSync) {
+  return exists(join(root, 'node_modules'))
+    && exists(join(root, 'node_modules', '.modules.yaml'))
+}
+
+export function hasBundledServerNodeModules(root = appRoot, exists = existsSync) {
+  return [
+    join(root, '.output', 'server', 'node_modules'),
+    join(root, 'server', '.output', 'server', 'node_modules'),
+  ].some((candidate) => exists(candidate))
 }
 
 async function dependenciesAreCurrent(manifestHash) {
+  if (hasBundledServerNodeModules()) return true
   if (!hasInstalledNodeModules()) return false
 
-  const state = await readState()
+  const state = await readNodeState()
   return state?.manifestHash === manifestHash
 }
 
@@ -244,6 +256,18 @@ function getInstallEnv() {
   return prependPathEntry(env, dirname(process.execPath))
 }
 
+function parseFeatureFlag(value, fallback) {
+  if (value === undefined) return fallback
+  const normalized = String(value).trim().toLowerCase()
+  if (['1', 'true', 'yes', 'on'].includes(normalized)) return true
+  if (['0', 'false', 'no', 'off', ''].includes(normalized)) return false
+  return fallback
+}
+
+function isFaceModelBootstrapEnabled() {
+  return parseFeatureFlag(process.env.KIOSK_FACE_CAMERA_ENABLED, true)
+}
+
 async function runPnpmInstall() {
   const pnpmArgs = ['install', '--frozen-lockfile']
   const env = getInstallEnv()
@@ -311,6 +335,29 @@ function getPythonVenvExecutable() {
     : join(appRoot, 'server', 'python', '.venv', 'bin', 'python')
 }
 
+export function getInsightFaceRoot(root = appRoot) {
+  const explicitRoot = process.env.KIOSK_INSIGHTFACE_ROOT?.trim()
+  return resolve(explicitRoot || join(root, 'models', 'insightface'))
+}
+
+export function getInsightFaceModelDir(root = appRoot) {
+  return join(getInsightFaceRoot(root), 'models', INSIGHTFACE_MODEL_NAME)
+}
+
+export function getInsightFaceModelStatus(root = appRoot, exists = existsSync) {
+  const modelDir = getInsightFaceModelDir(root)
+  const missingFiles = INSIGHTFACE_REQUIRED_MODEL_FILES
+    .filter((fileName) => !exists(join(modelDir, fileName)))
+
+  return {
+    modelName: INSIGHTFACE_MODEL_NAME,
+    modelRoot: getInsightFaceRoot(root),
+    modelDir,
+    ready: missingFiles.length === 0,
+    missingFiles,
+  }
+}
+
 function getPythonRequirementsPath() {
   for (const name of PYTHON_REQUIREMENT_CANDIDATES) {
     const path = join(appRoot, name)
@@ -357,6 +404,108 @@ async function writePythonInstallState(manifestHash) {
     manifestHash,
     installedAt: new Date().toISOString(),
   }, null, 2)}\n`, 'utf8')
+}
+
+async function getInsightFaceManifestHash() {
+  const hash = createHash('sha256')
+  const status = getInsightFaceModelStatus()
+  hash.update(INSIGHTFACE_MODEL_NAME)
+  hash.update('\0')
+  hash.update(status.modelRoot)
+  hash.update('\0')
+
+  const requirementsPath = getPythonRequirementsPath()
+  if (requirementsPath) {
+    hash.update(requirementsPath.slice(appRoot.length + 1))
+    hash.update('\0')
+    hash.update(await readText(requirementsPath))
+    hash.update('\0')
+  }
+
+  const workerPath = join(appRoot, 'server', 'python', 'face_service.py')
+  if (existsSync(workerPath)) {
+    hash.update('server/python/face_service.py')
+    hash.update('\0')
+    hash.update(await readText(workerPath))
+    hash.update('\0')
+  }
+
+  const providerPath = join(appRoot, 'server', 'python', '.provider')
+  if (existsSync(providerPath)) {
+    hash.update('server/python/.provider')
+    hash.update('\0')
+    hash.update(await readText(providerPath))
+    hash.update('\0')
+  }
+
+  return hash.digest('hex')
+}
+
+async function insightFaceModelIsCurrent(manifestHash) {
+  const status = getInsightFaceModelStatus()
+  if (!status.ready) return false
+
+  const state = await readJsonFile(modelStatePath)
+  return state?.manifestHash === manifestHash
+    && state?.modelRoot === status.modelRoot
+    && state?.modelName === INSIGHTFACE_MODEL_NAME
+}
+
+async function writeInsightFaceModelState(manifestHash) {
+  const status = getInsightFaceModelStatus()
+  await mkdir(dirname(modelStatePath), { recursive: true })
+  await writeFile(modelStatePath, `${JSON.stringify({
+    manifestHash,
+    modelName: INSIGHTFACE_MODEL_NAME,
+    modelRoot: status.modelRoot,
+    modelDir: status.modelDir,
+    warmedAt: new Date().toISOString(),
+  }, null, 2)}\n`, 'utf8')
+}
+
+async function ensureInsightFaceModel() {
+  if (!isFaceModelBootstrapEnabled()) {
+    log('Face camera is disabled; skipping InsightFace model bootstrap.')
+    return
+  }
+
+  const venvPython = getPythonVenvExecutable()
+  const faceServicePath = join(appRoot, 'server', 'python', 'face_service.py')
+  if (!existsSync(venvPython) || !existsSync(faceServicePath)) {
+    log('Python face worker is not present; skipping InsightFace model bootstrap.')
+    return
+  }
+
+  const manifestHash = await getInsightFaceManifestHash()
+  log(`InsightFace model manifest sha256: ${manifestHash}`)
+  if (await insightFaceModelIsCurrent(manifestHash)) {
+    log('InsightFace buffalo_l model is already ready.')
+    return
+  }
+
+  const status = getInsightFaceModelStatus()
+  const env = {
+    ...process.env,
+    KIOSK_INSIGHTFACE_ROOT: status.modelRoot,
+    ORT_LOGGING_LEVEL: '3',
+    ORT_LOG_SEVERITY_LEVEL: '3',
+    PYTHONNOUSERSITE: '1',
+  }
+
+  await mkdir(status.modelRoot, { recursive: true })
+  log(`Preparing InsightFace ${INSIGHTFACE_MODEL_NAME} model at ${status.modelRoot}...`)
+  await runCommand(venvPython, [faceServicePath, '--warmup-model'], {
+    env,
+    timeoutMs: Number(process.env.KIOSK_FACE_MODEL_TIMEOUT_MS || 20 * 60 * 1000),
+  })
+
+  const refreshedStatus = getInsightFaceModelStatus()
+  if (!refreshedStatus.ready) {
+    throw new Error(`InsightFace ${INSIGHTFACE_MODEL_NAME} warmup completed but required files are missing: ${refreshedStatus.missingFiles.join(', ')}`)
+  }
+
+  await writeInsightFaceModelState(manifestHash)
+  log('InsightFace buffalo_l model is ready.')
 }
 
 async function ensurePythonRuntime() {
@@ -434,10 +583,13 @@ async function main() {
   }
 
   await ensurePythonRuntime()
+  await ensureInsightFaceModel()
 }
 
-main().catch(error => {
-  console.error(`[first-run-install] ${error instanceof Error ? error.message : String(error)}`)
-  console.error('[first-run-install] Check network access and rerun the kiosk launcher.')
-  process.exitCode = 1
-})
+if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
+  main().catch(error => {
+    console.error(`[first-run-install] ${error instanceof Error ? error.message : String(error)}`)
+    console.error('[first-run-install] Check network access and rerun the kiosk launcher.')
+    process.exitCode = 1
+  })
+}

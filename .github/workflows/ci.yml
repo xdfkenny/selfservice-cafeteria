@@ -1,0 +1,166 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - master
+      - develop
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PNPM_VERSION: 11.4.0
+  NODE_VERSION: 22
+  NUXT_ADMIN_CREDENTIALS: admin:1234
+  NUXT_ADMIN_SESSION_SECRET: 1234567890abcdef
+  NUXT_PUBLIC_PRODUCT_SERVICE_MODE: local
+  P2P_ENABLED: 'false'
+  NUXT_IGNORE_LOCK: '1'
+  BUILD_AUDIT_MAX_SERVER_MB: '90'
+
+jobs:
+  frontend:
+    name: Frontend quality gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Setup pnpm
+        run: |
+          corepack enable
+          corepack prepare pnpm@${{ env.PNPM_VERSION }} --activate
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint frontend
+        working-directory: frontend
+        run: pnpm lint
+
+      - name: Ensure lint made no edits
+        run: git diff --exit-code -- frontend
+
+      - name: Typecheck frontend
+        working-directory: frontend
+        run: pnpm typecheck
+
+      - name: Test frontend
+        working-directory: frontend
+        run: pnpm test
+
+      - name: Build frontend
+        working-directory: frontend
+        run: pnpm build
+
+      - name: Audit frontend build output
+        working-directory: frontend
+        run: pnpm audit:build
+
+      - name: Generate frontend bundle analysis
+        working-directory: frontend
+        run: pnpm analyze:build
+
+      - name: Upload frontend bundle analysis
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-bundle-analysis
+          path: frontend/.nuxt/analyze/**
+          if-no-files-found: error
+
+      - name: Generate API docs
+        working-directory: frontend
+        run: pnpm docs:api
+
+      - name: Ensure generated API docs are committed
+        run: git diff --exit-code -- frontend/docs/API.md
+
+  installer:
+    name: Installer quality gates
+    needs: frontend
+    runs-on: windows-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Setup pnpm
+        shell: pwsh
+        run: |
+          corepack enable
+          corepack prepare pnpm@${{ env.PNPM_VERSION }} --activate
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        shell: pwsh
+        run: pnpm install --frozen-lockfile
+
+      - name: Build frontend for installer resources
+        working-directory: frontend
+        shell: pwsh
+        run: pnpm build
+
+      - name: Install installer dependencies
+        working-directory: installer
+        shell: pwsh
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint installer
+        working-directory: installer
+        shell: pwsh
+        run: pnpm lint
+
+      - name: Typecheck installer
+        working-directory: installer
+        shell: pwsh
+        run: pnpm typecheck
+
+      - name: Test installer
+        working-directory: installer
+        shell: pwsh
+        run: pnpm test
+
+      - name: Build installer app
+        working-directory: installer
+        shell: pwsh
+        run: pnpm build
+
+      - name: Verify release preflight script wiring
+        working-directory: installer
+        shell: pwsh
+        env:
+          ELECTRON_BUILDER_CHANNEL: latest
+          GH_TOKEN: ci-placeholder
+          WIN_CSC_LINK: ci-placeholder
+          WIN_CSC_KEY_PASSWORD: ci-placeholder
+          KIOSK_FACE_CAMERA_ENABLED: 'false'
+        run: node scripts/verify-release-env.mjs
+
+      - name: Verify unsigned installer package layout
+        working-directory: installer
+        shell: pwsh
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          GH_TOKEN: ''
+        run: pnpm run dist:dir

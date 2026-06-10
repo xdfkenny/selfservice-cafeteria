@@ -64,7 +64,7 @@ function extendSession() {
 
 .session-banner-enter-active,
 .session-banner-leave-active {
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition: opacity var(--duration-fast) var(--ease-spring), transform var(--duration-fast) var(--ease-spring);
 }
 
 .session-banner-enter-from,
@@ -73,9 +73,12 @@ function extendSession() {
   transform: translateY(-8px);
 }
 
-:global(html.layout-stack) .session-banner,
-:global(html.viewport-phone) .session-banner,
-:global(html.viewport-compact) .session-banner {
+</style>
+
+<style>
+html.layout-stack .session-banner,
+html.viewport-phone .session-banner,
+html.viewport-compact .session-banner {
   left: calc(var(--kiosk-safe-left) + 12px);
   right: calc(var(--kiosk-safe-right) + 12px);
   top: calc(var(--kiosk-safe-top) + 12px);

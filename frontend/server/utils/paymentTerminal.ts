@@ -1,5 +1,7 @@
 import type { H3Event } from 'h3'
 import type { PaymentReference } from 'shared/types'
+import { createHash } from 'node:crypto'
+import { getUnifiedHardwareConfig, withRetry } from './hardwareConfig'
 
 type TerminalDriverName = 'disabled' | 'mock' | 'transbank-pos'
 type TerminalMode = 'integrado' | 'autoservicio'
@@ -137,22 +139,38 @@ function normalizeInteger(value: unknown): number | undefined {
   return Number.isFinite(parsed) ? Math.floor(parsed) : undefined
 }
 
+function hasUnifiedPosEnv(env: NodeJS.ProcessEnv = process.env): boolean {
+  return Object.keys(env).some(key => key.startsWith('KIOSK_HARDWARE_POS_'))
+}
+
 function getConfig(event: H3Event): PaymentTerminalConfig {
   const runtimeConfig = useRuntimeConfig(event) as RuntimePaymentTerminalConfig
-  const driver = normalizeDriverName(runtimeConfig.verifonePosDriver || process.env.VERIFONE_POS_DRIVER)
+  const unified = getUnifiedHardwareConfig(process.env)
+  const preferUnified = hasUnifiedPosEnv(process.env)
+  const driver = normalizeDriverName(preferUnified ? unified.pos.driver : (runtimeConfig.verifonePosDriver || unified.pos.driver))
 
   return {
-    enabled: isTruthy(runtimeConfig.verifonePosEnabled ?? process.env.VERIFONE_POS_ENABLED),
+    enabled: !preferUnified && runtimeConfig.verifonePosEnabled !== undefined
+      ? isTruthy(runtimeConfig.verifonePosEnabled)
+      : unified.pos.enabled,
     driver,
-    mode: normalizeMode(runtimeConfig.verifonePosMode || process.env.VERIFONE_POS_MODE),
-    port: String(runtimeConfig.verifonePosPort || process.env.VERIFONE_POS_PORT || '').trim(),
-    baudRate: optionalPositiveInteger(runtimeConfig.verifonePosBaudRate || process.env.VERIFONE_POS_BAUD_RATE),
-    autoconnect: isTruthy(runtimeConfig.verifonePosAutoconnect ?? process.env.VERIFONE_POS_AUTOCONNECT),
-    timeoutMs: parsePositiveInteger(runtimeConfig.verifonePosTimeoutMs || process.env.VERIFONE_POS_TIMEOUT_MS, 45_000),
-    amountMultiplier: parsePositiveInteger(runtimeConfig.verifonePosAmountMultiplier || process.env.VERIFONE_POS_AMOUNT_MULTIPLIER, 100),
-    loadKeysOnConnect: isTruthy(runtimeConfig.verifonePosLoadKeysOnConnect ?? process.env.VERIFONE_POS_LOAD_KEYS_ON_CONNECT),
-    mockApprove: !['0', 'false', 'no'].includes(String(runtimeConfig.verifonePosMockApprove ?? process.env.VERIFONE_POS_MOCK_APPROVE ?? 'true').trim().toLowerCase()),
-    mockApprovalCode: String(runtimeConfig.verifonePosMockApprovalCode || process.env.VERIFONE_POS_MOCK_APPROVAL_CODE || 'MOCK00').trim(),
+    mode: normalizeMode(preferUnified ? unified.pos.mode : (runtimeConfig.verifonePosMode || unified.pos.mode)),
+    port: String(preferUnified ? unified.pos.port : (runtimeConfig.verifonePosPort || unified.pos.port)).trim(),
+    baudRate: preferUnified
+      ? unified.pos.baudRate
+      : optionalPositiveInteger(runtimeConfig.verifonePosBaudRate) ?? unified.pos.baudRate,
+    autoconnect: !preferUnified && runtimeConfig.verifonePosAutoconnect !== undefined
+      ? isTruthy(runtimeConfig.verifonePosAutoconnect)
+      : unified.pos.autoconnect,
+    timeoutMs: preferUnified ? unified.pos.timeoutMs : parsePositiveInteger(runtimeConfig.verifonePosTimeoutMs, unified.pos.timeoutMs),
+    amountMultiplier: preferUnified ? unified.pos.amountMultiplier : parsePositiveInteger(runtimeConfig.verifonePosAmountMultiplier, unified.pos.amountMultiplier),
+    loadKeysOnConnect: !preferUnified && runtimeConfig.verifonePosLoadKeysOnConnect !== undefined
+      ? isTruthy(runtimeConfig.verifonePosLoadKeysOnConnect)
+      : unified.pos.loadKeysOnConnect,
+    mockApprove: !preferUnified && runtimeConfig.verifonePosMockApprove !== undefined
+      ? !['0', 'false', 'no'].includes(String(runtimeConfig.verifonePosMockApprove).trim().toLowerCase())
+      : unified.pos.mockApprove,
+    mockApprovalCode: String(preferUnified ? unified.pos.mockApprovalCode : (runtimeConfig.verifonePosMockApprovalCode || unified.pos.mockApprovalCode)).trim(),
   }
 }
 
@@ -160,8 +178,12 @@ export function getCardTerminalGuestUserId(): string {
   return CARD_GUEST_USER_ID
 }
 
-export function buildTerminalTicket(seed = Date.now()): string {
-  const numericSeed = Number.isFinite(seed) ? Math.abs(Math.floor(seed)) : Date.now()
+export function buildTerminalTicket(seed: number | string = Date.now()): string {
+  const numericSeed = typeof seed === 'string'
+    ? Number.parseInt(createHash('sha256').update(seed).digest('hex').slice(0, 10), 16)
+    : Number.isFinite(seed)
+      ? Math.abs(Math.floor(seed))
+      : Date.now()
   return String(numericSeed % 1_000_000).padStart(6, '0')
 }
 
@@ -346,16 +368,17 @@ export async function runPaymentTerminalSale(event: H3Event, request: TerminalSa
 
   return withTerminalLock(async () => {
     try {
-      if (config.driver === 'mock') {
-        return await runMockSale(config, request)
-      }
-
-      return await runTransbankSale(config, request)
+      return await withRetry(async () => {
+        if (config.driver === 'mock') {
+          return await runMockSale(config, request)
+        }
+        return await runTransbankSale(config, request)
+      }, getUnifiedHardwareConfig(process.env).retry, 'POS', (error) => !('statusCode' in error))
     } catch (error: any) {
       if (error?.statusCode) {
         throw error
       }
-
+      transbankPos = null
       throw createError({
         statusCode: 503,
         statusMessage: 'Card terminal is unavailable',

@@ -1,0 +1,1771 @@
+{
+  "name": "desktop-1280x720",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "menuMetrics": {
+    "url": "http://127.0.0.1:3000/menu?lang=en",
+    "title": "Cafetines Escolares Meriandes",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "scroll": {
+      "x": 0,
+      "y": 0,
+      "docWidth": 1280,
+      "docHeight": 720,
+      "bodyWidth": 1280
+    },
+    "overflowX": false,
+    "visibleBrokenImages": [],
+    "smallTargets": [
+      {
+        "tag": "div",
+        "label": "Menu",
+        "width": 77,
+        "height": 34,
+        "className": "kiosk-header__text"
+      },
+      {
+        "tag": "h1",
+        "label": "Menu",
+        "width": 77,
+        "height": 34,
+        "className": "kiosk-header__title"
+      },
+      {
+        "tag": "span",
+        "label": "us",
+        "width": 28,
+        "height": 28,
+        "className": "flag-icon-wrap"
+      },
+      {
+        "tag": "span",
+        "label": "fi fi-us",
+        "width": 24,
+        "height": 28,
+        "className": "fi fi-us"
+      },
+      {
+        "tag": "span",
+        "label": "expand_more",
+        "width": 20,
+        "height": 20,
+        "className": "kiosk-icon material-symbols-rounded kiosk-icon--steel"
+      },
+      {
+        "tag": "span",
+        "label": "search",
+        "width": 32,
+        "height": 64,
+        "className": "el-input__prefix"
+      },
+      {
+        "tag": "span",
+        "label": "search",
+        "width": 32,
+        "height": 64,
+        "className": "el-input__prefix-inner"
+      },
+      {
+        "tag": "span",
+        "label": "search",
+        "width": 24,
+        "height": 24,
+        "className": "kiosk-icon material-symbols-rounded kiosk-icon--muted kiosk-input__icon kiosk-input__prefix-icon"
+      },
+      {
+        "tag": "span",
+        "label": "el-input__suffix",
+        "width": 40,
+        "height": 64,
+        "className": "el-input__suffix"
+      },
+      {
+        "tag": "span",
+        "label": "el-input__suffix-inner",
+        "width": 40,
+        "height": 64,
+        "className": "el-input__suffix-inner"
+      },
+      {
+        "tag": "span",
+        "label": "grid_view",
+        "width": 20,
+        "height": 20,
+        "className": "kiosk-icon material-symbols-rounded kiosk-icon--default"
+      },
+      {
+        "tag": "span",
+        "label": "All",
+        "width": 21,
+        "height": 18,
+        "className": ""
+      },
+      {
+        "tag": "span",
+        "label": "breakfast_dining",
+        "width": 20,
+        "height": 20,
+        "className": "kiosk-icon material-symbols-rounded kiosk-icon--default"
+      },
+      {
+        "tag": "span",
+        "label": "Breakfast",
+        "width": 76,
+        "height": 18,
+        "className": ""
+      },
+      {
+        "tag": "span",
+        "label": "local_fire_department",
+        "width": 20,
+        "height": 20,
+        "className": "kiosk-icon material-symbols-rounded kiosk-icon--default"
+      },
+      {
+        "tag": "span",
+        "label": "Hot Meals",
+        "width": 79,
+        "height": 18,
+        "className": ""
+      },
+      {
+        "tag": "span",
+        "label": "ac_unit",
+        "width": 20,
+        "height": 20,
+        "className": "kiosk-icon material-symbols-rounded kiosk-icon--default"
+      },
+      {
+        "tag": "span",
+        "label": "Cold Meals",
+        "width": 87,
+        "height": 18,
+        "className": ""
+      },
+      {
+        "tag": "span",
+        "label": "cookie",
+        "width": 20,
+        "height": 20,
+        "className": "kiosk-icon material-symbols-rounded kiosk-icon--default"
+      },
+      {
+        "tag": "span",
+        "label": "Snacks",
+        "width": 58,
+        "height": 18,
+        "className": ""
+      },
+      {
+        "tag": "span",
+        "label": "local_cafe",
+        "width": 20,
+        "height": 20,
+        "className": "kiosk-icon material-symbols-rounded kiosk-icon--default"
+      },
+      {
+        "tag": "span",
+        "label": "Beverages",
+        "width": 83,
+        "height": 18,
+        "className": ""
+      },
+      {
+        "tag": "span",
+        "label": "icecream",
+        "width": 20,
+        "height": 20,
+        "className": "kiosk-icon material-symbols-rounded kiosk-icon--default"
+      },
+      {
+        "tag": "span",
+        "label": "Desserts",
+        "width": 72,
+        "height": 18,
+        "className": ""
+      },
+      {
+        "tag": "span",
+        "label": "bolt",
+        "width": 20,
+        "height": 20,
+        "className": "kiosk-icon material-symbols-rounded kiosk-icon--default"
+      },
+      {
+        "tag": "span",
+        "label": "Specials",
+        "width": 68,
+        "height": 18,
+        "className": ""
+      },
+      {
+        "tag": "section",
+        "label": "inventory_2Local catalog10 local demo items available.",
+        "width": 30,
+        "height": 58,
+        "className": "menu-screen__catalog-status menu-screen__catalog-status--local"
+      },
+      {
+        "tag": "span",
+        "label": "inventory_2",
+        "width": 38,
+        "height": 38,
+        "className": "menu-screen__catalog-status-icon"
+      },
+      {
+        "tag": "span",
+        "label": "inventory_2",
+        "width": 20,
+        "height": 20,
+        "className": "kiosk-icon material-symbols-rounded kiosk-icon--steel"
+      },
+      {
+        "tag": "div",
+        "label": "Meal of the Day",
+        "width": 136,
+        "height": 27,
+        "className": "menu-product-card__badges"
+      },
+      {
+        "tag": "span",
+        "label": "Meal of the Day",
+        "width": 136,
+        "height": 27,
+        "className": "menu-product-card__badge menu-product-card__badge--new"
+      },
+      {
+        "tag": "div",
+        "label": "gluten-freelow-sodium",
+        "width": 237,
+        "height": 20,
+        "className": "menu-product-card__dietary"
+      },
+      {
+        "tag": "span",
+        "label": "gluten-free",
+        "width": 116,
+        "height": 20,
+        "className": "menu-product-card__dietary-icon"
+      },
+      {
+        "tag": "span",
+        "label": "gluten-free",
+        "width": 116,
+        "height": 20,
+        "className": "el-tag el-tag--primary el-tag--small el-tag--light dietary-badge dietary-badge--small"
+      },
+      {
+        "tag": "span",
+        "label": "gluten-free",
+        "width": 100,
+        "height": 15,
+        "className": "el-tag__content"
+      },
+      {
+        "tag": "span",
+        "label": "gluten-free",
+        "width": 100,
+        "height": 19,
+        "className": "dietary-badge__label"
+      },
+      {
+        "tag": "span",
+        "label": "low-sodium",
+        "width": 114,
+        "height": 20,
+        "className": "menu-product-card__dietary-icon"
+      },
+      {
+        "tag": "span",
+        "label": "low-sodium",
+        "width": 114,
+        "height": 20,
+        "className": "el-tag el-tag--primary el-tag--small el-tag--light dietary-badge dietary-badge--small"
+      },
+      {
+        "tag": "span",
+        "label": "low-sodium",
+        "width": 98,
+        "height": 15,
+        "className": "el-tag__content"
+      },
+      {
+        "tag": "span",
+        "label": "low-sodium",
+        "width": 98,
+        "height": 19,
+        "className": "dietary-badge__label"
+      },
+      {
+        "tag": "span",
+        "label": "Hot Meals",
+        "width": 360,
+        "height": 19,
+        "className": "menu-product-card__category"
+      },
+      {
+        "tag": "h2",
+        "label": "Grilled Chicken",
+        "width": 360,
+        "height": 30,
+        "className": "menu-product-card__name"
+      },
+      {
+        "tag": "p",
+        "label": "Herb-marinated grilled chicken breast",
+        "width": 360,
+        "height": 21,
+        "className": "menu-product-card__description"
+      },
+      {
+        "tag": "div",
+        "label": "350 Calories",
+        "width": 360,
+        "height": 22,
+        "className": "menu-product-card__meta"
+      },
+      {
+        "tag": "span",
+        "label": "350 Calories",
+        "width": 90,
+        "height": 22,
+        "className": "menu-product-card__calories"
+      },
+      {
+        "tag": "span",
+        "label": "$5.50",
+        "width": 65,
+        "height": 29,
+        "className": "menu-product-card__price"
+      },
+      {
+        "tag": "span",
+        "label": "add",
+        "width": 24,
+        "height": 24,
+        "className": "kiosk-icon material-symbols-rounded kiosk-icon--default"
+      },
+      {
+        "tag": "div",
+        "label": "ecoVegetarian",
+        "width": 124,
+        "height": 20,
+        "className": "menu-product-card__dietary"
+      },
+      {
+        "tag": "span",
+        "label": "ecoVegetarian",
+        "width": 124,
+        "height": 20,
+        "className": "menu-product-card__dietary-icon"
+      },
+      {
+        "tag": "span",
+        "label": "ecoVegetarian",
+        "width": 124,
+        "height": 20,
+        "className": "el-tag el-tag--success el-tag--small el-tag--light dietary-badge dietary-badge--small"
+      },
+      {
+        "tag": "span",
+        "label": "ecoVegetarian",
+        "width": 108,
+        "height": 18,
+        "className": "el-tag__content"
+      },
+      {
+        "tag": "span",
+        "label": "eco",
+        "width": 16,
+        "height": 16,
+        "className": "kiosk-icon material-symbols-rounded kiosk-icon--success dietary-badge__icon"
+      },
+      {
+        "tag": "span",
+        "label": "Vegetarian",
+        "width": 92,
+        "height": 19,
+        "className": "dietary-badge__label"
+      },
+      {
+        "tag": "span",
+        "label": "Cold Meals",
+        "width": 364,
+        "height": 19,
+        "className": "menu-product-card__category"
+      },
+      {
+        "tag": "h2",
+        "label": "Caesar Salad",
+        "width": 364,
+        "height": 26,
+        "className": "menu-product-card__name"
+      },
+      {
+        "tag": "p",
+        "label": "Fresh romaine lettuce with parmesan",
+        "width": 364,
+        "height": 21,
+        "className": "menu-product-card__description"
+      },
+      {
+        "tag": "div",
+        "label": "280 Calories",
+        "width": 364,
+        "height": 22,
+        "className": "menu-product-card__meta"
+      },
+      {
+        "tag": "span",
+        "label": "280 Calories",
+        "width": 90,
+        "height": 22,
+        "className": "menu-product-card__calories"
+      },
+      {
+        "tag": "span",
+        "label": "$4.50",
+        "width": 65,
+        "height": 29,
+        "className": "menu-product-card__price"
+      },
+      {
+        "tag": "span",
+        "label": "add",
+        "width": 24,
+        "height": 24,
+        "className": "kiosk-icon material-symbols-rounded kiosk-icon--default"
+      },
+      {
+        "tag": "div",
+        "label": "ecoVegetarian",
+        "width": 124,
+        "height": 20,
+        "className": "menu-product-card__dietary"
+      },
+      {
+        "tag": "span",
+        "label": "ecoVegetarian",
+        "width": 124,
+        "height": 20,
+        "className": "menu-product-card__dietary-icon"
+      },
+      {
+        "tag": "span",
+        "label": "ecoVegetarian",
+        "width": 124,
+        "height": 20,
+        "className": "el-tag el-tag--success el-tag--small el-tag--light dietary-badge dietary-badge--small"
+      },
+      {
+        "tag": "span",
+        "label": "ecoVegetarian",
+        "width": 108,
+        "height": 18,
+        "className": "el-tag__content"
+      },
+      {
+        "tag": "span",
+        "label": "eco",
+        "width": 16,
+        "height": 16,
+        "className": "kiosk-icon material-symbols-rounded kiosk-icon--success dietary-badge__icon"
+      },
+      {
+        "tag": "span",
+        "label": "Vegetarian",
+        "width": 92,
+        "height": 19,
+        "className": "dietary-badge__label"
+      },
+      {
+        "tag": "span",
+        "label": "Snacks",
+        "width": 364,
+        "height": 19,
+        "className": "menu-product-card__category"
+      },
+      {
+        "tag": "h2",
+        "label": "Chocolate Chip Cookie",
+        "width": 364,
+        "height": 26,
+        "className": "menu-product-card__name"
+      },
+      {
+        "tag": "p",
+        "label": "Soft-baked cookie with dark chocolate chips",
+        "width": 364,
+        "height": 21,
+        "className": "menu-product-card__description"
+      },
+      {
+        "tag": "div",
+        "label": "180 Calories",
+        "width": 364,
+        "height": 22,
+        "className": "menu-product-card__meta"
+      },
+      {
+        "tag": "span",
+        "label": "180 Calories",
+        "width": 90,
+        "height": 22,
+        "className": "menu-product-card__calories"
+      },
+      {
+        "tag": "span",
+        "label": "$1.50",
+        "width": 65,
+        "height": 29,
+        "className": "menu-product-card__price"
+      },
+      {
+        "tag": "span",
+        "label": "add",
+        "width": 24,
+        "height": 24,
+        "className": "kiosk-icon material-symbols-rounded kiosk-icon--default"
+      },
+      {
+        "tag": "div",
+        "label": "spaVegangluten-freelow-sodium",
+        "width": 325,
+        "height": 20,
+        "className": "menu-product-card__dietary"
+      },
+      {
+        "tag": "span",
+        "label": "spaVegan",
+        "width": 82,
+        "height": 20,
+        "className": "menu-product-card__dietary-icon"
+      },
+      {
+        "tag": "span",
+        "label": "spaVegan",
+        "width": 82,
+        "height": 20,
+        "className": "el-tag el-tag--success el-tag--small el-tag--light dietary-badge dietary-badge--small"
+      },
+      {
+        "tag": "span",
+        "label": "spaVegan",
+        "width": 66,
+        "height": 18,
+        "className": "el-tag__content"
+      },
+      {
+        "tag": "span",
+        "label": "spa",
+        "width": 16,
+        "height": 16,
+        "className": "kiosk-icon material-symbols-rounded kiosk-icon--success dietary-badge__icon"
+      },
+      {
+        "tag": "span",
+        "label": "Vegan",
+        "width": 50,
+        "height": 19,
+        "className": "dietary-badge__label"
+      },
+      {
+        "tag": "span",
+        "label": "gluten-free",
+        "width": 116,
+        "height": 20,
+        "className": "menu-product-card__dietary-icon"
+      },
+      {
+        "tag": "span",
+        "label": "gluten-free",
+        "width": 116,
+        "height": 20,
+        "className": "el-tag el-tag--primary el-tag--small el-tag--light dietary-badge dietary-badge--small"
+      },
+      {
+        "tag": "span",
+        "label": "gluten-free",
+        "width": 100,
+        "height": 15,
+        "className": "el-tag__content"
+      },
+      {
+        "tag": "span",
+        "label": "gluten-free",
+        "width": 100,
+        "height": 19,
+        "className": "dietary-badge__label"
+      },
+      {
+        "tag": "span",
+        "label": "low-sodium",
+        "width": 114,
+        "height": 20,
+        "className": "menu-product-card__dietary-icon"
+      },
+      {
+        "tag": "span",
+        "label": "low-sodium",
+        "width": 114,
+        "height": 20,
+        "className": "el-tag el-tag--primary el-tag--small el-tag--light dietary-badge dietary-badge--small"
+      },
+      {
+        "tag": "span",
+        "label": "low-sodium",
+        "width": 98,
+        "height": 15,
+        "className": "el-tag__content"
+      },
+      {
+        "tag": "span",
+        "label": "low-sodium",
+        "width": 98,
+        "height": 19,
+        "className": "dietary-badge__label"
+      },
+      {
+        "tag": "span",
+        "label": "Beverages",
+        "width": 364,
+        "height": 19,
+        "className": "menu-product-card__category"
+      },
+      {
+        "tag": "h2",
+        "label": "Orange Juice",
+        "width": 364,
+        "height": 26,
+        "className": "menu-product-card__name"
+      },
+      {
+        "tag": "p",
+        "label": "Freshly squeezed orange juice",
+        "width": 364,
+        "height": 21,
+        "className": "menu-product-card__description"
+      },
+      {
+        "tag": "div",
+        "label": "120 Calories",
+        "width": 364,
+        "height": 22,
+        "className": "menu-product-card__meta"
+      },
+      {
+        "tag": "span",
+        "label": "120 Calories",
+        "width": 90,
+        "height": 22,
+        "className": "menu-product-card__calories"
+      },
+      {
+        "tag": "span",
+        "label": "$2.00",
+        "width": 65,
+        "height": 29,
+        "className": "menu-product-card__price"
+      },
+      {
+        "tag": "span",
+        "label": "add",
+        "width": 24,
+        "height": 24,
+        "className": "kiosk-icon material-symbols-rounded kiosk-icon--default"
+      },
+      {
+        "tag": "div",
+        "label": "ecoVegetarian",
+        "width": 124,
+        "height": 20,
+        "className": "menu-product-card__dietary"
+      },
+      {
+        "tag": "span",
+        "label": "ecoVegetarian",
+        "width": 124,
+        "height": 20,
+        "className": "menu-product-card__dietary-icon"
+      },
+      {
+        "tag": "span",
+        "label": "ecoVegetarian",
+        "width": 124,
+        "height": 20,
+        "className": "el-tag el-tag--success el-tag--small el-tag--light dietary-badge dietary-badge--small"
+      },
+      {
+        "tag": "span",
+        "label": "ecoVegetarian",
+        "width": 108,
+        "height": 18,
+        "className": "el-tag__content"
+      },
+      {
+        "tag": "span",
+        "label": "eco",
+        "width": 16,
+        "height": 16,
+        "className": "kiosk-icon material-symbols-rounded kiosk-icon--success dietary-badge__icon"
+      },
+      {
+        "tag": "span",
+        "label": "Vegetarian",
+        "width": 92,
+        "height": 19,
+        "className": "dietary-badge__label"
+      },
+      {
+        "tag": "span",
+        "label": "Desserts",
+        "width": 364,
+        "height": 19,
+        "className": "menu-product-card__category"
+      },
+      {
+        "tag": "h2",
+        "label": "Chocolate Brownie",
+        "width": 364,
+        "height": 26,
+        "className": "menu-product-card__name"
+      },
+      {
+        "tag": "p",
+        "label": "Rich fudge brownie with walnuts",
+        "width": 364,
+        "height": 21,
+        "className": "menu-product-card__description"
+      },
+      {
+        "tag": "div",
+        "label": "320 Calories",
+        "width": 364,
+        "height": 22,
+        "className": "menu-product-card__meta"
+      },
+      {
+        "tag": "span",
+        "label": "320 Calories",
+        "width": 90,
+        "height": 22,
+        "className": "menu-product-card__calories"
+      },
+      {
+        "tag": "span",
+        "label": "$2.50",
+        "width": 65,
+        "height": 29,
+        "className": "menu-product-card__price"
+      },
+      {
+        "tag": "span",
+        "label": "add",
+        "width": 24,
+        "height": 24,
+        "className": "kiosk-icon material-symbols-rounded kiosk-icon--default"
+      },
+      {
+        "tag": "div",
+        "label": "Temporarily Unavailable",
+        "width": 208,
+        "height": 27,
+        "className": "menu-product-card__badges"
+      },
+      {
+        "tag": "span",
+        "label": "Temporarily Unavailable",
+        "width": 208,
+        "height": 27,
+        "className": "menu-product-card__badge menu-product-card__badge--unavailable"
+      },
+      {
+        "tag": "div",
+        "label": "low-sugar",
+        "width": 106,
+        "height": 20,
+        "className": "menu-product-card__dietary"
+      },
+      {
+        "tag": "span",
+        "label": "low-sugar",
+        "width": 106,
+        "height": 20,
+        "className": "menu-product-card__dietary-icon"
+      },
+      {
+        "tag": "span",
+        "label": "low-sugar",
+        "width": 106,
+        "height": 20,
+        "className": "el-tag el-tag--primary el-tag--small el-tag--light dietary-badge dietary-badge--small"
+      },
+      {
+        "tag": "span",
+        "label": "low-sugar",
+        "width": 90,
+        "height": 15,
+        "className": "el-tag__content"
+      },
+      {
+        "tag": "span",
+        "label": "low-sugar",
+        "width": 90,
+        "height": 19,
+        "className": "dietary-badge__label"
+      },
+      {
+        "tag": "span",
+        "label": "Hot Meals",
+        "width": 364,
+        "height": 19,
+        "className": "menu-product-card__category"
+      },
+      {
+        "tag": "h2",
+        "label": "Beef Noodle Soup",
+        "width": 364,
+        "height": 26,
+        "className": "menu-product-card__name"
+      },
+      {
+        "tag": "p",
+        "label": "Hand-pulled noodles in beef broth",
+        "width": 364,
+        "height": 21,
+        "className": "menu-product-card__description"
+      },
+      {
+        "tag": "div",
+        "label": "480 Calories",
+        "width": 364,
+        "height": 22,
+        "className": "menu-product-card__meta"
+      },
+      {
+        "tag": "span",
+        "label": "480 Calories",
+        "width": 90,
+        "height": 22,
+        "className": "menu-product-card__calories"
+      },
+      {
+        "tag": "span",
+        "label": "$6.00",
+        "width": 65,
+        "height": 29,
+        "className": "menu-product-card__price"
+      },
+      {
+        "tag": "span",
+        "label": "add",
+        "width": 24,
+        "height": 24,
+        "className": "kiosk-icon material-symbols-rounded kiosk-icon--default"
+      },
+      {
+        "tag": "div",
+        "label": "Limited Availability",
+        "width": 167,
+        "height": 27,
+        "className": "menu-product-card__badges"
+      },
+      {
+        "tag": "span",
+        "label": "Limited Availability",
+        "width": 167,
+        "height": 27,
+        "className": "menu-product-card__badge menu-product-card__badge--limited"
+      },
+      {
+        "tag": "div",
+        "label": "spaVegangluten-freelow-sodium",
+        "width": 325,
+        "height": 20,
+        "className": "menu-product-card__dietary"
+      },
+      {
+        "tag": "span",
+        "label": "spaVegan",
+        "width": 82,
+        "height": 20,
+        "className": "menu-product-card__dietary-icon"
+      },
+      {
+        "tag": "span",
+        "label": "spaVegan",
+        "width": 82,
+        "height": 20,
+        "className": "el-tag el-tag--success el-tag--small el-tag--light dietary-badge dietary-badge--small"
+      },
+      {
+        "tag": "span",
+        "label": "spaVegan",
+        "width": 66,
+        "height": 18,
+        "className": "el-tag__content"
+      },
+      {
+        "tag": "span",
+        "label": "spa",
+        "width": 16,
+        "height": 16,
+        "className": "kiosk-icon material-symbols-rounded kiosk-icon--success dietary-badge__icon"
+      },
+      {
+        "tag": "span",
+        "label": "Vegan",
+        "width": 50,
+        "height": 19,
+        "className": "dietary-badge__label"
+      },
+      {
+        "tag": "span",
+        "label": "gluten-free",
+        "width": 116,
+        "height": 20,
+        "className": "menu-product-card__dietary-icon"
+      },
+      {
+        "tag": "span",
+        "label": "gluten-free",
+        "width": 116,
+        "height": 20,
+        "className": "el-tag el-tag--primary el-tag--small el-tag--light dietary-badge dietary-badge--small"
+      },
+      {
+        "tag": "span",
+        "label": "gluten-free",
+        "width": 100,
+        "height": 15,
+        "className": "el-tag__content"
+      },
+      {
+        "tag": "span",
+        "label": "gluten-free",
+        "width": 100,
+        "height": 19,
+        "className": "dietary-badge__label"
+      },
+      {
+        "tag": "span",
+        "label": "low-sodium",
+        "width": 114,
+        "height": 20,
+        "className": "menu-product-card__dietary-icon"
+      },
+      {
+        "tag": "span",
+        "label": "low-sodium",
+        "width": 114,
+        "height": 20,
+        "className": "el-tag el-tag--primary el-tag--small el-tag--light dietary-badge dietary-badge--small"
+      },
+      {
+        "tag": "span",
+        "label": "low-sodium",
+        "width": 98,
+        "height": 15,
+        "className": "el-tag__content"
+      },
+      {
+        "tag": "span",
+        "label": "low-sodium",
+        "width": 98,
+        "height": 19,
+        "className": "dietary-badge__label"
+      },
+      {
+        "tag": "span",
+        "label": "Cold Meals",
+        "width": 362,
+        "height": 19,
+        "className": "menu-product-card__category"
+      },
+      {
+        "tag": "h2",
+        "label": "Fruit Cup",
+        "width": 362,
+        "height": 26,
+        "className": "menu-product-card__name"
+      },
+      {
+        "tag": "p",
+        "label": "Seasonal fresh fruit assortment",
+        "width": 362,
+        "height": 21,
+        "className": "menu-product-card__description"
+      },
+      {
+        "tag": "div",
+        "label": "90 Calories",
+        "width": 362,
+        "height": 22,
+        "className": "menu-product-card__meta"
+      },
+      {
+        "tag": "span",
+        "label": "90 Calories",
+        "width": 81,
+        "height": 22,
+        "className": "menu-product-card__calories"
+      },
+      {
+        "tag": "span",
+        "label": "$3.00",
+        "width": 65,
+        "height": 29,
+        "className": "menu-product-card__price"
+      },
+      {
+        "tag": "span",
+        "label": "add",
+        "width": 24,
+        "height": 24,
+        "className": "kiosk-icon material-symbols-rounded kiosk-icon--default"
+      },
+      {
+        "tag": "div",
+        "label": "gluten-freelow-sodium",
+        "width": 237,
+        "height": 20,
+        "className": "menu-product-card__dietary"
+      },
+      {
+        "tag": "span",
+        "label": "gluten-free",
+        "width": 116,
+        "height": 20,
+        "className": "menu-product-card__dietary-icon"
+      },
+      {
+        "tag": "span",
+        "label": "gluten-free",
+        "width": 116,
+        "height": 20,
+        "className": "el-tag el-tag--primary el-tag--small el-tag--light dietary-badge dietary-badge--small"
+      },
+      {
+        "tag": "span",
+        "label": "gluten-free",
+        "width": 100,
+        "height": 15,
+        "className": "el-tag__content"
+      },
+      {
+        "tag": "span",
+        "label": "gluten-free",
+        "width": 100,
+        "height": 19,
+        "className": "dietary-badge__label"
+      },
+      {
+        "tag": "span",
+        "label": "low-sodium",
+        "width": 114,
+        "height": 20,
+        "className": "menu-product-card__dietary-icon"
+      },
+      {
+        "tag": "span",
+        "label": "low-sodium",
+        "width": 114,
+        "height": 20,
+        "className": "el-tag el-tag--primary el-tag--small el-tag--light dietary-badge dietary-badge--small"
+      },
+      {
+        "tag": "span",
+        "label": "low-sodium",
+        "width": 98,
+        "height": 15,
+        "className": "el-tag__content"
+      },
+      {
+        "tag": "span",
+        "label": "low-sodium",
+        "width": 98,
+        "height": 19,
+        "className": "dietary-badge__label"
+      },
+      {
+        "tag": "span",
+        "label": "Beverages",
+        "width": 364,
+        "height": 19,
+        "className": "menu-product-card__category"
+      },
+      {
+        "tag": "h2",
+        "label": "Milk",
+        "width": 364,
+        "height": 26,
+        "className": "menu-product-card__name"
+      },
+      {
+        "tag": "p",
+        "label": "Fresh whole milk",
+        "width": 364,
+        "height": 21,
+        "className": "menu-product-card__description"
+      },
+      {
+        "tag": "div",
+        "label": "150 Calories",
+        "width": 364,
+        "height": 22,
+        "className": "menu-product-card__meta"
+      },
+      {
+        "tag": "span",
+        "label": "150 Calories",
+        "width": 90,
+        "height": 22,
+        "className": "menu-product-card__calories"
+      },
+      {
+        "tag": "span",
+        "label": "$1.50",
+        "width": 65,
+        "height": 29,
+        "className": "menu-product-card__price"
+      },
+      {
+        "tag": "span",
+        "label": "add",
+        "width": 24,
+        "height": 24,
+        "className": "kiosk-icon material-symbols-rounded kiosk-icon--default"
+      },
+      {
+        "tag": "div",
+        "label": "spaVeganlow-fat",
+        "width": 169,
+        "height": 20,
+        "className": "menu-product-card__dietary"
+      },
+      {
+        "tag": "span",
+        "label": "spaVegan",
+        "width": 82,
+        "height": 20,
+        "className": "menu-product-card__dietary-icon"
+      },
+      {
+        "tag": "span",
+        "label": "spaVegan",
+        "width": 82,
+        "height": 20,
+        "className": "el-tag el-tag--success el-tag--small el-tag--light dietary-badge dietary-badge--small"
+      },
+      {
+        "tag": "span",
+        "label": "spaVegan",
+        "width": 66,
+        "height": 18,
+        "className": "el-tag__content"
+      },
+      {
+        "tag": "span",
+        "label": "spa",
+        "width": 16,
+        "height": 16,
+        "className": "kiosk-icon material-symbols-rounded kiosk-icon--success dietary-badge__icon"
+      },
+      {
+        "tag": "span",
+        "label": "Vegan",
+        "width": 50,
+        "height": 19,
+        "className": "dietary-badge__label"
+      },
+      {
+        "tag": "span",
+        "label": "low-fat",
+        "width": 81,
+        "height": 20,
+        "className": "menu-product-card__dietary-icon"
+      },
+      {
+        "tag": "span",
+        "label": "low-fat",
+        "width": 81,
+        "height": 20,
+        "className": "el-tag el-tag--primary el-tag--small el-tag--light dietary-badge dietary-badge--small"
+      },
+      {
+        "tag": "span",
+        "label": "low-fat",
+        "width": 65,
+        "height": 15,
+        "className": "el-tag__content"
+      },
+      {
+        "tag": "span",
+        "label": "low-fat",
+        "width": 65,
+        "height": 19,
+        "className": "dietary-badge__label"
+      },
+      {
+        "tag": "span",
+        "label": "Cold Meals",
+        "width": 364,
+        "height": 19,
+        "className": "menu-product-card__category"
+      },
+      {
+        "tag": "h2",
+        "label": "Veggie Wrap",
+        "width": 364,
+        "height": 26,
+        "className": "menu-product-card__name"
+      },
+      {
+        "tag": "p",
+        "label": "Whole wheat wrap with mixed vegetables",
+        "width": 364,
+        "height": 21,
+        "className": "menu-product-card__description"
+      },
+      {
+        "tag": "div",
+        "label": "220 Calories",
+        "width": 364,
+        "height": 22,
+        "className": "menu-product-card__meta"
+      },
+      {
+        "tag": "span",
+        "label": "220 Calories",
+        "width": 90,
+        "height": 22,
+        "className": "menu-product-card__calories"
+      },
+      {
+        "tag": "span",
+        "label": "$4.00",
+        "width": 65,
+        "height": 29,
+        "className": "menu-product-card__price"
+      },
+      {
+        "tag": "span",
+        "label": "add",
+        "width": 24,
+        "height": 24,
+        "className": "kiosk-icon material-symbols-rounded kiosk-icon--default"
+      },
+      {
+        "tag": "div",
+        "label": "gluten-freelow-sodium",
+        "width": 237,
+        "height": 20,
+        "className": "menu-product-card__dietary"
+      },
+      {
+        "tag": "span",
+        "label": "gluten-free",
+        "width": 116,
+        "height": 20,
+        "className": "menu-product-card__dietary-icon"
+      },
+      {
+        "tag": "span",
+        "label": "gluten-free",
+        "width": 116,
+        "height": 20,
+        "className": "el-tag el-tag--primary el-tag--small el-tag--light dietary-badge dietary-badge--small"
+      },
+      {
+        "tag": "span",
+        "label": "gluten-free",
+        "width": 100,
+        "height": 15,
+        "className": "el-tag__content"
+      },
+      {
+        "tag": "span",
+        "label": "gluten-free",
+        "width": 100,
+        "height": 19,
+        "className": "dietary-badge__label"
+      },
+      {
+        "tag": "span",
+        "label": "low-sodium",
+        "width": 114,
+        "height": 20,
+        "className": "menu-product-card__dietary-icon"
+      },
+      {
+        "tag": "span",
+        "label": "low-sodium",
+        "width": 114,
+        "height": 20,
+        "className": "el-tag el-tag--primary el-tag--small el-tag--light dietary-badge dietary-badge--small"
+      },
+      {
+        "tag": "span",
+        "label": "low-sodium",
+        "width": 98,
+        "height": 15,
+        "className": "el-tag__content"
+      },
+      {
+        "tag": "span",
+        "label": "low-sodium",
+        "width": 98,
+        "height": 19,
+        "className": "dietary-badge__label"
+      },
+      {
+        "tag": "span",
+        "label": "Specials",
+        "width": 364,
+        "height": 19,
+        "className": "menu-product-card__category"
+      },
+      {
+        "tag": "h2",
+        "label": "Special Combo A",
+        "width": 364,
+        "height": 26,
+        "className": "menu-product-card__name"
+      },
+      {
+        "tag": "p",
+        "label": "Grilled Chicken + Orange Juice + Cookie",
+        "width": 364,
+        "height": 21,
+        "className": "menu-product-card__description"
+      },
+      {
+        "tag": "div",
+        "label": "650 Calories",
+        "width": 364,
+        "height": 22,
+        "className": "menu-product-card__meta"
+      },
+      {
+        "tag": "span",
+        "label": "650 Calories",
+        "width": 90,
+        "height": 22,
+        "className": "menu-product-card__calories"
+      },
+      {
+        "tag": "span",
+        "label": "$7.50",
+        "width": 65,
+        "height": 29,
+        "className": "menu-product-card__price"
+      },
+      {
+        "tag": "span",
+        "label": "add",
+        "width": 24,
+        "height": 24,
+        "className": "kiosk-icon material-symbols-rounded kiosk-icon--default"
+      }
+    ],
+    "summaryOverlapsSuggestions": false,
+    "overlapArea": 0,
+    "summaryRect": null,
+    "suggestionsRect": null,
+    "missingI18n": [],
+    "cartItemCount": 0,
+    "suggestionCount": 0,
+    "buttonTexts": [
+      "expand_more",
+      "grid_view All",
+      "breakfast_dining Breakfast",
+      "local_fire_department Hot Meals",
+      "ac_unit Cold Meals",
+      "cookie Snacks",
+      "local_cafe Beverages",
+      "icecream Desserts",
+      "bolt Specials",
+      "add",
+      "Customize",
+      "add",
+      "Customize",
+      "add",
+      "Customize",
+      "add",
+      "Customize",
+      "add",
+      "Customize",
+      "add",
+      "add",
+      "Customize",
+      "add",
+      "Customize",
+      "add",
+      "Customize",
+      "add",
+      "Customize"
+    ]
+  },
+  "cartMetrics": {
+    "url": "http://127.0.0.1:3000/cart",
+    "title": "Cafetines Escolares Meriandes",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "scroll": {
+      "x": 0,
+      "y": 0,
+      "docWidth": 1280,
+      "docHeight": 720,
+      "bodyWidth": 1280
+    },
+    "overflowX": false,
+    "visibleBrokenImages": [],
+    "smallTargets": [
+      {
+        "tag": "span",
+        "label": "Your Cart",
+        "width": 287,
+        "height": 15,
+        "className": "kiosk-header__eyebrow"
+      },
+      {
+        "tag": "h1",
+        "label": "Review Your Order",
+        "width": 287,
+        "height": 34,
+        "className": "kiosk-header__title"
+      },
+      {
+        "tag": "span",
+        "label": "arrow_back",
+        "width": 24,
+        "height": 24,
+        "className": "kiosk-icon material-symbols-rounded kiosk-icon--steel"
+      },
+      {
+        "tag": "span",
+        "label": "us",
+        "width": 28,
+        "height": 28,
+        "className": "flag-icon-wrap"
+      },
+      {
+        "tag": "span",
+        "label": "fi fi-us",
+        "width": 24,
+        "height": 28,
+        "className": "fi fi-us"
+      },
+      {
+        "tag": "span",
+        "label": "expand_more",
+        "width": 20,
+        "height": 20,
+        "className": "kiosk-icon material-symbols-rounded kiosk-icon--steel"
+      },
+      {
+        "tag": "span",
+        "label": "shopping_cart",
+        "width": 32,
+        "height": 32,
+        "className": "kiosk-icon material-symbols-rounded kiosk-icon--default"
+      },
+      {
+        "tag": "span",
+        "label": "1",
+        "width": 30,
+        "height": 30,
+        "className": "kiosk-header__cart-badge"
+      },
+      {
+        "tag": "span",
+        "label": "1 item",
+        "width": 50,
+        "height": 25,
+        "className": "cart-screen__item-count"
+      },
+      {
+        "tag": "span",
+        "label": "delete",
+        "width": 20,
+        "height": 20,
+        "className": "kiosk-icon material-symbols-rounded kiosk-icon--danger"
+      },
+      {
+        "tag": "span",
+        "label": "edit",
+        "width": 20,
+        "height": 20,
+        "className": "kiosk-icon material-symbols-rounded kiosk-icon--default"
+      },
+      {
+        "tag": "span",
+        "label": "delete",
+        "width": 20,
+        "height": 20,
+        "className": "kiosk-icon material-symbols-rounded kiosk-icon--default"
+      },
+      {
+        "tag": "strong",
+        "label": "Grilled Chicken",
+        "width": 684,
+        "height": 30,
+        "className": "cart-item__name"
+      },
+      {
+        "tag": "span",
+        "label": "Regular",
+        "width": 684,
+        "height": 22,
+        "className": "cart-item__portion"
+      },
+      {
+        "tag": "span",
+        "label": "remove",
+        "width": 20,
+        "height": 20,
+        "className": "kiosk-icon material-symbols-rounded kiosk-icon--default"
+      },
+      {
+        "tag": "span",
+        "label": "1",
+        "width": 11,
+        "height": 27,
+        "className": ""
+      },
+      {
+        "tag": "span",
+        "label": "add",
+        "width": 20,
+        "height": 20,
+        "className": "kiosk-icon material-symbols-rounded kiosk-icon--default"
+      },
+      {
+        "tag": "span",
+        "label": "USD 5,50",
+        "width": 86,
+        "height": 38,
+        "className": "cart-item__price"
+      },
+      {
+        "tag": "h3",
+        "label": "Complete your meal",
+        "width": 832,
+        "height": 32,
+        "className": "cart-screen__section-title"
+      },
+      {
+        "tag": "span",
+        "label": "Orange Juice",
+        "width": 104,
+        "height": 24,
+        "className": "cart-suggestion-card__name"
+      },
+      {
+        "tag": "span",
+        "label": "USD 2",
+        "width": 41,
+        "height": 30,
+        "className": "cart-suggestion-card__price"
+      },
+      {
+        "tag": "span",
+        "label": "Chocolate Brownie",
+        "width": 151,
+        "height": 24,
+        "className": "cart-suggestion-card__name"
+      },
+      {
+        "tag": "span",
+        "label": "USD 2,50",
+        "width": 63,
+        "height": 30,
+        "className": "cart-suggestion-card__price"
+      },
+      {
+        "tag": "span",
+        "label": "Chocolate Chip Cookie",
+        "width": 182,
+        "height": 24,
+        "className": "cart-suggestion-card__name"
+      },
+      {
+        "tag": "span",
+        "label": "USD 1,50",
+        "width": 60,
+        "height": 30,
+        "className": "cart-suggestion-card__price"
+      },
+      {
+        "tag": "div",
+        "label": "SubtotalUSD 5,50",
+        "width": 314,
+        "height": 42,
+        "className": "cart-screen__summary-row"
+      },
+      {
+        "tag": "span",
+        "label": "Subtotal",
+        "width": 76,
+        "height": 26,
+        "className": ""
+      },
+      {
+        "tag": "strong",
+        "label": "USD 5,50",
+        "width": 79,
+        "height": 26,
+        "className": ""
+      },
+      {
+        "tag": "div",
+        "label": "TaxUSD 1",
+        "width": 314,
+        "height": 42,
+        "className": "cart-screen__summary-row"
+      },
+      {
+        "tag": "span",
+        "label": "Tax",
+        "width": 30,
+        "height": 26,
+        "className": ""
+      },
+      {
+        "tag": "strong",
+        "label": "USD 1",
+        "width": 51,
+        "height": 26,
+        "className": ""
+      },
+      {
+        "tag": "span",
+        "label": "Total",
+        "width": 54,
+        "height": 32,
+        "className": ""
+      },
+      {
+        "tag": "span",
+        "label": "add_circleAdd More Items",
+        "width": 163,
+        "height": 24,
+        "className": ""
+      },
+      {
+        "tag": "span",
+        "label": "add_circle",
+        "width": 24,
+        "height": 24,
+        "className": "kiosk-btn__icon"
+      },
+      {
+        "tag": "span",
+        "label": "add_circle",
+        "width": 24,
+        "height": 24,
+        "className": "kiosk-icon material-symbols-rounded kiosk-icon--default"
+      },
+      {
+        "tag": "span",
+        "label": "Add More Items",
+        "width": 139,
+        "height": 18,
+        "className": "kiosk-btn__label"
+      },
+      {
+        "tag": "span",
+        "label": "shopping_cart_checkoutProceed to Payment",
+        "width": 213,
+        "height": 32,
+        "className": ""
+      },
+      {
+        "tag": "span",
+        "label": "shopping_cart_checkout",
+        "width": 32,
+        "height": 32,
+        "className": "kiosk-btn__icon"
+      },
+      {
+        "tag": "span",
+        "label": "shopping_cart_checkout",
+        "width": 32,
+        "height": 32,
+        "className": "kiosk-icon material-symbols-rounded kiosk-icon--default"
+      },
+      {
+        "tag": "span",
+        "label": "Proceed to Payment",
+        "width": 181,
+        "height": 18,
+        "className": "kiosk-btn__label"
+      }
+    ],
+    "summaryOverlapsSuggestions": false,
+    "overlapArea": 0,
+    "summaryRect": {
+      "x": 892,
+      "y": 165,
+      "width": 360,
+      "height": 527,
+      "bottom": 692
+    },
+    "suggestionsRect": {
+      "x": 28,
+      "y": 351,
+      "width": 832,
+      "height": 419,
+      "bottom": 770
+    },
+    "missingI18n": [],
+    "cartItemCount": 1,
+    "suggestionCount": 3,
+    "buttonTexts": [
+      "arrow_back",
+      "expand_more",
+      "shopping_cart 1",
+      "delete Clear Cart",
+      "edit Edit",
+      "delete Remove",
+      "remove",
+      "add",
+      "Orange Juice USD 2",
+      "Chocolate Brownie USD 2,50",
+      "Chocolate Chip Cookie USD 1,50",
+      "add_circle Add More Items",
+      "shopping_cart_checkout Proceed to Payment"
+    ]
+  },
+  "consoleMessages": [
+    {
+      "type": "debug",
+      "text": "[vite] connecting..."
+    },
+    {
+      "type": "debug",
+      "text": "[vite] connected."
+    },
+    {
+      "type": "log",
+      "text": "%cssr:success%c Vite server hmr 4 files \n      background: #2ecc71;\n      border-radius: 0.5em;\n      color: white;\n      font-weight: bold;\n      padding: 2px 0.5em;\n      in 3009.814ms \n  at vite_node_entry_default (/node_modules/.pnpm/@nuxt+vite-builder@3.21.6_@_930f8d81f465ffca0250e49c12f67716/node_modules/@nuxt/vite-builder/dist/vite-node-entry.mjs)\n  at process.processTicksAndRejections (node:internal/process/task_queues)\n  at async Object.renderToString (/node_modules/.pnpm/vue-bundle-renderer@2.2.0/node_modules/vue-bundle-renderer/dist/runtime.mjs)\n"
+    },
+    {
+      "type": "info",
+      "text": "<Suspense> is an experimental feature and its API will likely change."
+    },
+    {
+      "type": "warning",
+      "text": "[Vue warn] Set operation on key \"value\" failed: target is readonly. RefImpl"
+    }
+  ],
+  "pageErrors": [],
+  "requestFailures": []
+}

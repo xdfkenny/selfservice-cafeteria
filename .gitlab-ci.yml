@@ -1,0 +1,74 @@
+stages:
+  - frontend
+  - installer
+
+variables:
+  PNPM_VERSION: "11.4.0"
+  NODE_VERSION: "22"
+  NUXT_ADMIN_CREDENTIALS: "admin:1234"
+  NUXT_ADMIN_SESSION_SECRET: "1234567890abcdef"
+  NUXT_PUBLIC_PRODUCT_SERVICE_MODE: "local"
+  P2P_ENABLED: "false"
+  NUXT_IGNORE_LOCK: "1"
+  BUILD_AUDIT_MAX_SERVER_MB: "90"
+
+.node_pnpm:
+  image: node:22
+  before_script:
+    - corepack enable
+    - corepack prepare pnpm@${PNPM_VERSION} --activate
+
+frontend_quality:
+  extends: .node_pnpm
+  stage: frontend
+  script:
+    - cd frontend
+    - pnpm install --frozen-lockfile
+    - pnpm lint
+    - git diff --exit-code -- .
+    - pnpm typecheck
+    - pnpm test
+    - pnpm build
+    - pnpm audit:build
+    - pnpm analyze:build
+    - pnpm docs:api
+    - cd ..
+    - git diff --exit-code -- frontend/docs/API.md
+  artifacts:
+    when: always
+    expire_in: 14 days
+    paths:
+      - frontend/.nuxt/analyze/
+
+installer_quality:
+  stage: installer
+  needs:
+    - job: frontend_quality
+  tags:
+    - windows
+  before_script:
+    - corepack enable
+    - corepack prepare pnpm@${PNPM_VERSION} --activate
+  script:
+    - cd frontend
+    - pnpm install --frozen-lockfile
+    - pnpm build
+    - cd ../installer
+    - pnpm install --frozen-lockfile
+    - pnpm lint
+    - pnpm typecheck
+    - pnpm test
+    - pnpm build
+    - $env:ELECTRON_BUILDER_CHANNEL='latest'
+    - $env:GH_TOKEN='ci-placeholder'
+    - $env:WIN_CSC_LINK='ci-placeholder'
+    - $env:WIN_CSC_KEY_PASSWORD='ci-placeholder'
+    - node scripts/verify-release-env.mjs
+    - $env:CSC_IDENTITY_AUTO_DISCOVERY='false'
+    - $env:GH_TOKEN=''
+    - pnpm run dist:dir
+  artifacts:
+    when: always
+    expire_in: 14 days
+    paths:
+      - dist/installer/

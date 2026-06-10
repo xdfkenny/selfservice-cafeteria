@@ -114,8 +114,14 @@ const buttonTypeMap: Record<string, string> = {
 
 const buttonType = computed(() => buttonTypeMap[props.variant] || 'primary')
 const elSize = computed(() => 'large')
-const spinnerSize = computed(() => props.size === 'small' ? 'sm' : props.size === 'xlarge' ? 'lg' : 'md')
-const resolvedIconSize = computed(() => props.size === 'small' ? 'sm' : props.size === 'xlarge' ? 'lg' : 'md')
+const spinnerSize = computed(() => props.size === 'small' ? 'sm' : props.size === 'xlarge' ? 'md' : 'md')
+const resolvedIconSize = computed(() => {
+  if (props.iconOnly) {
+    return props.size === 'small' ? 'sm' : props.size === 'xlarge' ? 26 : 'md'
+  }
+
+  return props.size === 'small' ? 17 : props.size === 'xlarge' ? 22 : 20
+})
 const resolvedIconTone = computed<KioskTone>(() => props.iconTone || 'default')
 
 function handleClick(event: MouseEvent) {
@@ -149,13 +155,24 @@ function handleClick(event: MouseEvent) {
   touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
+  cursor: pointer;
+  transition:
+    transform var(--duration-fast) var(--ease-spring),
+    box-shadow var(--duration-fast) var(--ease-spring),
+    background var(--duration-fast) var(--ease-spring),
+    border-color var(--duration-fast) var(--ease-spring),
+    color var(--duration-fast) var(--ease-spring);
+}
+
+.kiosk-btn:active {
+  transform: scale(0.97);
 }
 
 .kiosk-btn :deep(.el-button__text) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   width: 100%;
 }
 
@@ -178,7 +195,7 @@ function handleClick(event: MouseEvent) {
   animation: kiosk-spin 0.9s linear infinite;
 }
 
-.kiosk-btn--small :deep(.el-button) {
+.kiosk-btn.kiosk-btn--small {
   min-height: 50px;
   min-width: 50px;
   padding: 12px 18px;
@@ -186,7 +203,7 @@ function handleClick(event: MouseEvent) {
   border-radius: 18px;
 }
 
-.kiosk-btn--large :deep(.el-button) {
+.kiosk-btn.kiosk-btn--large {
   min-height: 62px;
   min-width: 62px;
   padding: 16px 26px;
@@ -194,7 +211,7 @@ function handleClick(event: MouseEvent) {
   border-radius: 22px;
 }
 
-.kiosk-btn--xlarge :deep(.el-button) {
+.kiosk-btn.kiosk-btn--xlarge {
   min-height: 76px;
   min-width: 76px;
   padding: 20px 34px;
@@ -202,7 +219,7 @@ function handleClick(event: MouseEvent) {
   border-radius: 26px;
 }
 
-.kiosk-btn--primary :deep(.el-button) {
+.kiosk-btn.kiosk-btn--primary {
   border-color: transparent;
   background: var(--kiosk-panel-deep);
   background-image: none;
@@ -210,11 +227,11 @@ function handleClick(event: MouseEvent) {
   box-shadow: 0 18px 34px rgba(20, 110, 104, 0.22);
 }
 
-.kiosk-btn--primary :deep(.el-button:hover) {
+.kiosk-btn.kiosk-btn--primary:hover {
   background: color-mix(in srgb, var(--kiosk-panel-deep) 88%, white);
 }
 
-.kiosk-btn--secondary :deep(.el-button) {
+.kiosk-btn.kiosk-btn--secondary {
   border-color: rgba(209, 197, 180, 0.92);
   background: rgba(255, 251, 244, 0.98);
   background-image: none;
@@ -222,12 +239,12 @@ function handleClick(event: MouseEvent) {
   box-shadow: var(--kiosk-shadow-soft);
 }
 
-.kiosk-btn--secondary :deep(.el-button:hover) {
+.kiosk-btn.kiosk-btn--secondary:hover {
   border-color: rgba(20, 110, 104, 0.28);
   background: #fffdf8;
 }
 
-.kiosk-btn--danger :deep(.el-button) {
+.kiosk-btn.kiosk-btn--danger {
   border-color: rgba(216, 85, 64, 0.18);
   background: var(--kiosk-danger);
   background-image: none;
@@ -235,29 +252,29 @@ function handleClick(event: MouseEvent) {
   box-shadow: 0 18px 34px rgba(216, 85, 64, 0.22);
 }
 
-.kiosk-btn--ghost :deep(.el-button) {
+.kiosk-btn.kiosk-btn--ghost {
   border-color: rgba(209, 197, 180, 0.9);
   background: rgba(255, 250, 244, 0.5);
   color: var(--kiosk-text-muted);
   box-shadow: none;
 }
 
-.kiosk-btn--ghost :deep(.el-button:hover) {
+.kiosk-btn.kiosk-btn--ghost:hover {
   border-color: rgba(20, 110, 104, 0.24);
   color: var(--kiosk-primary-strong);
   background: rgba(255, 251, 244, 0.92);
 }
 
-.kiosk-btn--icon-only :deep(.el-button) {
+.kiosk-btn.kiosk-btn--icon-only {
   padding-inline: 0;
   width: 56px;
 }
 
-.kiosk-btn--icon-only.kiosk-btn--xlarge :deep(.el-button) {
+.kiosk-btn.kiosk-btn--icon-only.kiosk-btn--xlarge {
   width: 76px;
 }
 
-.kiosk-btn--icon-only.kiosk-btn--small :deep(.el-button) {
+.kiosk-btn.kiosk-btn--icon-only.kiosk-btn--small {
   width: 50px;
 }
 
@@ -271,7 +288,7 @@ function handleClick(event: MouseEvent) {
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.24);
   transform: translate(-50%, -50%);
-  transition: width 0.35s ease, height 0.35s ease, opacity 0.35s ease;
+  transition: width 0.5s var(--ease-out-expo), height 0.5s var(--ease-out-expo), opacity 0.5s var(--ease-out-expo);
   pointer-events: none;
   opacity: 0;
 }
@@ -283,7 +300,7 @@ function handleClick(event: MouseEvent) {
   transition: width 0s, height 0s, opacity 0s;
 }
 
-.kiosk-btn :deep(.el-button.is-disabled) {
+.kiosk-btn.is-disabled {
   opacity: 0.56;
   box-shadow: none;
 }

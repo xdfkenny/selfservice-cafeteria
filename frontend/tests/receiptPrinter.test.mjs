@@ -3,6 +3,7 @@ import { mkdtemp, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import test from 'node:test'
+import './helpers/registerSharedAlias.mjs'
 
 const {
   encodeEscPosReceipt,
@@ -47,4 +48,37 @@ test('receipt printer file driver writes printable command bytes', async () => {
   assert.equal(result.driver, 'file')
   assert.equal(result.bytes, written.byteLength)
   assert.match(new TextDecoder().decode(written), /Line item/)
+})
+
+test('receipt printer accepts unified file driver aliases', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'kiosk-receipt-'))
+  const outputPath = join(dir, 'receipt.bin')
+
+  const result = await printReceipt({
+    title: 'Printer Test',
+    lines: [{ text: 'Unified alias line' }],
+  }, {
+    KIOSK_HARDWARE_PRINTER_ENABLED: 'true',
+    KIOSK_HARDWARE_PRINTER_DRIVER: 'file',
+    KIOSK_HARDWARE_PRINTER_OUTPUT_PATH: outputPath,
+  })
+
+  const written = await readFile(outputPath)
+  assert.equal(result.ok, true)
+  assert.equal(result.driver, 'file')
+  assert.match(new TextDecoder().decode(written), /Unified alias line/)
+})
+
+test('receipt printer exposes Echoo-compatible spooler target', () => {
+  const status = getReceiptPrinterStatus({
+    KIOSK_HARDWARE_PRINTER_ENABLED: 'true',
+    KIOSK_HARDWARE_PRINTER_DRIVER: 'echoo',
+    KIOSK_HARDWARE_PRINTER_NAME: 'Generic / Text Only',
+    KIOSK_HARDWARE_PRINTER_HELPER_PATH: 'C:\\tools\\escpos-spooler.exe',
+  })
+
+  assert.equal(status.available, true)
+  assert.equal(status.driver, 'spooler')
+  assert.match(status.target || '', /Generic \/ Text Only/)
+  assert.match(status.target || '', /escpos-spooler\.exe/)
 })

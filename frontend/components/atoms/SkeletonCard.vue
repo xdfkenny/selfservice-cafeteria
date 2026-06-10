@@ -89,7 +89,7 @@ const bodyRows = computed(() => variantConfig[props.variant]?.bodyRows ?? 2)
   border: 1px solid var(--el-border-color-light, #e2e8f0);
   padding: 20px;
   overflow: hidden;
-  transition: border-color 0.2s ease, background 0.2s ease;
+  transition: border-color var(--duration-fast) var(--ease-spring), background var(--duration-fast) var(--ease-spring);
 }
 
 .skeleton-card__inner {

@@ -123,6 +123,10 @@ export class KioskSupervisor extends EventEmitter {
       NODE_ENV: 'production',
       KIOSK_ROOT: layout.appRoot,
       KIOSK_DATA_ROOT: layout.dataRoot,
+      KIOSK_INSIGHTFACE_ROOT: layout.insightFaceRoot,
+      KIOSK_FACE_REQUIRE_PREWARMED_MODEL: layout.isPackagedResource
+        ? 'true'
+        : fileEnv.KIOSK_FACE_REQUIRE_PREWARMED_MODEL || process.env.KIOSK_FACE_REQUIRE_PREWARMED_MODEL,
       PATH: [nodePath, process.env.PATH || process.env.Path || ''].filter(Boolean).join(process.platform === 'win32' ? ';' : ':'),
       Path: [nodePath, process.env.Path || process.env.PATH || ''].filter(Boolean).join(process.platform === 'win32' ? ';' : ':'),
       [pathKey]: [nodePath, process.env[pathKey] || process.env.PATH || process.env.Path || ''].filter(Boolean).join(process.platform === 'win32' ? ';' : ':'),
@@ -150,15 +154,6 @@ export class KioskSupervisor extends EventEmitter {
 
   private async runFirstRunInstall(): Promise<void> {
     const { layout } = this.snapshot
-    const outputNodeModules = [
-      join(layout.appRoot, '.output', 'server', 'node_modules'),
-      join(layout.appRoot, 'server', '.output', 'server', 'node_modules'),
-    ]
-    if (outputNodeModules.some(existsSync)) {
-      this.log('[launcher] built Nitro server dependencies are present; skipping first-run install.')
-      return
-    }
-
     if (!existsSync(layout.firstRunInstall)) {
       this.log('[launcher] first-run install script not found; continuing.')
       return

@@ -10,6 +10,7 @@ const scriptDir = dirname(fileURLToPath(import.meta.url))
 const projectRoot = resolve(scriptDir, '..')
 const dataRoot = process.env.KIOSK_DATA_ROOT || projectRoot
 const bundledModelRoot = resolve(projectRoot, 'models', 'insightface')
+const requiredModelFiles = ['det_10g.onnx', 'w600k_r50.onnx']
 const bundledPython = resolve(
   projectRoot,
   'server',
@@ -73,6 +74,19 @@ if (!process.env.KIOSK_PYTHON_EXE && existsSync(bundledPython)) {
 
 if (!process.env.KIOSK_INSIGHTFACE_ROOT && existsSync(bundledModelRoot)) {
   process.env.KIOSK_INSIGHTFACE_ROOT = bundledModelRoot
+}
+if (!process.env.KIOSK_INSIGHTFACE_ROOT && process.env.KIOSK_FACE_REQUIRE_PREWARMED_MODEL === 'true') {
+  process.env.KIOSK_INSIGHTFACE_ROOT = bundledModelRoot
+}
+
+if (process.env.KIOSK_FACE_REQUIRE_PREWARMED_MODEL === 'true') {
+  const activeModelRoot = process.env.KIOSK_INSIGHTFACE_ROOT || bundledModelRoot
+  const activeModelDir = resolve(activeModelRoot, 'models', 'buffalo_l')
+  const missingModelFiles = requiredModelFiles.filter((file) => !existsSync(resolve(activeModelDir, file)))
+  if (missingModelFiles.length > 0) {
+    console.warn(`[start-production] InsightFace buffalo_l model is not prewarmed at ${activeModelDir}. Missing: ${missingModelFiles.join(', ')}`)
+    console.warn('[start-production] Run the kiosk launcher with network access so first-run install can prepare the face model.')
+  }
 }
 
 process.chdir(projectRoot)

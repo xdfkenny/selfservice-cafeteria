@@ -24,12 +24,8 @@ export default defineNuxtRouteMiddleware(async (to: any) => {
   const cookieLang = languageCookie.value
   const lang = getSupportedLanguage(queryLang || cookieLang || DEFAULT_LANGUAGE)
 
-  if (lang !== i18n.locale.value) {
-    if (i18n.setLocale) {
-      await i18n.setLocale(lang)
-    } else {
-      i18n.locale.value = lang
-    }
+  if (lang !== i18n.locale.value && i18n.setLocale) {
+    await i18n.setLocale(lang)
   }
 
   if (queryLang) {

@@ -1,0 +1,58 @@
+{
+  "cartMeasure": {
+    "brokenImages": [],
+    "htmlClasses": "light viewport-tablet-landscape orientation-landscape input-precision layout-wide",
+    "items": {
+      "bottom": 317,
+      "height": 152,
+      "left": 28,
+      "right": 1246,
+      "top": 165,
+      "width": 1218
+    },
+    "main": {
+      "bottom": 720,
+      "height": 575,
+      "left": 0,
+      "right": 1280,
+      "top": 145,
+      "width": 1280
+    },
+    "overflowX": false,
+    "smallTargets": [
+      {
+        "cls": "cart-screen__clear",
+        "h": 46,
+        "tag": "BUTTON",
+        "text": "delete\nClear Cart",
+        "w": 147,
+        "x": 66,
+        "y": 99
+      }
+    ],
+    "suggestions": {
+      "bottom": 1451,
+      "height": 1110,
+      "left": 28,
+      "right": 1246,
+      "top": 341,
+      "width": 1218
+    },
+    "summary": {
+      "bottom": 720,
+      "height": 293,
+      "left": 0,
+      "right": 1280,
+      "top": 427,
+      "width": 1280
+    },
+    "summaryOverlapsSuggestions": true,
+    "textSample": "YOUR CART\nREVIEW YOUR ORDER\narrow_back\nexpand_more\nshopping_cart\n1\n1 item\ndelete\nClear Cart\nedit\nEdit\ndelete\nRemove\ntres lechee\nREGULAR\nremove\n1\nadd\nUSD 4\nCOMPLETE YOUR MEAL\nYolo liquido\nUSD 3\nHarinana\nUSD 2\nSubtotal\nUSD 4\nTax\nUSD 1\nTotal\nUSD 5\nadd_circle\nAdd More Items\nshopping_cart_checkout\nProceed to Payment",
+    "url": "http://127.0.0.1:3000/cart",
+    "viewport": {
+      "height": 720,
+      "width": 1280
+    }
+  },
+  "logs": []
+}

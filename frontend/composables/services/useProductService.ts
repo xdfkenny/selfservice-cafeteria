@@ -1,3 +1,4 @@
+import { readonly, ref } from 'vue'
 import type { Product, Category } from 'shared/types'
 
 export interface ProductFilters {
@@ -6,14 +7,36 @@ export interface ProductFilters {
   inStockOnly?: boolean
 }
 
-const mockProducts: Product[] = [
+export type ProductCatalogSource =
+  | 'api'
+  | 'api-cache'
+  | 'local-cache'
+  | 'peer-cache'
+  | 'p2p-cache'
+  | 'stale-cache'
+  | 'local'
+  | 'local-fallback'
+
+export interface ProductCatalogStatus {
+  source: ProductCatalogSource
+  isFallback: boolean
+  isOffline: boolean
+  updatedAt: string | null
+  productCount: number
+  errorMessage: string
+  versionHash: string
+}
+
+const MOCK_PRODUCT_IMAGE = '/images/placeholder-product.svg'
+
+export const mockProducts: Product[] = [
   {
     id: 'prod-1',
     name: { en: 'Grilled Chicken', zh: '烤鸡' },
     description: { en: 'Herb-marinated grilled chicken breast', zh: '香草腌制烤鸡胸肉' },
     price: 5.50,
     category: 'hot-meals',
-    image: '/images/catalog/grilled-chicken.png',
+    image: MOCK_PRODUCT_IMAGE,
     stock: 20,
     portionSizes: [
       { key: 'regular', label: { en: 'Regular', zh: '标准' }, priceModifier: 0 },
@@ -34,7 +57,7 @@ const mockProducts: Product[] = [
     description: { en: 'Fresh romaine lettuce with parmesan', zh: '新鲜罗马生菜配帕玛森芝士' },
     price: 4.50,
     category: 'cold-meals',
-    image: '/images/catalog/caesar-salad.png',
+    image: MOCK_PRODUCT_IMAGE,
     stock: 15,
     portionSizes: [
       { key: 'regular', label: { en: 'Regular', zh: '标准' }, priceModifier: 0 },
@@ -54,7 +77,7 @@ const mockProducts: Product[] = [
     description: { en: 'Soft-baked cookie with dark chocolate chips', zh: '软烤黑巧克力曲奇' },
     price: 1.50,
     category: 'snacks',
-    image: '/images/catalog/cookie.png',
+    image: MOCK_PRODUCT_IMAGE,
     stock: 50,
     portionSizes: [
       { key: 'small', label: { en: '1 pc', zh: '1块' }, priceModifier: 0 },
@@ -75,7 +98,7 @@ const mockProducts: Product[] = [
     description: { en: 'Freshly squeezed orange juice', zh: '鲜榨橙汁' },
     price: 2.00,
     category: 'beverages',
-    image: '/images/catalog/orange-juice.png',
+    image: MOCK_PRODUCT_IMAGE,
     stock: 30,
     portionSizes: [
       { key: 'small', label: { en: 'Small', zh: '小杯' }, priceModifier: 0 },
@@ -97,7 +120,7 @@ const mockProducts: Product[] = [
     description: { en: 'Rich fudge brownie with walnuts', zh: '浓郁核桃巧克力布朗尼' },
     price: 2.50,
     category: 'desserts',
-    image: '/images/catalog/brownie.png',
+    image: MOCK_PRODUCT_IMAGE,
     stock: 10,
     portionSizes: [
       { key: 'regular', label: { en: 'Regular', zh: '标准' }, priceModifier: 0 },
@@ -117,7 +140,7 @@ const mockProducts: Product[] = [
     description: { en: 'Hand-pulled noodles in beef broth', zh: '手工拉面牛肉汤' },
     price: 6.00,
     category: 'hot-meals',
-    image: '/images/catalog/beef-noodle.png',
+    image: MOCK_PRODUCT_IMAGE,
     stock: 0,
     portionSizes: [
       { key: 'regular', label: { en: 'Regular', zh: '标准' }, priceModifier: 0 },
@@ -139,7 +162,7 @@ const mockProducts: Product[] = [
     description: { en: 'Seasonal fresh fruit assortment', zh: '时令鲜果拼盘' },
     price: 3.00,
     category: 'cold-meals',
-    image: '/images/catalog/fruit-cup.png',
+    image: MOCK_PRODUCT_IMAGE,
     stock: 3,
     portionSizes: [
       { key: 'small', label: { en: 'Small', zh: '小杯' }, priceModifier: 0 },
@@ -160,7 +183,7 @@ const mockProducts: Product[] = [
     description: { en: 'Fresh whole milk', zh: '新鲜全脂牛奶' },
     price: 1.50,
     category: 'beverages',
-    image: '/images/catalog/milk.png',
+    image: MOCK_PRODUCT_IMAGE,
     stock: 25,
     portionSizes: [
       { key: 'small', label: { en: 'Small', zh: '小杯' }, priceModifier: 0 },
@@ -181,7 +204,7 @@ const mockProducts: Product[] = [
     description: { en: 'Whole wheat wrap with mixed vegetables', zh: '全麦蔬菜卷饼' },
     price: 4.00,
     category: 'cold-meals',
-    image: '/images/catalog/veggie-wrap.png',
+    image: MOCK_PRODUCT_IMAGE,
     stock: 8,
     portionSizes: [
       { key: 'regular', label: { en: 'Regular', zh: '标准' }, priceModifier: 0 },
@@ -201,7 +224,7 @@ const mockProducts: Product[] = [
     description: { en: 'Grilled Chicken + Orange Juice + Cookie', zh: '烤鸡+橙汁+曲奇' },
     price: 7.50,
     category: 'specials',
-    image: '/images/catalog/combo-a.png',
+    image: MOCK_PRODUCT_IMAGE,
     stock: 5,
     portionSizes: [
       { key: 'regular', label: { en: 'Regular', zh: '标准' }, priceModifier: 0 },
@@ -221,62 +244,118 @@ const mockProducts: Product[] = [
   },
 ]
 
+interface ApiProductCache {
+  expiresAt: number
+  data: Product[]
+  versionHash: string
+  updatedAt: string | null
+}
+
+interface PersistedProductCache {
+  savedAt: number
+  data: Product[]
+  versionHash: string
+  updatedAt: string | null
+}
+
+const API_CACHE_TTL_MS = 30_000
+const PERSISTED_API_CACHE_MAX_AGE_MS = 24 * 60 * 60 * 1000
+const PERSISTED_API_CACHE_KEY = 'kiosk:product-catalog:last-successful'
+
+export function normalizeProductCatalogSource(source: string | null): ProductCatalogSource {
+  if (source === 'origin') return 'api'
+  if (source === 'local-cache') return 'local-cache'
+  if (source === 'peer-cache') return 'peer-cache'
+  if (source === 'local-fallback') return 'local-fallback'
+  return 'api'
+}
+
+function hasProducts(input: unknown): input is Product[] {
+  return Array.isArray(input) && input.length > 0
+}
+
+function readPersistedApiCache(): ApiProductCache | null {
+  if (!import.meta.client) return null
+
+  try {
+    const rawCache = window.localStorage.getItem(PERSISTED_API_CACHE_KEY)
+    if (!rawCache) return null
+
+    const parsed = JSON.parse(rawCache) as Partial<PersistedProductCache>
+    if (!hasProducts(parsed.data)) return null
+    if (typeof parsed.savedAt !== 'number' || Date.now() - parsed.savedAt > PERSISTED_API_CACHE_MAX_AGE_MS) {
+      return null
+    }
+
+    return {
+      data: parsed.data,
+      expiresAt: 0,
+      updatedAt: typeof parsed.updatedAt === 'string' ? parsed.updatedAt : null,
+      versionHash: typeof parsed.versionHash === 'string' ? parsed.versionHash : '',
+    }
+  } catch {
+    return null
+  }
+}
+
+function persistApiCache(products: Product[], versionHash: string, updatedAt: string | null) {
+  if (!import.meta.client || !products.length) return
+
+  try {
+    const cache: PersistedProductCache = {
+      data: products,
+      savedAt: Date.now(),
+      updatedAt,
+      versionHash,
+    }
+    window.localStorage.setItem(PERSISTED_API_CACHE_KEY, JSON.stringify(cache))
+  } catch {
+    // Storage can be unavailable in locked-down kiosk browsers. In-memory cache still works.
+  }
+}
+
 export const useProductService = () => {
   const config = useRuntimeConfig() as { public?: { productServiceMode?: string } }
   const MODE = (config.public?.productServiceMode === 'api' ? 'api' : 'local') as 'local' | 'api'
+  const catalogStatus = ref<ProductCatalogStatus>({
+    source: MODE === 'api' ? 'api' : 'local',
+    isFallback: false,
+    isOffline: false,
+    updatedAt: null,
+    productCount: 0,
+    errorMessage: '',
+    versionHash: '',
+  })
 
   const simulateDelay = (ms = 300) => new Promise(resolve => setTimeout(resolve, ms))
-  const apiCacheTtlMs = 30_000
-  let apiCache: { expiresAt: number, data: Product[] } | null = null
+  let apiCache: ApiProductCache | null = null
   let apiInflight: Promise<Product[]> | null = null
 
-  const getApiProducts = async (): Promise<Product[]> => {
-    const now = Date.now()
-    if (apiCache && apiCache.expiresAt > now) {
-      return apiCache.data
+  function setCatalogStatus(
+    source: ProductCatalogSource,
+    products: Product[],
+    error?: unknown,
+    options: { updatedAt?: string | null, versionHash?: string } = {},
+  ) {
+    catalogStatus.value = {
+      source,
+      isFallback: source === 'stale-cache' || source === 'local-fallback',
+      isOffline: source === 'stale-cache' || source === 'local-fallback',
+      updatedAt: options.updatedAt ?? new Date().toISOString(),
+      productCount: products.length,
+      errorMessage: error instanceof Error ? error.message : error ? String(error) : '',
+      versionHash: options.versionHash ?? '',
     }
-
-    if (!apiInflight) {
-      apiInflight = $fetch<Product[]>('/api/products')
-        .then((products) => {
-          apiCache = {
-            data: products,
-            expiresAt: Date.now() + apiCacheTtlMs,
-          }
-          return products
-        })
-        .finally(() => {
-          apiInflight = null
-        })
-    }
-
-    return apiInflight
   }
 
-  const getProducts = async (filters?: ProductFilters): Promise<Product[]> => {
-    if (MODE === 'api') {
-      let result = [...await getApiProducts()]
+  function getHeaderDate(headers: Headers, name: string): string | null {
+    const value = Number.parseInt(headers.get(name) || '', 10)
+    if (!Number.isFinite(value) || value <= 0) return null
+    return new Date(value).toISOString()
+  }
 
-      if (filters?.category) {
-        result = result.filter(p => p.category === filters.category)
-      }
-
-      if (filters?.dietary && filters.dietary.length > 0) {
-        result = result.filter((p: Product) =>
-          filters.dietary!.every((d: string) => p.dietary.includes(d as any))
-        )
-      }
-
-      if (filters?.inStockOnly) {
-        result = result.filter((p: Product) => p.stock > 0)
-      }
-
-      return result
-    }
-
-    await simulateDelay()
-
-    let result = [...mockProducts]
+  function filterProducts(products: Product[], filters?: ProductFilters): Product[] {
+    let result = [...products]
 
     if (filters?.category) {
       result = result.filter(p => p.category === filters.category)
@@ -293,6 +372,77 @@ export const useProductService = () => {
     }
 
     return result
+  }
+
+  const getApiProducts = async (): Promise<Product[]> => {
+    const now = Date.now()
+    if (apiCache && apiCache.expiresAt > now) {
+      setCatalogStatus('api-cache', apiCache.data, undefined, {
+        updatedAt: apiCache.updatedAt,
+        versionHash: apiCache.versionHash,
+      })
+      return apiCache.data
+    }
+
+    if (!apiInflight) {
+      apiInflight = $fetch.raw<Product[]>('/api/products')
+        .then((response) => {
+          const products = response._data
+          if (!Array.isArray(products) || products.length === 0) {
+            throw new Error('Product service returned an empty catalog')
+          }
+
+          const versionHash = response.headers.get('X-Product-Catalog-Version') || ''
+          const updatedAt = getHeaderDate(response.headers, 'X-Product-Catalog-Fetched-At')
+          const source = normalizeProductCatalogSource(response.headers.get('X-Product-Catalog-Source'))
+
+          apiCache = {
+            data: products,
+            expiresAt: Date.now() + API_CACHE_TTL_MS,
+            updatedAt,
+            versionHash,
+          }
+          persistApiCache(products, versionHash, updatedAt)
+          setCatalogStatus(source, products, undefined, { updatedAt, versionHash })
+          return products
+        })
+        .catch((error) => {
+          if (apiCache?.data.length) {
+            setCatalogStatus('stale-cache', apiCache.data, error, {
+              updatedAt: apiCache.updatedAt,
+              versionHash: apiCache.versionHash,
+            })
+            return apiCache.data
+          }
+
+          const persistedCache = readPersistedApiCache()
+          if (persistedCache) {
+            setCatalogStatus('stale-cache', persistedCache.data, error, {
+              updatedAt: persistedCache.updatedAt,
+              versionHash: persistedCache.versionHash,
+            })
+            return persistedCache.data
+          }
+
+          setCatalogStatus('local-fallback', mockProducts, error)
+          return mockProducts
+        })
+        .finally(() => {
+          apiInflight = null
+        })
+    }
+
+    return apiInflight
+  }
+
+  const getProducts = async (filters?: ProductFilters): Promise<Product[]> => {
+    if (MODE === 'api') {
+      return filterProducts(await getApiProducts(), filters)
+    }
+
+    await simulateDelay()
+    setCatalogStatus('local', mockProducts)
+    return filterProducts(mockProducts, filters)
   }
 
   const getCategories = async (): Promise<string[]> => {
@@ -372,5 +522,13 @@ export const useProductService = () => {
       .map((p: Product) => ({ ...p }))
   }
 
-  return { getProducts, getCategories, searchProducts, getProduct, getMealOfTheDay, getLowStockProducts }
+  return {
+    catalogStatus: readonly(catalogStatus),
+    getProducts,
+    getCategories,
+    searchProducts,
+    getProduct,
+    getMealOfTheDay,
+    getLowStockProducts,
+  }
 }

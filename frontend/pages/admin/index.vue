@@ -13,7 +13,10 @@
             <small class="metric-card__slash">/ {{ stats.totalEnrolled }}</small>
           </strong>
           <div class="metric-card__bar">
-            <div class="metric-card__fill" :style="{ width: enrollmentPct + '%' }" />
+            <div
+              class="metric-card__fill"
+              :style="{ transform: 'scaleX(' + (enrollmentPct / 100) + ')' }"
+            />
           </div>
         </div>
       </article>
@@ -113,9 +116,7 @@
           >
             <div
               class="bar-column__fill"
-              :style="{
-                height: maxBarHeight > 0 ? (bar.transactions / maxBarHeight) * 100 + '%' : '0%',
-              }"
+              :style="{ transform: 'scaleY(' + (maxBarHeight > 0 ? bar.transactions / maxBarHeight : 0) + ')' }"
             />
             <span class="bar-column__label">{{ bar.hour.slice(0, 2) }}</span>
           </div>
@@ -318,7 +319,8 @@ function onVisibilityChange() {
   height: 100%;
   border-radius: 2px;
   background: var(--kiosk-panel);
-  transition: width 0.6s ease;
+  transform-origin: left;
+  transition: transform 0.4s var(--ease-out-expo);
 }
 
 .metric-card__sub {
@@ -484,10 +486,12 @@ function onVisibilityChange() {
 .bar-column__fill {
   width: 100%;
   max-width: 32px;
+  height: 100%;
+  min-height: 4px;
   border-radius: 6px 6px 4px 4px;
   background: linear-gradient(180deg, var(--kiosk-panel) 0%, rgba(20, 110, 104, 0.5) 100%);
-  transition: height 0.5s ease;
-  min-height: 4px;
+  transform-origin: bottom;
+  transition: transform 0.4s var(--ease-out-expo);
 }
 
 .bar-column__label {
@@ -558,23 +562,26 @@ function onVisibilityChange() {
 }
 
 /* ── Responsive ─────────────────────────────────────────────────────── */
-:global(html.layout-stack) .metric-grid,
-:global(html.viewport-phone) .metric-grid {
+</style>
+
+<style>
+html.layout-stack .metric-grid,
+html.viewport-phone .metric-grid {
   grid-template-columns: repeat(2, 1fr);
 }
 
-:global(html.layout-stack) .dashboard-panels,
-:global(html.viewport-phone) .dashboard-panels {
+html.layout-stack .dashboard-panels,
+html.viewport-phone .dashboard-panels {
   grid-template-columns: 1fr;
   grid-template-rows: auto;
 }
 
-:global(html.layout-stack) .panel-card--logs,
-:global(html.viewport-phone) .panel-card--logs {
+html.layout-stack .panel-card--logs,
+html.viewport-phone .panel-card--logs {
   grid-row: auto;
 }
 
-:global(html.viewport-compact) .metric-grid {
+html.viewport-compact .metric-grid {
   grid-template-columns: 1fr;
 }
 </style>

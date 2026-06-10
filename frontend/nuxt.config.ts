@@ -1,9 +1,20 @@
 import { fileURLToPath } from 'url'
 import { defineNuxtConfig } from 'nuxt/config'
 
+const analyzeBundle = ['1', 'true', 'yes', 'on'].includes(String(process.env.NUXT_ANALYZE_BUNDLE || '').toLowerCase())
+
 export default defineNuxtConfig({
-  devtools: { enabled: true },
+  devtools: { enabled: process.env.NUXT_DEVTOOLS === 'true' },
   telemetry: false,
+  analyze: analyzeBundle
+    ? {
+        enabled: true,
+        filename: 'bundle-analysis.html',
+        template: 'treemap',
+        gzipSize: true,
+        brotliSize: true,
+      }
+    : false,
   devServer: {
     installDependencies: false,
   },
@@ -140,6 +151,20 @@ export default defineNuxtConfig({
     '**/.venv/**',
     '**/.output/**',
     '**/dist/**',
+    'components/atoms/AllergenAlert.vue',
+    'components/atoms/LottieWrapper.vue',
+    'components/atoms/PriceTag.vue',
+    'components/atoms/SkeletonCard.vue',
+    'components/layout/KioskFooter.vue',
+    'components/layout/KioskMain.vue',
+    'components/molecules/LanguageOption.vue',
+    'components/molecules/OrderStatusBadge.vue',
+    'components/molecules/PinDigit.vue',
+    'components/organisms/CartPanel.vue',
+    'components/organisms/CategoryNav.vue',
+    'components/organisms/OrderSummary.vue',
+    'components/organisms/ProductGrid.vue',
+    'components/organisms/ReceiptView.vue',
   ],
 
   watchers: {

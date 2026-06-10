@@ -1,0 +1,150 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-06-07T21:03:00.000Z",
+  "title": "Design System: Self-Service Cafeteria Kiosk",
+  "extensions": {
+    "colorMeta": {
+      "ember": { "role": "primary", "displayName": "Ember Orange", "canonical": "oklch(72% 0.18 45)", "tonalRamp": ["#8a3d00", "#b35900", "#d97100", "#f57f1a", "#ff9433", "#ffb066", "#ffc999", "#ffe3cc"] },
+      "ember-strong": { "role": "primary", "displayName": "Ember Strong", "canonical": "oklch(52% 0.18 40)", "tonalRamp": ["#5c1a00", "#7a2800", "#9c3500", "#b84300", "#d15100", "#e57a33", "#f0a366", "#facc99"] },
+      "panel": { "role": "secondary", "displayName": "Panel Teal", "canonical": "oklch(48% 0.12 190)", "tonalRamp": ["#0a2e2c", "#0d4744", "#10605c", "#137973", "#16928b", "#45a8a2", "#74bdb9", "#a3d3d0"] },
+      "panel-deep": { "role": "secondary", "displayName": "Panel Deep Teal", "canonical": "oklch(32% 0.12 190)", "tonalRamp": ["#051716", "#072624", "#093532", "#0c4440", "#0f534e", "#3f7a76", "#6fa19e", "#9fc8c6"] },
+      "page-bg": { "role": "neutral", "displayName": "Warm Page", "canonical": "oklch(94% 0.02 75)", "tonalRamp": ["#7a7568", "#9e9787", "#c2b9a6", "#d6cdb9", "#e5ddd0", "#ece5db", "#f3ede6", "#f9f5f0"] },
+      "surface-strong": { "role": "neutral", "displayName": "Strong Surface", "canonical": "oklch(98% 0.01 75)", "tonalRamp": ["#b8b0a1", "#ccc4b5", "#e0d8c9", "#f0e9dd", "#f8f3eb", "#faf6f0", "#fcf9f5", "#fdfcfa"] },
+      "text": { "role": "neutral", "displayName": "Warm Text", "canonical": "oklch(22% 0.01 90)", "tonalRamp": ["#0e0e0b", "#1c1c18", "#2a2b25", "#383932", "#464740", "#68695f", "#8a8b7e", "#acad9d"] },
+      "success": { "role": "semantic", "displayName": "Success Green", "canonical": "oklch(56% 0.16 150)", "tonalRamp": ["#0d3b22", "#135a33", "#1a7944", "#209855", "#2fb76e", "#5cc78b", "#89d7a8", "#b5e7c5"] },
+      "danger": { "role": "semantic", "displayName": "Danger Red", "canonical": "oklch(48% 0.22 30)", "tonalRamp": ["#5c0000", "#7a0000", "#990000", "#b80000", "#d60000", "#e03838", "#ea7070", "#f4a8a8"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Barlow Condensed Display", "purpose": "Section headers, hero text, welcome screen. Glance-and-go reading from 3+ feet away." },
+      "title": { "displayName": "Barlow Condensed Title", "purpose": "Card headers, product names, screen titles." },
+      "body": { "displayName": "Manrope Body", "purpose": "Primary reading text, product descriptions, instructions." }
+    },
+    "shadows": [
+      { "name": "shadow-soft", "value": "0 10px 28px rgba(24, 23, 19, 0.07)", "purpose": "Card and pill resting elevation." },
+      { "name": "shadow-default", "value": "0 20px 54px rgba(24, 23, 19, 0.11)", "purpose": "Modal, dialog, drawer elevation." },
+      { "name": "shadow-hover", "value": "0 24px 48px rgba(24, 23, 19, 0.14)", "purpose": "Hovered cards, interactive containers." },
+      { "name": "shadow-primary-btn", "value": "0 18px 34px rgba(20, 110, 104, 0.22)", "purpose": "Primary button colored shadow." }
+    ],
+    "motion": [
+      { "name": "ease-spring", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Default spring easing for most transitions." },
+      { "name": "ease-spring-bouncy", "value": "cubic-bezier(0.34, 1.56, 0.64, 1)", "purpose": "Bouncy spring for celebration and emphasis." },
+      { "name": "ease-out-expo", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Exponential ease-out for entrances and reveals." },
+      { "name": "duration-fast", "value": "150ms", "purpose": "Hover, focus, and micro-interactions." },
+      { "name": "duration-normal", "value": "250ms", "purpose": "Default transition duration." },
+      { "name": "duration-slow", "value": "400ms", "purpose": "Panel reveals, page transitions." },
+      { "name": "duration-emphasis", "value": "600ms", "purpose": "Success confirmations, celebration moments." }
+    ],
+    "breakpoints": [
+      { "name": "phone", "value": "< 600px" },
+      { "name": "tablet-portrait", "value": "600-900px" },
+      { "name": "tablet-landscape", "value": "900-1200px" },
+      { "name": "desktop", "value": "> 1200px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary action button. Used for confirm, proceed, add-to-cart, and checkout actions. Deep teal background with warm off-white text and colored teal shadow.",
+      "html": "<button class=\"ds-btn-primary\"><span class=\"ds-btn-label\">Confirm Order</span></button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 62px; padding: 16px 26px; font-family: 'Manrope', system-ui, sans-serif; font-weight: 800; font-size: 1rem; letter-spacing: 0.01em; color: #fff8ef; background: #103f3c; border: none; border-radius: 22px; box-shadow: 0 18px 34px rgba(20,110,104,0.22); cursor: pointer; transition: background 0.2s cubic-bezier(0.22,1,0.36,1), transform 0.15s cubic-bezier(0.22,1,0.36,1); touch-action: manipulation; user-select: none; } .ds-btn-primary:hover { background: #146e68; } .ds-btn-primary:active { transform: scale(0.97); } .ds-btn-primary:focus-visible { outline: 3px solid #ff8c42; outline-offset: 2px; } .ds-btn-primary:disabled { opacity: 0.56; box-shadow: none; cursor: not-allowed; } .ds-btn-label { display: inline-flex; align-items: center; gap: 10px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Secondary action button. Used for back, cancel, and alternative actions. Warm surface with soft border.",
+      "html": "<button class=\"ds-btn-secondary\"><span class=\"ds-btn-label\">Go Back</span></button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 62px; padding: 16px 26px; font-family: 'Manrope', system-ui, sans-serif; font-weight: 800; font-size: 1rem; letter-spacing: 0.01em; color: #2f302d; background: rgba(255,251,244,0.98); border: 1px solid rgba(209,197,180,0.92); border-radius: 22px; box-shadow: 0 10px 28px rgba(24,23,19,0.07); cursor: pointer; transition: background 0.2s cubic-bezier(0.22,1,0.36,1), border-color 0.2s cubic-bezier(0.22,1,0.36,1), transform 0.15s cubic-bezier(0.22,1,0.36,1); touch-action: manipulation; user-select: none; } .ds-btn-secondary:hover { border-color: rgba(20,110,104,0.28); background: #fffdf8; } .ds-btn-secondary:active { transform: scale(0.97); } .ds-btn-secondary:focus-visible { outline: 3px solid #ff8c42; outline-offset: 2px; }"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Destructive action button. Red background with pink-tinted white text.",
+      "html": "<button class=\"ds-btn-danger\"><span class=\"ds-btn-label\">Clear Cart</span></button>",
+      "css": ".ds-btn-danger { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 62px; padding: 16px 26px; font-family: 'Manrope', system-ui, sans-serif; font-weight: 800; font-size: 1rem; letter-spacing: 0.01em; color: #fff7f5; background: #d50000; border: none; border-radius: 22px; box-shadow: 0 18px 34px rgba(213,0,0,0.22); cursor: pointer; transition: background 0.2s cubic-bezier(0.22,1,0.36,1), transform 0.15s cubic-bezier(0.22,1,0.36,1); touch-action: manipulation; user-select: none; } .ds-btn-danger:hover { background: #e03838; } .ds-btn-danger:active { transform: scale(0.97); } .ds-btn-danger:focus-visible { outline: 3px solid #ff8c42; outline-offset: 2px; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Low-emphasis button for tertiary actions. Semi-transparent warm surface.",
+      "html": "<button class=\"ds-btn-ghost\"><span class=\"ds-btn-label\">Skip</span></button>",
+      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 62px; padding: 16px 26px; font-family: 'Manrope', system-ui, sans-serif; font-weight: 800; font-size: 1rem; letter-spacing: 0.01em; color: #5c6d70; background: rgba(255,250,244,0.5); border: 1px solid rgba(209,197,180,0.9); border-radius: 22px; cursor: pointer; transition: background 0.2s cubic-bezier(0.22,1,0.36,1), border-color 0.2s cubic-bezier(0.22,1,0.36,1), color 0.2s cubic-bezier(0.22,1,0.36,1), transform 0.15s cubic-bezier(0.22,1,0.36,1); touch-action: manipulation; user-select: none; } .ds-btn-ghost:hover { border-color: rgba(20,110,104,0.24); color: #c2410c; background: rgba(255,251,244,0.92); } .ds-btn-ghost:active { transform: scale(0.97); } .ds-btn-ghost:focus-visible { outline: 3px solid #ff8c42; outline-offset: 2px; }"
+    },
+    {
+      "name": "Input Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Large-format text input for kiosk search and ID entry. 64px height with lime focus glow.",
+      "html": "<input class=\"ds-input\" type=\"text\" placeholder=\"Search menu...\" />",
+      "css": ".ds-input { width: 100%; height: 64px; padding: 0 18px; font-family: 'Manrope', system-ui, sans-serif; font-size: 19px; font-weight: 700; color: #2f302d; background: rgba(255,250,244,0.96); border: none; border-radius: 20px; box-shadow: 0 0 0 1px rgba(209,197,180,0.95) inset, 0 16px 30px rgba(24,23,19,0.06); transition: box-shadow 0.2s ease; outline: none; } .ds-input::placeholder { color: #948f87; font-size: 17px; font-weight: 400; } .ds-input:focus { box-shadow: 0 0 0 2px rgba(183,255,69,0.92) inset, 0 16px 30px rgba(20,110,104,0.14); } .ds-input:focus-visible { outline: 3px solid #ff8c42; outline-offset: 2px; }"
+    },
+    {
+      "name": "Active Pill / Chip",
+      "kind": "chip",
+      "refersTo": "pill-active",
+      "description": "Active category filter pill. Ember orange fill with white text and colored glow shadow.",
+      "html": "<button class=\"ds-pill ds-pill-active\" aria-pressed=\"true\"><span>Hot Meals</span></button>",
+      "css": ".ds-pill { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 0 24px; font-family: 'Manrope', system-ui, sans-serif; font-weight: 900; font-size: 0.95rem; line-height: 1.1; white-space: nowrap; border-radius: 999px; border: 1px solid rgba(92,109,112,0.18); background: rgba(255,253,248,0.92); color: #484a47; box-shadow: 0 10px 28px rgba(24,23,19,0.07); cursor: pointer; transition: transform 0.2s cubic-bezier(0.22,1,0.36,1), background 0.2s cubic-bezier(0.22,1,0.36,1), color 0.2s cubic-bezier(0.22,1,0.36,1), box-shadow 0.2s cubic-bezier(0.22,1,0.36,1); touch-action: manipulation; user-select: none; } .ds-pill:hover { transform: translateY(-2px); } .ds-pill:active { transform: scale(0.97); } .ds-pill-active { border-color: transparent; background: #ff8c42; color: #ffffff; box-shadow: 0 16px 30px rgba(255,140,66,0.24); } .ds-pill-active:hover { transform: translateY(-2px); box-shadow: 0 20px 36px rgba(255,140,66,0.3); }"
+    },
+    {
+      "name": "Surface Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Content container card. Gentle 8px radius, warm off-white background, soft ambient shadow.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-card-body\"><h3 class=\"ds-card-title\">Product Name</h3><p class=\"ds-card-text\">Product description goes here with relevant details.</p></div></div>",
+      "css": ".ds-card { border: 1px solid rgba(92,109,112,0.18); border-radius: 8px; background: rgba(255,253,248,0.98); box-shadow: 0 10px 26px rgba(72,74,71,0.08); padding: 20px; transition: box-shadow 0.2s cubic-bezier(0.22,1,0.36,1), transform 0.2s cubic-bezier(0.22,1,0.36,1); } .ds-card:hover { box-shadow: 0 24px 48px rgba(24,23,19,0.14); transform: translateY(-2px); } .ds-card-body { display: flex; flex-direction: column; gap: 8px; } .ds-card-title { margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: clamp(1.2rem, 2vw, 1.6rem); line-height: 0.95; text-transform: uppercase; letter-spacing: 0.01em; color: #2f302d; } .ds-card-text { margin: 0; font-family: 'Manrope', system-ui, sans-serif; font-size: 0.92rem; line-height: 1.5; color: #5c6d70; }"
+    },
+    {
+      "name": "Status Rail",
+      "kind": "custom",
+      "refersTo": "status-rail",
+      "description": "Three-step progress indicator used in checkout flow. Dots fill with color and emit soft glow rings on active/done states.",
+      "html": "<div class=\"ds-status-rail\"><div class=\"ds-status-step is-done\"><span class=\"ds-status-dot\"></span><span class=\"ds-status-label\">Review</span></div><div class=\"ds-status-step is-active\"><span class=\"ds-status-dot\"></span><span class=\"ds-status-label\">Pay</span></div><div class=\"ds-status-step\"><span class=\"ds-status-dot\"></span><span class=\"ds-status-label\">Done</span></div></div>",
+      "css": ".ds-status-rail { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; gap: 8px; } .ds-status-step { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; color: #5c6d70; font-family: 'Manrope', system-ui, sans-serif; font-weight: 900; text-align: center; } .ds-status-dot { width: 22px; height: 22px; border-radius: 999px; border: 3px solid rgba(92,109,112,0.22); background: #fffdf8; transition: background 0.25s cubic-bezier(0.22,1,0.36,1), border-color 0.25s cubic-bezier(0.22,1,0.36,1), box-shadow 0.25s cubic-bezier(0.22,1,0.36,1); } .ds-status-step.is-done { color: #2d9f63; } .ds-status-step.is-active { color: #c2410c; } .ds-status-step.is-done .ds-status-dot, .ds-status-step.is-active .ds-status-dot { border-color: transparent; background: currentColor; box-shadow: 0 0 0 8px color-mix(in srgb, currentColor 14%, transparent); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Welcoming Counter",
+    "overview": "This kiosk is designed to feel like a trusted cafeteria worker who knows your name, remembers your usual, and gets you through the line with a smile. Every pixel serves the goal of a sub-60-second transaction: fast without feeling rushed, warm without being chatty, and so clear that the interface disappears into the task.\n\nThe palette draws from a warm, earthy dining context: amber-orange ember tones anchor primary action, deep teal panel provides trustworthy authority, and a range of warm off-white papers create a physical, tactile canvas. Typography is deliberately two-voice: Barlow Condensed for bold, compact display text that reads at a glance, and Manrope for warm humanist body copy that stays readable under fluorescent cafeteria lighting.\n\nThis system explicitly rejects cold institutional terminals, cluttered button-maze kiosks, and over-designed POS flows with gratuitous animation that makes the user wait. Motion is reserved for state feedback only.",
+    "keyCharacteristics": [
+      "Warm, earthy palette grounded by amber-orange (ember) and softened by deep teal (panel)",
+      "Two-voice typography: compact condensed display + warm humanist body",
+      "Generous touch targets (minimum 56mm, critical actions at 76mm)",
+      "Soft ambient shadows using warm-tinted rgba blacks",
+      "State-driven motion: short durations (150-400ms), spring easing",
+      "WCAG 2.2 AAA accessibility built into every token"
+    ],
+    "rules": [
+      { "name": "The One-Accent Rule", "body": "The ember orange (#ff8c42) is the only true accent color on the kiosk surface. Gold, lime, and steel are semantic signals, not decorative tints. If two elements compete for attention, one should use ember and the other should use a neutral variation (text weight, size, or panel teal).", "section": "colors" },
+      { "name": "The Speed Rule", "body": "Display text uses Barlow Condensed tight letter-spacing (0.01em) and uppercase to maximize information density at a glance. Users should be able to identify a product or section header from 3 feet away.", "section": "typography" },
+      { "name": "The Flat-By-Default Rule", "body": "Surfaces are flat at rest. Depth comes from tonal layering (page-bg, paper, surface-strong), not from shadows. Shadows appear only as a response to interaction (hover, focus, active) or structural elevation (modals, drawers, sticky headers).", "section": "elevation" }
+    ],
+    "dos": [
+      "Do use the ember orange (#ff8c42) sparingly \u2014 one accent per screen. Its rarity signals what matters.",
+      "Do use deep teal (#103f3c) for primary action buttons and admin chrome. It signals trust and authority.",
+      "Do keep display text in Barlow Condensed uppercase at 700+ weight. Compact and commanding.",
+      "Do use tonal layering (page-bg, paper, surface , surface-strong) for depth instead of excessive shadow.",
+      "Do design for the thumb: critical touch targets at 76px minimum, all interactive targets at 56px minimum.",
+      "Do keep motion below 400ms for UI transitions, 600ms for success emphasis. Use spring easing (cubic-bezier(0.22, 1, 0.36, 1)).",
+      "Do use the lime (#b7ff45) focus glow on inputs. It signals active state without competing with the ember accent.",
+      "Do validate every color pair against WCAG 2.2 AAA contrast requirements.",
+      "Do treat accessibility as the default, not a mode."
+    ],
+    "donts": [
+      "Don't clutter the screen with button-maze layouts.",
+      "Don't use decorative motion that makes the user wait.",
+      "Don't use pure black (#000) for text on warm backgrounds.",
+      "Don't mix warm and cool grays.",
+      "Don't put more than one accent color on a screen.",
+      "Don't use shadows on surfaces at rest.",
+      "Don't use display fonts for body text, labels, or buttons.",
+      "Don't use modals as the first solution.",
+      "Don't leave empty states unhandled.",
+      "Don't ship a component without all seven states: default, hover, focus, active, disabled, loading, and error."
+    ]
+  }
+}

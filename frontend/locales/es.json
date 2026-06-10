@@ -9,6 +9,7 @@
   "idle": {
     "chooseLanguage": "Elige tu idioma",
     "tapToStart": "Toca para comenzar tu pedido",
+    "promoText": "¡Descubre los especiales de hoy!",
     "announcements": {
       "help": "Necesitas ayuda? Llama al personal desde cualquier pantalla.",
       "special": "Prueba el especial escolar de hoy.",
@@ -52,7 +53,12 @@
       "successHint": "Revisa la cuenta del estudiante y luego ingresa el PIN para continuar.",
       "noMatchHint": "Intenta de nuevo o cambia a ID de estudiante y PIN.",
       "cameraHelp": "Reinicia la cámara o continúa con ID de estudiante y PIN.",
-      "recognizingHint": "Quédate quieto mientras verificamos la cuenta del comedor."
+      "recognizingHint": "Quédate quieto mientras verificamos la cuenta del comedor.",
+      "warmupTitle": "Iniciando modelo facial",
+      "warmupHint": "Mantén tu rostro visible. El primer escaneo puede tardar hasta dos minutos mientras inicia el modelo.",
+      "warmupElapsed": "Esperando {seconds}s",
+      "warmupRemaining": "Hasta {seconds}s restantes",
+      "warmupStillWorking": "Aun trabajando"
     },
     "manual": {
       "title": "Ingreso con ID del estudiante",
@@ -111,9 +117,37 @@
     "added": "Añadido ✓",
     "addedToast": "{name} añadido al carrito",
     "quickAdd": "Añadir Rápido",
+    "quickAddNamed": "Añadir {name} al carrito",
     "quantity": "Cantidad",
     "portion": "Porción",
-    "customize": "Personalizar"
+    "customize": "Personalizar",
+    "customizeNamed": "Personalizar {name}",
+    "results": {
+      "loading": "Cargando productos del menu",
+      "summary": "{count} productos en {category}",
+      "searchSummary": "{count} productos en {category} que coinciden con {query}"
+    },
+    "catalogStatus": {
+      "live": "Catalogo en vivo",
+      "liveDetail": "{count} productos sincronizados desde el servicio.",
+      "cached": "Catalogo en cache",
+      "cachedDetail": "{count} productos cargados desde la cache del kiosco.",
+      "kioskCache": "Cache del kiosco",
+      "kioskCacheDetail": "{count} productos cargados desde el catalogo guardado de este kiosco.",
+      "peerCache": "Cache de otro kiosco",
+      "peerCacheDetail": "{count} productos cargados desde otro kiosco mientras responde el servicio.",
+      "p2p": "Catalogo P2P",
+      "p2pDetail": "{count} productos cargados desde la cache sincronizada del kiosco.",
+      "stale": "Catalogo sin conexion",
+      "staleDetail": "{count} productos mostrados desde la ultima cache P2P sincronizada.",
+      "local": "Catalogo local",
+      "localDetail": "{count} productos locales de prueba disponibles.",
+      "fallback": "Catalogo de respaldo",
+      "fallbackDetail": "{count} productos locales mostrados mientras el servicio reconecta.",
+      "loading": "Cargando catalogo",
+      "refreshing": "Buscando actualizaciones",
+      "refresh": "Actualizar catalogo"
+    }
   },
   "product": {
     "detail": "Detalles del Producto",
@@ -145,7 +179,13 @@
       "extraProtein": "Proteína Extra"
     },
     "addToCart": "Añadir al Carrito - {price}",
-    "added": "¡Añadido al carrito!"
+    "added": "¡Añadido al carrito!",
+    "size": "Tamaño",
+    "total": "Total",
+    "addToOrder": "Agregar al Pedido",
+    "mealOfTheDay": "Comida del Día",
+    "unavailable": "Temporalmente no disponible",
+    "limited": "Disponibilidad Limitada"
   },
   "cart": {
     "title": "Tu Carrito",
@@ -163,7 +203,14 @@
     "clear": "Vaciar Carrito",
     "calorieWarning": "¡Este pedido excede tu límite diario de calorías!",
     "nutritionSummary": "Resumen Nutricional",
-    "saveChanges": "Guardar Cambios"
+    "saveChanges": "Guardar Cambios",
+    "review": "Revisa tu Pedido",
+    "clearConfirm": "¿Vaciar carrito?",
+    "clearMessage": "Todos los artículos serán eliminados del carrito.",
+    "emptyMessage": "Tu carrito está vacío. Navega el menú para agregar artículos.",
+    "suggestions": "Completa tu comida",
+    "itemRemoved": "Artículo eliminado",
+    "cleared": "Carrito vaciado"
   },
   "checkout": {
     "title": "Confirma tu Pedido",
@@ -240,7 +287,12 @@
     "secondsRemaining": "{seconds} segundos restantes",
     "expired": "Sesión expirada",
     "logout": "Cerrar Sesión",
-    "loggedOut": "Has cerrado sesión"
+    "loggedOut": "Has cerrado sesión",
+    "timeoutWarning": "La sesión está por expirar",
+    "timeoutMessage": "Tu sesión expirará en {seconds} segundos. ¿Deseas continuar?",
+    "seconds": "segundos",
+    "continueOrdering": "Seguir Ordenando",
+    "endSession": "Finalizar Sesión"
   },
   "accessibility": {
     "title": "Accesibilidad",
@@ -249,7 +301,8 @@
     "voiceFeedback": "Retroalimentación por Voz",
     "audioFeedback": "Retroalimentación de Audio",
     "mute": "Silenciar",
-    "unmute": "Activar Sonido"
+    "unmute": "Activar Sonido",
+    "skipToProducts": "Saltar a productos"
   },
   "receipt": {
     "title": "Recibo de Pedido",
@@ -346,7 +399,14 @@
       "cancelled": "Cancelado",
       "totalOrders": "{count} pedidos",
       "activeOrders": "{count} activos",
-      "recentOrders": "Pedidos recientes"
+      "recentOrders": "Pedidos recientes",
+      "live": "Pedidos en vivo",
+      "liveSyncing": "Sincronizando pedidos",
+      "liveError": "No se pudieron sincronizar los pedidos",
+      "livePending": "Esperando la primera actualizacion.",
+      "lastSynced": "Ultima sincronizacion {time}",
+      "statusUpdated": "Estado actualizado a {status}.",
+      "statusUpdateFailed": "No se pudo actualizar el estado del pedido."
     },
     "users": {
       "title": "Usuarios",
@@ -435,6 +495,10 @@
       "deleted": "Rostro eliminado.",
       "deleteFailed": "Error al eliminar rostro.",
       "deleteRateLimited": "Espera antes de eliminar otro rostro.",
+      "deleteConfirmTitle": "¿Eliminar registro facial?",
+      "deleteConfirmMessage": "Este registro facial se quitara del inicio de sesion del kiosco.",
+      "deleteConfirmNamed": "¿Quitar el registro facial de {name} del inicio de sesion del kiosco?",
+      "confirmDelete": "Eliminar rostro",
       "migrateAll": "Migrar todo a ArcFace",
       "migrationBannerTitle": "{count} rostros pendientes de migración",
       "migrationDesc": "Estos rostros aún usan el descriptor antiguo y deben ser recodificados a 512D ArcFace.",
@@ -442,6 +506,8 @@
       "migrationFailed": "Migración fallida. El servidor puede no estar disponible.",
       "migrationLocked": "La migración facial ya está en curso o en enfriamiento. Espera un momento.",
       "migrationReconnecting": "Conexión perdida. Reconectando ({attempt}/{max})...",
+      "migrationSuccessCount": "Correctos {count}",
+      "migrationFailCount": "Fallidos {count}",
       "migratingStudent": "Codificando {name}...",
       "ready": "Listo",
       "pending": "Pendiente",
@@ -488,7 +554,67 @@
     "searchMin": "Ingresa al menos 2 caracteres",
     "required": "Este campo es requerido"
   },
+  "welcome": {
+    "title": "Bienvenido",
+    "subtitle": "Pide tus favoritos",
+    "chooseLanguage": "Elige tu idioma",
+    "orderTypeTitle": "¿Cómo deseas pedir?",
+    "recommended": "Recomendado"
+  },
+  "orderType": {
+    "eatIn": "Comer Aquí",
+    "eatInDesc": "Comer en el restaurante",
+    "takeAway": "Para Llevar",
+    "takeAwayDesc": "Lleva tu pedido para llevar",
+    "driveThru": "Autoservicio",
+    "driveThruDesc": "Pedido para recoger en autoservicio"
+  },
+  "status": {
+    "received": "Recibido",
+    "preparing": "Preparando",
+    "ready": "Listo"
+  },
+  "pickup": {
+    "title": "Recoger",
+    "counter": "Mostrador {number}",
+    "estimatedTime": "Listo en {minutes} minutos"
+  },
+  "queue": {
+    "position": "Estás en la posición {position}"
+  },
+  "survey": {
+    "title": "¿Cómo fue tu experiencia?",
+    "question": "Califica tu visita"
+  },
+  "recovery": {
+    "route": {
+      "eyebrow": "Recuperacion de pantalla",
+      "title": "Esta pantalla se pauso",
+      "description": "El kiosco detecto un problema visual antes de que la sesion quedara en blanco. Reintenta esta pantalla, vuelve al inicio o llama al personal."
+    },
+    "face": {
+      "title": "Escaneo pausado",
+      "description": "El flujo de camara tuvo un problema, pero la sesion del kiosco sigue segura. Intenta escanear de nuevo o usa ID de estudiante y PIN."
+    },
+    "checkout": {
+      "title": "Pago pausado",
+      "description": "El pedido sigue guardado en esta pantalla. Reintenta el pago, vuelve a revisar o pide ayuda al personal."
+    },
+    "enrollment": {
+      "title": "Registro pausado",
+      "description": "La lista de rostros sigue disponible. Reinicia el panel de registro o cierralo y continua desde la lista."
+    },
+    "actions": {
+      "retryScan": "Reintentar escaneo",
+      "useStudentId": "Usar ID",
+      "retryPayment": "Reintentar pago",
+      "retryPin": "Reintentar PIN",
+      "retryEnrollment": "Reiniciar registro",
+      "retryScreen": "Reintentar pantalla"
+    }
+  },
   "common": {
+    "home": "Inicio",
     "back": "Atrás",
     "continue": "Continuar",
     "next": "Siguiente",
@@ -505,8 +631,10 @@
     "delete": "Eliminar",
     "edit": "Editar",
     "done": "Listo",
+    "remove": "Eliminar",
     "yes": "Sí",
     "no": "No",
+    "noReceipt": "Sin Recibo",
     "submit": "Enviar",
     "search": "Buscar"
   }

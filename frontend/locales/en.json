@@ -9,6 +9,7 @@
   "idle": {
     "chooseLanguage": "Choose your language",
     "tapToStart": "Tap to start ordering",
+    "promoText": "Check out today's specials!",
     "announcements": {
       "help": "Need help? Call cafeteria staff from any screen.",
       "special": "Try today's school lunch special.",
@@ -52,7 +53,12 @@
       "successHint": "Review the student account, then enter the PIN to continue.",
       "noMatchHint": "Try again or switch to student ID and PIN.",
       "cameraHelp": "Restart the camera or continue with student ID and PIN.",
-      "recognizingHint": "Hold still while we verify the cafeteria account."
+      "recognizingHint": "Hold still while we verify the cafeteria account.",
+      "warmupTitle": "Starting face model",
+      "warmupHint": "Keep your face in view. The first scan can take up to two minutes while the model starts.",
+      "warmupElapsed": "Waiting {seconds}s",
+      "warmupRemaining": "Up to {seconds}s left",
+      "warmupStillWorking": "Still working"
     },
     "manual": {
       "title": "Student ID sign in",
@@ -111,9 +117,37 @@
     "added": "Added ✓",
     "addedToast": "{name} added to cart",
     "quickAdd": "Quick Add",
+    "quickAddNamed": "Add {name} to cart",
     "quantity": "Quantity",
     "portion": "Portion",
-    "customize": "Customize"
+    "customize": "Customize",
+    "customizeNamed": "Customize {name}",
+    "results": {
+      "loading": "Loading menu items",
+      "summary": "{count} items in {category}",
+      "searchSummary": "{count} items in {category} matching {query}"
+    },
+    "catalogStatus": {
+      "live": "Catalog live",
+      "liveDetail": "{count} items synced from the product service.",
+      "cached": "Catalog cached",
+      "cachedDetail": "{count} items loaded from the kiosk cache.",
+      "kioskCache": "Kiosk cache",
+      "kioskCacheDetail": "{count} items loaded from this kiosk's saved catalog.",
+      "peerCache": "Peer cache",
+      "peerCacheDetail": "{count} items loaded from another kiosk while the service responds.",
+      "p2p": "P2P catalog",
+      "p2pDetail": "{count} items loaded from the synced kiosk cache.",
+      "stale": "Offline catalog",
+      "staleDetail": "{count} items shown from the last synced P2P cache.",
+      "local": "Local catalog",
+      "localDetail": "{count} local demo items available.",
+      "fallback": "Fallback catalog",
+      "fallbackDetail": "{count} local items shown while the product service reconnects.",
+      "loading": "Loading catalog",
+      "refreshing": "Checking for updates",
+      "refresh": "Refresh catalog"
+    }
   },
   "product": {
     "detail": "Product Details",
@@ -145,7 +179,13 @@
       "extraProtein": "Extra Protein"
     },
     "addToCart": "Add to Cart - {price}",
-    "added": "Added to cart!"
+    "added": "Added to cart!",
+    "size": "Size",
+    "total": "Total",
+    "addToOrder": "Add to Order",
+    "mealOfTheDay": "Meal of the Day",
+    "unavailable": "Temporarily Unavailable",
+    "limited": "Limited Availability"
   },
   "cart": {
     "title": "Your Cart",
@@ -163,7 +203,14 @@
     "clear": "Clear Cart",
     "calorieWarning": "This order exceeds your daily calorie limit!",
     "nutritionSummary": "Nutrition Summary",
-    "saveChanges": "Save Changes"
+    "saveChanges": "Save Changes",
+    "review": "Review Your Order",
+    "clearConfirm": "Clear your cart?",
+    "clearMessage": "All items will be removed from your cart.",
+    "emptyMessage": "Your cart is empty. Browse the menu to add items.",
+    "suggestions": "Complete your meal",
+    "itemRemoved": "Item removed",
+    "cleared": "Cart cleared"
   },
   "checkout": {
     "title": "Confirm Your Order",
@@ -240,7 +287,12 @@
     "secondsRemaining": "{seconds} seconds remaining",
     "expired": "Session expired",
     "logout": "Logout",
-    "loggedOut": "You have been logged out"
+    "loggedOut": "You have been logged out",
+    "timeoutWarning": "Session Expiring Soon",
+    "timeoutMessage": "Your session will expire in {seconds} seconds. Would you like to continue?",
+    "seconds": "seconds",
+    "continueOrdering": "Continue Ordering",
+    "endSession": "End Session"
   },
   "accessibility": {
     "title": "Accessibility",
@@ -249,7 +301,8 @@
     "voiceFeedback": "Voice Feedback",
     "audioFeedback": "Audio Feedback",
     "mute": "Mute",
-    "unmute": "Unmute"
+    "unmute": "Unmute",
+    "skipToProducts": "Skip to products"
   },
   "receipt": {
     "title": "Order Receipt",
@@ -346,7 +399,14 @@
       "cancelled": "Cancelled",
       "totalOrders": "{count} orders",
       "activeOrders": "{count} active",
-      "recentOrders": "Recent Orders"
+      "recentOrders": "Recent Orders",
+      "live": "Live orders",
+      "liveSyncing": "Syncing orders",
+      "liveError": "Order sync failed",
+      "livePending": "Waiting for first refresh.",
+      "lastSynced": "Last synced {time}",
+      "statusUpdated": "Status updated to {status}.",
+      "statusUpdateFailed": "Could not update that order status."
     },
     "users": {
       "title": "Users",
@@ -435,6 +495,10 @@
       "deleted": "Face deleted.",
       "deleteFailed": "Face deletion failed.",
       "deleteRateLimited": "Please wait before deleting another face.",
+      "deleteConfirmTitle": "Delete face record?",
+      "deleteConfirmMessage": "This face record will be removed from kiosk sign-in.",
+      "deleteConfirmNamed": "Remove {name}'s face record from kiosk sign-in?",
+      "confirmDelete": "Delete face",
       "migrateAll": "Migrate All to ArcFace",
       "migrationBannerTitle": "{count} faces pending migration",
       "migrationDesc": "These faces still use the legacy descriptor and need to be re-encoded to 512D ArcFace.",
@@ -442,6 +506,8 @@
       "migrationFailed": "Migration failed. The server may be unavailable.",
       "migrationLocked": "Face migration is already running or cooling down. Please wait.",
       "migrationReconnecting": "Connection lost. Reconnecting ({attempt}/{max})...",
+      "migrationSuccessCount": "Successful {count}",
+      "migrationFailCount": "Failed {count}",
       "migratingStudent": "Encoding {name}...",
       "ready": "Ready",
       "pending": "Pending",
@@ -503,13 +569,6 @@
     "driveThru": "Drive-Thru",
     "driveThruDesc": "Order for drive-thru pickup"
   },
-  "session": {
-    "timeoutWarning": "Session Expiring Soon",
-    "timeoutMessage": "Your session will expire in {seconds} seconds. Would you like to continue?",
-    "seconds": "seconds",
-    "continueOrdering": "Continue Ordering",
-    "endSession": "End Session"
-  },
   "status": {
     "received": "Received",
     "preparing": "Preparing",
@@ -527,29 +586,35 @@
     "title": "How was your experience?",
     "question": "Rate your visit"
   },
-  "product": {
-    "size": "Size",
-    "customizations": "Customizations",
-    "total": "Total",
-    "addToOrder": "Add to Order",
-    "mealOfTheDay": "Meal of the Day",
-    "unavailable": "Temporarily Unavailable",
-    "limited": "Limited Availability",
-    "allergens": {
-      "title": "Allergens"
+  "recovery": {
+    "route": {
+      "eyebrow": "Screen recovery",
+      "title": "This screen paused",
+      "description": "The kiosk caught a display problem before it could blank the session. Retry this screen, return home, or call staff for help."
+    },
+    "face": {
+      "title": "Face scan paused",
+      "description": "The camera flow had a problem, but the kiosk session is still safe. Try the scan again or use student ID and PIN."
+    },
+    "checkout": {
+      "title": "Payment step paused",
+      "description": "The order is still saved on this screen. Retry the payment step, go back to review, or ask staff for help."
+    },
+    "enrollment": {
+      "title": "Enrollment panel paused",
+      "description": "The face list is still available. Restart the enrollment panel or close it and continue from the records list."
+    },
+    "actions": {
+      "retryScan": "Retry scan",
+      "useStudentId": "Use student ID",
+      "retryPayment": "Retry payment",
+      "retryPin": "Retry PIN",
+      "retryEnrollment": "Restart enrollment",
+      "retryScreen": "Retry screen"
     }
   },
-  "cart": {
-    "review": "Review Your Order",
-    "clear": "Clear Cart",
-    "clearConfirm": "Clear your cart?",
-    "clearMessage": "All items will be removed from your cart.",
-    "emptyMessage": "Your cart is empty. Browse the menu to add items.",
-    "suggestions": "Complete your meal",
-    "itemRemoved": "Item removed",
-    "cleared": "Cart cleared"
-  },
   "common": {
+    "home": "Home",
     "back": "Back",
     "continue": "Continue",
     "next": "Next",
@@ -565,6 +630,7 @@
     "save": "Save",
     "delete": "Delete",
     "edit": "Edit",
+    "remove": "Remove",
     "done": "Done",
     "yes": "Yes",
     "no": "No",

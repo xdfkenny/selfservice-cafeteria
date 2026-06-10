@@ -43,39 +43,17 @@ const accessibilityActions = computed(() => [
     aria-label="Idle attractor screen"
     @click.self="emit('start')"
   >
-    <!-- Full-screen visual background -->
-    <div class="attractor-visual" aria-hidden="true">
-      <img
-        src="/images/cic/campus.jpg"
-        alt="CIC Campus"
-        class="attractor-visual__image"
-      >
-      <!-- Dark gradient overlay for text readability -->
-      <div class="attractor-visual__gradient" />
-      
-      <!-- Ambient steam effects -->
-      <div class="attractor-visual__steam attractor-visual__steam--one" />
-      <div class="attractor-visual__steam attractor-visual__steam--two" />
-      <div class="attractor-visual__steam attractor-visual__steam--three" />
-      
-      <!-- Promotional banner area (bottom 20%) -->
-      <div class="attractor-visual__promo">
-        <span class="attractor-visual__promo-text">
-          {{ t('idle.promoText') }}
-        </span>
-      </div>
+    <!-- Background gradient -->
+    <div class="attractor-bg" aria-hidden="true">
+      <div class="attractor-bg__gradient animate-gradient-shift" />
+      <div class="attractor-bg__glow" />
+      <div class="attractor-bg__pattern" />
     </div>
 
     <!-- Content overlay -->
     <section class="attractor-content">
       <header class="attractor-header">
-        <div class="attractor-brand">
-          <img
-            src="/LOGO.png"
-            alt="McDonald's"
-            class="attractor-brand__logo"
-          >
-        </div>
+        <div class="attractor-brand" />
 
         <button
           type="button"
@@ -89,15 +67,20 @@ const accessibilityActions = computed(() => [
       </header>
 
       <div class="attractor-hero">
+        <div class="attractor-logo animate-float">
+          <img
+            src="/LOGO.png"
+            alt="Cafetines Escolares Meriandes"
+            class="attractor-logo__img"
+          >
+        </div>
+
         <button
           type="button"
-          class="attractor-start-button kiosk-cta-glow"
+          class="attractor-start-button"
           :aria-label="t('idle.tapToStart')"
           @click.stop="emit('start')"
         >
-          <span class="attractor-start-button__icon">
-            <KioskIcon name="touch_app" :size="64" color="#ffffff" :filled="true" />
-          </span>
           <span class="attractor-start-button__text">
             {{ t('idle.tapToStart') }}
           </span>
@@ -105,7 +88,7 @@ const accessibilityActions = computed(() => [
       </div>
 
       <footer class="attractor-footer">
-        <section class="attractor-accessibility" :aria-label="t('accessibility.title')">
+        <section class="attractor-accessibility stagger-children-fast" :aria-label="t('accessibility.title')">
           <button
             v-for="item in accessibilityActions"
             :key="item.key"
@@ -118,7 +101,7 @@ const accessibilityActions = computed(() => [
             <KioskIcon 
               :name="item.icon" 
               size="md" 
-              :tone="item.active ? 'primary' : 'steel'" 
+              tone="steel"
               :filled="item.active" 
             />
             <span>{{ item.label }}</span>
@@ -134,119 +117,48 @@ const accessibilityActions = computed(() => [
   position: fixed;
   inset: 0;
   overflow: hidden;
-  background: #111111;
+  background: #1a0a0a;
   color: #ffffff;
   isolation: isolate;
   cursor: pointer;
 }
 
-/* Visual Background */
-.attractor-visual {
+/* Background */
+.attractor-bg {
   position: absolute;
   inset: 0;
   overflow: hidden;
 }
 
-.attractor-visual__image {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transform: scale(1.02);
-  animation: attractor-image-drift 16s ease-in-out infinite alternate;
-}
-
-/* Anti-burn-in: subtle pixel shifting */
-@keyframes attractor-image-drift {
-  0% {
-    transform: scale(1.02) translate3d(0, 0, 0);
-  }
-  25% {
-    transform: scale(1.03) translate3d(2px, -1px, 0);
-  }
-  50% {
-    transform: scale(1.04) translate3d(-1px, 2px, 0);
-  }
-  75% {
-    transform: scale(1.05) translate3d(1px, 1px, 0);
-  }
-  100% {
-    transform: scale(1.06) translate3d(-2px, -1px, 0);
-  }
-}
-
-/* Gradient overlay: bottom 40% dark for text readability */
-.attractor-visual__gradient {
+.attractor-bg__gradient {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(
-      180deg,
-      rgba(0, 0, 0, 0.15) 0%,
-      rgba(0, 0, 0, 0.05) 40%,
-      rgba(0, 0, 0, 0.6) 70%,
-      rgba(0, 0, 0, 0.85) 100%
-    );
+    radial-gradient(ellipse 140% 60% at 50% 30%, rgba(218, 41, 28, 0.35) 0%, transparent 70%),
+    radial-gradient(ellipse 100% 50% at 50% 100%, rgba(0, 0, 0, 0.6) 0%, transparent 80%),
+    linear-gradient(180deg, #2a0f0f 0%, #1a0a0a 40%, #0d0505 100%);
 }
 
-/* Steam effects */
-.attractor-visual__steam {
+.attractor-bg__glow {
   position: absolute;
-  bottom: 36%;
-  width: 16px;
-  height: 160px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.24);
-  filter: blur(14px);
-  opacity: 0.58;
-  animation: attractor-steam 6s ease-in-out infinite;
+  top: 35%;
+  left: 50%;
+  width: 600px;
+  height: 600px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 199, 44, 0.08) 0%, transparent 70%);
+  pointer-events: none;
 }
 
-.attractor-visual__steam--one {
-  left: 28%;
-}
-
-.attractor-visual__steam--two {
-  left: 52%;
-  animation-delay: 1.2s;
-}
-
-.attractor-visual__steam--three {
-  left: 72%;
-  animation-delay: 2s;
-}
-
-@keyframes attractor-steam {
-  0%, 100% {
-    transform: translateY(20px) scaleX(0.7);
-    opacity: 0;
-  }
-  45% {
-    transform: translateY(-120px) scaleX(1.7);
-    opacity: 0.62;
-  }
-}
-
-/* Promotional banner */
-.attractor-visual__promo {
+.attractor-bg__pattern {
   position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 20%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.4));
-  padding: 20px;
-}
-
-.attractor-visual__promo-text {
-  font-size: 1.2rem;
-  font-weight: 800;
-  color: var(--kiosk-gold);
-  text-align: center;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  inset: 0;
+  opacity: 0.03;
+  background-image:
+    radial-gradient(circle at 25% 25%, #ffffff 1px, transparent 1px),
+    radial-gradient(circle at 75% 75%, #ffffff 1px, transparent 1px);
+  background-size: 60px 60px;
 }
 
 /* Content Overlay */
@@ -267,7 +179,7 @@ const accessibilityActions = computed(() => [
 .attractor-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 24px;
 }
 
@@ -277,35 +189,27 @@ const accessibilityActions = computed(() => [
   gap: 18px;
 }
 
-.attractor-brand__logo {
-  width: 86px;
-  height: auto;
-  max-height: 82px;
-  object-fit: contain;
-  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.28));
-}
-
 .attractor-help-button {
   display: inline-flex;
   align-items: center;
   gap: 10px;
   padding: 12px 18px;
-  border: 1px solid rgba(255, 255, 255, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.25);
   border-radius: 999px;
-  background: rgba(255, 253, 248, 0.94);
-  color: var(--kiosk-slate);
-  font-weight: 1000;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(12px);
+  color: rgba(255, 255, 255, 0.85);
+  font-weight: 800;
   font-size: 0.9rem;
-  box-shadow: 0 18px 34px rgba(0, 0, 0, 0.18);
-  backdrop-filter: blur(16px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all 0.2s var(--ease-spring);
   min-height: 48px;
 }
 
 .attractor-help-button:hover {
+  background: rgba(0, 0, 0, 0.55);
   transform: translateY(-2px);
-  background: #ffffff;
 }
 
 /* Hero */
@@ -315,56 +219,66 @@ const accessibilityActions = computed(() => [
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 28px;
-  max-width: 820px;
+  gap: 48px;
   margin: 0 auto;
 }
 
-/* Touch to Start Button - positioned 200px from bottom per spec */
-.attractor-start-button {
-  display: inline-flex;
+.attractor-logo {
+  display: flex;
   align-items: center;
-  gap: 22px;
-  min-height: 110px;
-  padding: 22px 34px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--kiosk-ember);
-  color: #ffffff;
-  font-family: var(--kiosk-display-font);
-  font-size: clamp(3.4rem, 6vw, 6.8rem);
-  font-weight: 900;
-  line-height: 0.85;
-  text-align: left;
-  text-transform: uppercase;
-  box-shadow: 0 24px 60px rgba(255, 140, 66, 0.35);
-  cursor: pointer;
-  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
-  animation: attractor-pulse 2s ease-in-out infinite;
+  justify-content: center;
 }
 
-@keyframes attractor-pulse {
-  0%, 100% {
-    box-shadow: 0 24px 60px rgba(255, 140, 66, 0.35);
-  }
-  50% {
-    box-shadow: 0 24px 60px rgba(255, 140, 66, 0.55), 0 0 40px rgba(255, 140, 66, 0.3);
-  }
+.attractor-logo__img {
+  width: 280px;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 16px 40px rgba(0, 0, 0, 0.4));
+}
+
+/* Touch to Start Button */
+.attractor-start-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 72px;
+  padding: 18px 48px;
+  border: 2px solid rgba(255, 199, 44, 0.6);
+  border-radius: 50px;
+  background: rgba(218, 41, 28, 0.85);
+  backdrop-filter: blur(8px);
+  color: #ffffff;
+  font-family: var(--kiosk-display-font);
+  font-size: clamp(1.6rem, 3vw, 2.8rem);
+  font-weight: 900;
+  line-height: 1;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  box-shadow: 0 12px 40px rgba(218, 41, 28, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  cursor: pointer;
+  transition: transform 0.18s var(--ease-spring-soft);
+}
+
+.attractor-start-button::after {
+  content: '';
+  position: absolute;
+  inset: -10px;
+  z-index: -1;
+  border-radius: inherit;
+  background: rgba(255, 199, 44, 0.18);
+  pointer-events: none;
+  animation: pulse-guide 2.2s var(--ease-out-expo) infinite;
+}
+
+.attractor-start-button:hover {
+  background: rgba(218, 41, 28, 0.95);
+  transform: translateY(-2px);
 }
 
 .attractor-start-button:active {
   transform: scale(0.97);
-}
-
-.attractor-start-button__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 92px;
-  height: 92px;
-  border-radius: 999px;
-  background: rgba(72, 74, 71, 0.28);
-  flex-shrink: 0;
 }
 
 /* Footer */
@@ -385,50 +299,54 @@ const accessibilityActions = computed(() => [
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 12px 16px;
-  border: 1px solid rgba(255, 255, 255, 0.34);
+  padding: 10px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 999px;
-  background: rgba(255, 253, 248, 0.94);
-  color: var(--kiosk-slate);
-  font-weight: 1000;
-  font-size: 0.9rem;
-  box-shadow: 0 18px 34px rgba(0, 0, 0, 0.18);
-  backdrop-filter: blur(16px);
+  background: rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(12px);
+  color: rgba(255, 255, 255, 0.7);
+  font-weight: 800;
+  font-size: 0.85rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
   cursor: pointer;
-  transition: all 0.2s ease;
-  min-height: 48px;
+  transition: all 0.2s var(--ease-spring);
+  min-height: 42px;
 }
 
 .attractor-accessibility-button:hover {
-  background: #ffffff;
+  background: rgba(0, 0, 0, 0.45);
+  color: #ffffff;
   transform: translateY(-2px);
 }
 
 .attractor-accessibility-button.is-active {
-  border-color: rgba(255, 140, 66, 0.4);
-  background: linear-gradient(135deg, #fff275, #ffe066);
-  color: var(--kiosk-slate);
+  border-color: rgba(255, 199, 44, 0.5);
+  background: rgba(255, 199, 44, 0.15);
+  color: #ffd74b;
 }
 
 /* Responsive */
-:global(html.orientation-portrait) .attractor-content {
+</style>
+
+<style>
+html.orientation-portrait .attractor-content {
   padding-inline: calc(var(--kiosk-safe-left) + 40px) calc(var(--kiosk-safe-right) + 40px);
 }
 
-:global(html.orientation-portrait) .attractor-hero {
+html.orientation-portrait .attractor-hero {
   justify-items: stretch;
   max-width: none;
 }
 
-:global(html.orientation-portrait) .attractor-start-button {
+html.orientation-portrait .attractor-start-button {
   width: 100%;
   justify-content: center;
   text-align: center;
 }
 
-:global(html.layout-stack) .attractor-content,
-:global(html.viewport-phone) .attractor-content,
-:global(html.viewport-compact) .attractor-content {
+html.layout-stack .attractor-content,
+html.viewport-phone .attractor-content,
+html.viewport-compact .attractor-content {
   padding:
     calc(var(--kiosk-safe-top) + 18px)
     calc(var(--kiosk-safe-right) + 16px)
@@ -436,18 +354,17 @@ const accessibilityActions = computed(() => [
     calc(var(--kiosk-safe-left) + 16px);
 }
 
-:global(html.layout-stack) .attractor-brand__logo {
-  width: 64px;
+html.layout-stack .attractor-logo__img {
+  width: 200px;
 }
 
-:global(html.layout-stack) .attractor-start-button {
-  min-height: 88px;
-  padding: 18px 22px;
-  font-size: clamp(2.4rem, 12vw, 4.2rem);
+html.layout-stack .attractor-hero {
+  gap: 32px;
 }
 
-:global(html.layout-stack) .attractor-start-button__icon {
-  width: 64px;
-  height: 64px;
+html.layout-stack .attractor-start-button {
+  min-height: 60px;
+  padding: 14px 32px;
+  font-size: clamp(1.4rem, 6vw, 2.2rem);
 }
 </style>

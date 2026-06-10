@@ -40,16 +40,6 @@ export default defineNuxtPlugin({
       sessionTimer = setInterval(syncSessionTimer, 1000)
     }
 
-    async function enterKioskFullscreen() {
-      try {
-        if (document.fullscreenEnabled && !document.fullscreenElement) {
-          await document.documentElement.requestFullscreen()
-          kioskStore.isFullscreen = true
-        }
-      } catch {
-      }
-    }
-
     function handleVisibilityChange() {
       if (document.visibilityState === 'visible') {
         const authStore = useAuthStore()
@@ -103,7 +93,6 @@ export default defineNuxtPlugin({
     }
 
     if (import.meta.client) {
-      enterKioskFullscreen()
       startSessionTimer()
       stopIdleWatch = watch(() => kioskStore.isIdle, handleIdleState)
 

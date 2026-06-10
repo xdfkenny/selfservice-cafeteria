@@ -140,16 +140,19 @@ const typeLabel = computed(() => {
   font-variant-numeric: tabular-nums;
 }
 
-:global(html.layout-stack) .transaction-item,
-:global(html.viewport-compact) .transaction-item {
+</style>
+
+<style>
+html.layout-stack .transaction-item,
+html.viewport-compact .transaction-item {
   grid-template-columns: 46px minmax(0, 1fr);
   align-items: start;
 }
 
-:global(html.layout-stack) .transaction-amount,
-:global(html.layout-stack) .transaction-balance,
-:global(html.viewport-compact) .transaction-amount,
-:global(html.viewport-compact) .transaction-balance {
+html.layout-stack .transaction-amount,
+html.layout-stack .transaction-balance,
+html.viewport-compact .transaction-amount,
+html.viewport-compact .transaction-balance {
   min-width: 0;
   text-align: left;
   grid-column: 2;

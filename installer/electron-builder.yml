@@ -1,5 +1,8 @@
 appId: com.selfservicecafeteria.kiosk
 productName: Self-Service Cafeteria Kiosk
+forceCodeSigning: false
+detectUpdateChannel: true
+generateUpdatesFilesForAllChannels: true
 directories:
   buildResources: build
   output: ../dist/installer
@@ -21,6 +24,8 @@ extraResources:
       - .npmrc
       - .env.example
       - scripts/**
+      - models/insightface/**
+      - runtimes/python/base/**
       - server/python/**
       - '!server/python/.venv/**'
       - data/admin/**
@@ -36,6 +41,7 @@ win:
   target:
     - nsis
   artifactName: selfservice-cafeteria-kiosk-${version}-setup.${ext}
+  verifyUpdateCodeSignature: true
 nsis:
   oneClick: false
   perMachine: false
@@ -51,5 +57,9 @@ linux:
   target:
     - AppImage
   artifactName: selfservice-cafeteria-kiosk-${version}.${ext}
+publish:
+  - provider: github
+    releaseType: draft
+    channel: ${env.ELECTRON_BUILDER_CHANNEL}
 npmRebuild: false
 asar: true

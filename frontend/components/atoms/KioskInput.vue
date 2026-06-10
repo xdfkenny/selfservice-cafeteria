@@ -83,7 +83,7 @@ defineExpose({
   box-shadow:
     0 0 0 1px rgba(209, 197, 180, 0.95) inset,
     0 16px 30px rgba(24, 23, 19, 0.06);
-  transition: box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+  transition: box-shadow var(--duration-fast) var(--ease-spring), border-color var(--duration-fast) var(--ease-spring), background var(--duration-fast) var(--ease-spring);
 }
 
 .kiosk-input :deep(.el-input--large .el-input__wrapper.is-focus) {

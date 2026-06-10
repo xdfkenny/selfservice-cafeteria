@@ -1,0 +1,634 @@
+{
+  "url": "http://localhost:3000/menu?lang=en&codexIconAudit=1781042600034",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "scroll": {
+    "width": 1280,
+    "clientWidth": 1280,
+    "overflowX": false
+  },
+  "brokenImages": [],
+  "smallTargets": [],
+  "ratios": [
+    {
+      "glyph": "search",
+      "label": "search",
+      "targetTag": "span",
+      "targetClass": "el-input__prefix-inner",
+      "iconRect": {
+        "x": 48,
+        "y": 150,
+        "width": 22,
+        "height": 22
+      },
+      "targetRect": {
+        "x": 48,
+        "y": 129,
+        "width": 30,
+        "height": 64
+      },
+      "ratioMin": 0.733,
+      "ratioMax": 0.344
+    },
+    {
+      "glyph": "inventory_2",
+      "label": "inventory_2",
+      "targetTag": "span",
+      "targetClass": "menu-screen__catalog-status-icon",
+      "iconRect": {
+        "x": 53,
+        "y": 249.22,
+        "width": 18,
+        "height": 18
+      },
+      "targetRect": {
+        "x": 43,
+        "y": 239.22,
+        "width": 38,
+        "height": 38
+      },
+      "ratioMin": 0.474,
+      "ratioMax": 0.474
+    },
+    {
+      "glyph": "shopping_cart",
+      "label": "Your Cart",
+      "targetTag": "button",
+      "targetClass": "kiosk-header__cart kiosk-touch-target",
+      "iconRect": {
+        "x": 1209.5,
+        "y": 37.5,
+        "width": 25,
+        "height": 25
+      },
+      "targetRect": {
+        "x": 1192,
+        "y": 20,
+        "width": 60,
+        "height": 60
+      },
+      "ratioMin": 0.417,
+      "ratioMax": 0.417
+    },
+    {
+      "glyph": "add",
+      "label": "Add to Cart",
+      "targetTag": "button",
+      "targetClass": "menu-product-card__quick-add",
+      "iconRect": {
+        "x": 372.5,
+        "y": 504.83,
+        "width": 19,
+        "height": 19
+      },
+      "targetRect": {
+        "x": 358,
+        "y": 490.33,
+        "width": 48,
+        "height": 48
+      },
+      "ratioMin": 0.396,
+      "ratioMax": 0.396
+    },
+    {
+      "glyph": "add",
+      "label": "Add to Cart",
+      "targetTag": "button",
+      "targetClass": "menu-product-card__quick-add",
+      "iconRect": {
+        "x": 788.5,
+        "y": 507.83,
+        "width": 19,
+        "height": 19
+      },
+      "targetRect": {
+        "x": 774,
+        "y": 493.33,
+        "width": 48,
+        "height": 48
+      },
+      "ratioMin": 0.396,
+      "ratioMax": 0.396
+    },
+    {
+      "glyph": "add",
+      "label": "Add to Cart",
+      "targetTag": "button",
+      "targetClass": "menu-product-card__quick-add",
+      "iconRect": {
+        "x": 1202.5,
+        "y": 507.83,
+        "width": 19,
+        "height": 19
+      },
+      "targetRect": {
+        "x": 1188,
+        "y": 493.33,
+        "width": 48,
+        "height": 48
+      },
+      "ratioMin": 0.396,
+      "ratioMax": 0.396
+    },
+    {
+      "glyph": "add",
+      "label": "Add to Cart",
+      "targetTag": "button",
+      "targetClass": "menu-product-card__quick-add",
+      "iconRect": {
+        "x": 374.5,
+        "y": 1041.39,
+        "width": 19,
+        "height": 19
+      },
+      "targetRect": {
+        "x": 360,
+        "y": 1026.89,
+        "width": 48,
+        "height": 48
+      },
+      "ratioMin": 0.396,
+      "ratioMax": 0.396
+    },
+    {
+      "glyph": "add",
+      "label": "Add to Cart",
+      "targetTag": "button",
+      "targetClass": "menu-product-card__quick-add",
+      "iconRect": {
+        "x": 788.5,
+        "y": 1041.39,
+        "width": 19,
+        "height": 19
+      },
+      "targetRect": {
+        "x": 774,
+        "y": 1026.89,
+        "width": 48,
+        "height": 48
+      },
+      "ratioMin": 0.396,
+      "ratioMax": 0.396
+    },
+    {
+      "glyph": "add",
+      "label": "Add to Cart",
+      "targetTag": "button",
+      "targetClass": "menu-product-card__quick-add",
+      "iconRect": {
+        "x": 1202.5,
+        "y": 1101.39,
+        "width": 19,
+        "height": 19
+      },
+      "targetRect": {
+        "x": 1188,
+        "y": 1086.89,
+        "width": 48,
+        "height": 48
+      },
+      "ratioMin": 0.396,
+      "ratioMax": 0.396
+    },
+    {
+      "glyph": "add",
+      "label": "Add to Cart",
+      "targetTag": "button",
+      "targetClass": "menu-product-card__quick-add",
+      "iconRect": {
+        "x": 373.5,
+        "y": 1574.7,
+        "width": 19,
+        "height": 19
+      },
+      "targetRect": {
+        "x": 359,
+        "y": 1560.2,
+        "width": 48,
+        "height": 48
+      },
+      "ratioMin": 0.396,
+      "ratioMax": 0.396
+    },
+    {
+      "glyph": "add",
+      "label": "Add to Cart",
+      "targetTag": "button",
+      "targetClass": "menu-product-card__quick-add",
+      "iconRect": {
+        "x": 788.5,
+        "y": 1575.7,
+        "width": 19,
+        "height": 19
+      },
+      "targetRect": {
+        "x": 774,
+        "y": 1561.2,
+        "width": 48,
+        "height": 48
+      },
+      "ratioMin": 0.396,
+      "ratioMax": 0.396
+    },
+    {
+      "glyph": "add",
+      "label": "Add to Cart",
+      "targetTag": "button",
+      "targetClass": "menu-product-card__quick-add",
+      "iconRect": {
+        "x": 1202.5,
+        "y": 1575.7,
+        "width": 19,
+        "height": 19
+      },
+      "targetRect": {
+        "x": 1188,
+        "y": 1561.2,
+        "width": 48,
+        "height": 48
+      },
+      "ratioMin": 0.396,
+      "ratioMax": 0.396
+    },
+    {
+      "glyph": "add",
+      "label": "Add to Cart",
+      "targetTag": "button",
+      "targetClass": "menu-product-card__quick-add",
+      "iconRect": {
+        "x": 374.5,
+        "y": 2109.27,
+        "width": 19,
+        "height": 19
+      },
+      "targetRect": {
+        "x": 360,
+        "y": 2094.77,
+        "width": 48,
+        "height": 48
+      },
+      "ratioMin": 0.396,
+      "ratioMax": 0.396
+    },
+    {
+      "glyph": "expand_more",
+      "label": "Language",
+      "targetTag": "button",
+      "targetClass": "kiosk-header__language kiosk-touch-target el-tooltip__trigger el-tooltip__trigger",
+      "iconRect": {
+        "x": 1147,
+        "y": 41,
+        "width": 18,
+        "height": 18
+      },
+      "targetRect": {
+        "x": 1100,
+        "y": 25,
+        "width": 80,
+        "height": 50
+      },
+      "ratioMin": 0.36,
+      "ratioMax": 0.225
+    },
+    {
+      "glyph": "add_circle",
+      "label": "add_circleAdd More Items",
+      "targetTag": "button",
+      "targetClass": "el-button el-button--default el-button--large is-round kiosk-btn kiosk-btn--secondary kiosk-btn--large kiosk-btn--ripple",
+      "iconRect": {
+        "x": 743.27,
+        "y": 654,
+        "width": 20,
+        "height": 20
+      },
+      "targetRect": {
+        "x": 716.27,
+        "y": 633,
+        "width": 213.25,
+        "height": 62
+      },
+      "ratioMin": 0.323,
+      "ratioMax": 0.094
+    },
+    {
+      "glyph": "grid_view",
+      "label": "grid_viewAll",
+      "targetTag": "button",
+      "targetClass": "is-active menu-screen__category kiosk-pill",
+      "iconRect": {
+        "x": 397.08,
+        "y": 152,
+        "width": 18,
+        "height": 18
+      },
+      "targetRect": {
+        "x": 376.08,
+        "y": 133,
+        "width": 88.66,
+        "height": 56
+      },
+      "ratioMin": 0.321,
+      "ratioMax": 0.203
+    },
+    {
+      "glyph": "breakfast_dining",
+      "label": "breakfast_diningBreakfast",
+      "targetTag": "button",
+      "targetClass": "menu-screen__category kiosk-pill",
+      "iconRect": {
+        "x": 495.73,
+        "y": 152,
+        "width": 18,
+        "height": 18
+      },
+      "targetRect": {
+        "x": 474.73,
+        "y": 133,
+        "width": 144.42,
+        "height": 56
+      },
+      "ratioMin": 0.321,
+      "ratioMax": 0.125
+    },
+    {
+      "glyph": "local_fire_department",
+      "label": "local_fire_departmentHot Meals",
+      "targetTag": "button",
+      "targetClass": "menu-screen__category kiosk-pill",
+      "iconRect": {
+        "x": 650.16,
+        "y": 152,
+        "width": 18,
+        "height": 18
+      },
+      "targetRect": {
+        "x": 629.16,
+        "y": 133,
+        "width": 147.2,
+        "height": 56
+      },
+      "ratioMin": 0.321,
+      "ratioMax": 0.122
+    },
+    {
+      "glyph": "ac_unit",
+      "label": "ac_unitCold Meals",
+      "targetTag": "button",
+      "targetClass": "menu-screen__category kiosk-pill",
+      "iconRect": {
+        "x": 807.36,
+        "y": 152,
+        "width": 18,
+        "height": 18
+      },
+      "targetRect": {
+        "x": 786.36,
+        "y": 133,
+        "width": 155.13,
+        "height": 56
+      },
+      "ratioMin": 0.321,
+      "ratioMax": 0.116
+    },
+    {
+      "glyph": "cookie",
+      "label": "cookieSnacks",
+      "targetTag": "button",
+      "targetClass": "menu-screen__category kiosk-pill",
+      "iconRect": {
+        "x": 972.48,
+        "y": 152,
+        "width": 18,
+        "height": 18
+      },
+      "targetRect": {
+        "x": 951.48,
+        "y": 133,
+        "width": 125.72,
+        "height": 56
+      },
+      "ratioMin": 0.321,
+      "ratioMax": 0.143
+    },
+    {
+      "glyph": "local_cafe",
+      "label": "local_cafeBeverages",
+      "targetTag": "button",
+      "targetClass": "menu-screen__category kiosk-pill",
+      "iconRect": {
+        "x": 1108.2,
+        "y": 152,
+        "width": 18,
+        "height": 18
+      },
+      "targetRect": {
+        "x": 1087.2,
+        "y": 133,
+        "width": 151.36,
+        "height": 56
+      },
+      "ratioMin": 0.321,
+      "ratioMax": 0.119
+    },
+    {
+      "glyph": "icecream",
+      "label": "icecreamDesserts",
+      "targetTag": "button",
+      "targetClass": "menu-screen__category kiosk-pill",
+      "iconRect": {
+        "x": 1269.56,
+        "y": 152,
+        "width": 18,
+        "height": 18
+      },
+      "targetRect": {
+        "x": 1248.56,
+        "y": 133,
+        "width": 139.66,
+        "height": 56
+      },
+      "ratioMin": 0.321,
+      "ratioMax": 0.129
+    },
+    {
+      "glyph": "bolt",
+      "label": "boltSpecials",
+      "targetTag": "button",
+      "targetClass": "menu-screen__category kiosk-pill",
+      "iconRect": {
+        "x": 1419.22,
+        "y": 152,
+        "width": 18,
+        "height": 18
+      },
+      "targetRect": {
+        "x": 1398.22,
+        "y": 133,
+        "width": 135.94,
+        "height": 56
+      },
+      "ratioMin": 0.321,
+      "ratioMax": 0.132
+    },
+    {
+      "glyph": "shopping_cart_checkout",
+      "label": "shopping_cart_checkoutProceed to Payment",
+      "targetTag": "button",
+      "targetClass": "el-button el-button--primary el-button--large is-round kiosk-btn kiosk-btn--primary kiosk-btn--xlarge kiosk-btn--ripple",
+      "iconRect": {
+        "x": 976.52,
+        "y": 652.5,
+        "width": 23,
+        "height": 23
+      },
+      "targetRect": {
+        "x": 941.52,
+        "y": 626,
+        "width": 306.48,
+        "height": 76
+      },
+      "ratioMin": 0.303,
+      "ratioMax": 0.075
+    },
+    {
+      "glyph": "eco",
+      "label": "Caesar Salad, 280 calories, $4.50",
+      "targetTag": "article",
+      "targetClass": "menu-product-card",
+      "iconRect": {
+        "x": 711.66,
+        "y": 85.23,
+        "width": 14,
+        "height": 14
+      },
+      "targetRect": {
+        "x": 442,
+        "y": 71.44,
+        "width": 396,
+        "height": 545.89
+      },
+      "ratioMin": 0.035,
+      "ratioMax": 0.026
+    },
+    {
+      "glyph": "eco",
+      "label": "Chocolate Chip Cookie, 180 calories, $1.50",
+      "targetTag": "article",
+      "targetClass": "menu-product-card",
+      "iconRect": {
+        "x": 1125.66,
+        "y": 85.23,
+        "width": 14,
+        "height": 14
+      },
+      "targetRect": {
+        "x": 856,
+        "y": 71.44,
+        "width": 396,
+        "height": 545.89
+      },
+      "ratioMin": 0.035,
+      "ratioMax": 0.026
+    },
+    {
+      "glyph": "spa",
+      "label": "Orange Juice, 120 calories, $2.00",
+      "targetTag": "article",
+      "targetClass": "menu-product-card",
+      "iconRect": {
+        "x": 97.38,
+        "y": 649.13,
+        "width": 14,
+        "height": 14
+      },
+      "targetRect": {
+        "x": 28,
+        "y": 635.33,
+        "width": 396,
+        "height": 515.56
+      },
+      "ratioMin": 0.035,
+      "ratioMax": 0.027
+    },
+    {
+      "glyph": "eco",
+      "label": "Chocolate Brownie, 320 calories, $2.50",
+      "targetTag": "article",
+      "targetClass": "menu-product-card",
+      "iconRect": {
+        "x": 711.66,
+        "y": 649.13,
+        "width": 14,
+        "height": 14
+      },
+      "targetRect": {
+        "x": 442,
+        "y": 635.33,
+        "width": 396,
+        "height": 515.56
+      },
+      "ratioMin": 0.035,
+      "ratioMax": 0.027
+    },
+    {
+      "glyph": "spa",
+      "label": "Fruit Cup, 90 calories, $3.00",
+      "targetTag": "article",
+      "targetClass": "menu-product-card is-low-stock",
+      "iconRect": {
+        "x": 96.38,
+        "y": 1183.69,
+        "width": 14,
+        "height": 14
+      },
+      "targetRect": {
+        "x": 28,
+        "y": 1168.89,
+        "width": 396,
+        "height": 516.31
+      },
+      "ratioMin": 0.035,
+      "ratioMax": 0.027
+    },
+    {
+      "glyph": "spa",
+      "label": "Veggie Wrap, 220 calories, $4.00",
+      "targetTag": "article",
+      "targetClass": "menu-product-card",
+      "iconRect": {
+        "x": 1081.3,
+        "y": 1182.69,
+        "width": 14,
+        "height": 14
+      },
+      "targetRect": {
+        "x": 856,
+        "y": 1168.89,
+        "width": 396,
+        "height": 516.31
+      },
+      "ratioMin": 0.035,
+      "ratioMax": 0.027
+    }
+  ],
+  "console": [
+    {
+      "type": "debug",
+      "text": "[vite] connecting..."
+    },
+    {
+      "type": "debug",
+      "text": "[vite] connected."
+    },
+    {
+      "type": "log",
+      "text": "%cssr:success%c Vite server hmr 4 files \n      background: #2ecc71;\n      border-radius: 0.5em;\n      color: white;\n      font-weight: bold;\n      padding: 2px 0.5em;\n      in 0.002ms \n  at vite_node_entry_default (/node_modules/.pnpm/@nuxt+vite-builder@3.21.6_@_930f8d81f465ffca0250e49c12f67716/node_modules/@nuxt/vite-builder/dist/vite-node-entry.mjs)\n  at process.processTicksAndRejections (node:internal/process/task_queues)\n  at async Object.renderToString (/node_modules/.pnpm/vue-bundle-renderer@2.2.0/node_modules/vue-bundle-renderer/dist/runtime.mjs)\n"
+    },
+    {
+      "type": "info",
+      "text": "<Suspense> is an experimental feature and its API will likely change."
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 import type { H3Event } from 'h3'
 import type { Category, Product, User } from 'shared/types'
-import { getOrFetch } from './p2pCache'
+import { getOrFetchWithSource, type P2PCacheFetchSource } from './p2pCache'
 import { getP2PCacheReadyHandler, getP2PSocketManager } from './p2pRuntime'
 
 interface AndinoCategory {
@@ -47,6 +47,14 @@ interface AndinoPaginatedProducts {
   data: AndinoProduct[]
   current_page: number
   last_page: number
+}
+
+export interface AndinoProductsResult {
+  products: Product[]
+  cacheSource: P2PCacheFetchSource
+  versionHash: string
+  fetchedAt: number
+  ttl: number
 }
 
 const PLACEHOLDER_PRODUCT_IMAGE = '/images/placeholder-product.svg'
@@ -144,12 +152,8 @@ export async function andinoFetch<T>(event: H3Event, path: string): Promise<T> {
   const baseURL = String(config.andinoBaseUrl || '').trim().replace(/\/+$/, '')
   const token = String(config.andinoAccessToken || '').trim()
 
-  if (!baseURL) {
-    throw createError({ statusCode: 500, statusMessage: 'ANDINO_BASE_URL is not configured' })
-  }
-
-  if (!token) {
-    throw createError({ statusCode: 500, statusMessage: 'ANDINO_ACCESS_TOKEN is not configured' })
+  if (!baseURL || !token) {
+    throw createError({ statusCode: 503, statusMessage: 'Andino service not configured' })
   }
 
   try {
@@ -198,11 +202,11 @@ async function fetchAllAndinoProducts(event: H3Event): Promise<Product[]> {
   })
 }
 
-export async function getAndinoProducts(event: H3Event): Promise<Product[]> {
+export async function getAndinoProductsWithMetadata(event: H3Event): Promise<AndinoProductsResult> {
   const config = useRuntimeConfig(event)
   const sharedSecret = String(config.p2pSecret || '')
 
-  const result = await getOrFetch<Product[]>(
+  const result = await getOrFetchWithSource<Product[]>(
     'products',
     async () => {
       return fetchAllAndinoProducts(event)
@@ -245,13 +249,34 @@ export async function getAndinoProducts(event: H3Event): Promise<Product[]> {
         const { requestFromPeer: doRequest } = await import('./p2pClient')
         const peerState = usePeerState()
         const peer = peerState.get(nodeId)
-        if (!peer) return null
-        return doRequest(resource, peer, sharedSecret)
+        if (!peer) {
+          peerState.recordFailure(nodeId)
+          return null
+        }
+
+        const entry = await doRequest<Product[]>(resource, peer, sharedSecret)
+        if (entry) {
+          peerState.recordSuccess(nodeId)
+        } else {
+          peerState.recordFailure(nodeId)
+        }
+        return entry
       },
     }
   )
 
-  return result.data
+  return {
+    products: result.entry.data,
+    cacheSource: result.source,
+    versionHash: result.entry.versionHash,
+    fetchedAt: result.entry.fetchedAt,
+    ttl: result.entry.ttl,
+  }
+}
+
+export async function getAndinoProducts(event: H3Event): Promise<Product[]> {
+  const result = await getAndinoProductsWithMetadata(event)
+  return result.products
 }
 
 export async function getAndinoPrototypeUser(event: H3Event): Promise<User> {

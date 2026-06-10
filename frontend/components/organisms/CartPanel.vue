@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import type { CartItem } from 'shared/types/index'
 import { formatCurrency } from '~/utils/formatCurrency'
 import { useI18n, useCartStore } from '#imports'
 
@@ -22,8 +23,8 @@ const items = computed(() => cartStore.items)
 const isEmpty = computed(() => items.value.length === 0)
 const subtotal = computed(() => cartStore.subtotal)
 const discounts = computed(() => cartStore.discounts)
-const tax = computed(() => 0)
-const total = computed(() => cartStore.total)
+const tax = computed(() => cartStore.tax)
+const total = computed(() => cartStore.totalWithTax)
 const totalCalories = computed(() => cartStore.totalCalories)
 const totalProtein = computed(() => cartStore.totalProtein)
 const totalCarbs = computed(() => cartStore.totalCarbs)
@@ -33,6 +34,22 @@ const dailyCalorieMax = 2000
 const dailyProteinMax = 50
 const dailyCarbsMax = 300
 const dailyFatMax = 65
+
+function updateItemQuantity(item: CartItem, qty: number) {
+  cartStore.updateLineQuantity(cartStore.getLineId(item), qty)
+}
+
+function removeItem(item: CartItem) {
+  cartStore.removeLine(cartStore.getLineId(item))
+}
+
+function handleUpdateQuantity(item: CartItem, qty: number) {
+  updateItemQuantity(item, qty)
+}
+
+function handleRemove(item: CartItem) {
+  removeItem(item)
+}
 </script>
 
 <template>
@@ -62,12 +79,12 @@ const dailyFatMax = 65
       <template v-else>
         <div class="cart-panel__items">
           <CartItem
-            v-for="(item, index) in items"
-            :key="`${item.productId}-${index}`"
+            v-for="item in items"
+            :key="cartStore.getLineId(item)"
             :item="item"
             editable
-            @update-quantity="(item: any, qty: number) => cartStore.updateQuantity(item.productId, qty)"
-            @remove="(item: any) => cartStore.removeItem(item.productId)"
+            @update-quantity="handleUpdateQuantity"
+            @remove="handleRemove"
           />
         </div>
 

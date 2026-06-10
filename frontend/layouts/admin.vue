@@ -233,18 +233,6 @@ function returnHomeFromHelp() {
   position: relative;
 }
 
-:global(html.layout-stack) .admin-layout__bar,
-:global(html.viewport-phone) .admin-layout__bar,
-:global(html.viewport-compact) .admin-layout__bar {
-  align-items: flex-start;
-  flex-direction: column;
-}
-
-:global(html.viewport-compact) .admin-layout__chip span,
-:global(html.viewport-compact) .admin-layout__brand > div {
-  display: none;
-}
-
 @media (max-width: 768px) {
   .admin-layout__sidebar {
     width: 60px;
@@ -258,5 +246,19 @@ function returnHomeFromHelp() {
     justify-content: center;
     padding: 12px 6px;
   }
+}
+</style>
+
+<style>
+html.layout-stack .admin-layout__bar,
+html.viewport-phone .admin-layout__bar,
+html.viewport-compact .admin-layout__bar {
+  align-items: flex-start;
+  flex-direction: column;
+}
+
+html.viewport-compact .admin-layout__chip span,
+html.viewport-compact .admin-layout__brand > div {
+  display: none;
 }
 </style>

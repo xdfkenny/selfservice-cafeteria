@@ -33,6 +33,7 @@ export interface Order {
   paymentReference?: PaymentReference
   status: OrderStatus
   orderNumber: string
+  idempotencyKey?: string
   createdAt: string
   rated?: number
   receiptUrl?: string

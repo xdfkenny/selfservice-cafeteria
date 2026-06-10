@@ -9,10 +9,20 @@
     "preview": "nuxt preview",
     "start": "node scripts/start-production.mjs",
     "start:production": "node scripts/start-production.mjs",
-    "test": "node --experimental-strip-types --experimental-specifier-resolution=node --test \"tests/*.test*.mjs\"",
+    "test": "node --experimental-strip-types --experimental-specifier-resolution=node --test --test-concurrency=1 \"tests/*.test*.mjs\"",
     "typecheck": "nuxi typecheck",
-    "lint": "eslint . --ext .vue,.js,.ts --fix"
+    "lint": "eslint . --ext .vue,.js,.ts --fix",
+    "docs:api": "node scripts/generate-api-docs.mjs",
+    "audit:build": "node scripts/audit-build.mjs",
+    "analyze:build": "node scripts/analyze-build.mjs"
   },
+  "sideEffects": [
+    "*.css",
+    "**/*.css",
+    "assets/styles/**",
+    "plugins/**",
+    "server/plugins/**"
+  ],
   "dependencies": {
     "@element-plus/icons-vue": "^2.3.2",
     "@nuxt/image": "^1.9.0",
@@ -36,6 +46,7 @@
     "multicast-dns": "^7.2.5",
     "nuxt": "^3.21.6",
     "pinia": "^2.3.0",
+    "pino": "^10.3.1",
     "qrcode.vue": "^3.4.0",
     "screenfull": "^6.0.0",
     "socket.io": "^4.8.1",
@@ -47,13 +58,15 @@
     "vue-router": "^4.5.0",
     "vue3-lottie": "^3.2.0",
     "vue3-touch-events": "^4.0.0",
-    "yup": "^1.4.0"
+    "yup": "^1.4.0",
+    "zod": "^4.4.3"
   },
   "devDependencies": {
     "@nuxt/devtools": "^1.7.0",
     "@nuxt/eslint": "^1.15.2",
     "@types/node": "^22.0.0",
     "eslint": "^10.4.0",
+    "rollup-plugin-visualizer": "^7.0.1",
     "typescript": "^5.7.0",
     "vite": "6.0.0",
     "vue-tsc": "3.3.1"

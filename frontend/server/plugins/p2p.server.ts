@@ -37,15 +37,22 @@ export default defineNitroPlugin(async (nitroApp) => {
       p2pPort?: number
     }
   }
-  const p2pEnabled = Boolean(runtimeConfig.public?.p2pEnabled)
-  if (!p2pEnabled) {
-    console.log('[P2P] Disabled by config')
+
+  const p2pDisabledEnv = process.env.P2P_ENABLED === 'false' || process.env.NUXT_PUBLIC_P2P_ENABLED === 'false'
+  const p2pEnabledEnv = process.env.P2P_ENABLED === 'true' || process.env.NUXT_PUBLIC_P2P_ENABLED === 'true'
+
+  if (p2pDisabledEnv) {
+    console.log('[P2P] Disabled by P2P_ENABLED=false')
     return
   }
 
   const sharedSecret = String(runtimeConfig.p2pSecret || '').trim()
   if (!hasSecureP2PSecret(sharedSecret)) {
-    throw new Error('[P2P] P2P_SHARED_SECRET must be set to at least 16 characters when P2P is enabled')
+    if (p2pEnabledEnv) {
+      throw new Error('[P2P] P2P_SHARED_SECRET must be set to at least 16 characters when P2P is enabled')
+    }
+    console.warn('[P2P] Disabled because P2P_SHARED_SECRET is not configured')
+    return
   }
 
   const dataDir = resolveKioskPath('data')

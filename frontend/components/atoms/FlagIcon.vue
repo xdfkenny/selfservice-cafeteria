@@ -47,7 +47,7 @@ const flagStyle = computed((): Record<string, string> => ({
   border-radius: 50%;
   overflow: hidden;
   border: 2px solid transparent;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+  transition: border-color var(--duration-fast) var(--ease-spring), box-shadow var(--duration-fast) var(--ease-spring), transform var(--duration-fast) var(--ease-spring);
   flex-shrink: 0;
   touch-action: manipulation;
 }

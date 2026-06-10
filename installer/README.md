@@ -38,6 +38,37 @@ pnpm build
 pnpm dist
 ```
 
+## Release Publishing
+
+Signed releases use Electron Builder with GitHub Releases as the update feed. The tag/manual release workflow runs the frontend and installer quality gates, applies the release version to `installer/package.json`, verifies signing/update environment, and then runs:
+
+```sh
+pnpm run dist:publish
+```
+
+Required release environment:
+
+```env
+ELECTRON_BUILDER_CHANNEL=latest
+GH_TOKEN=<github release token>
+WIN_CSC_LINK=<base64-or-url-to-windows-signing-cert>
+WIN_CSC_KEY_PASSWORD=<certificate password>
+```
+
+Face-enabled releases also require the offline Python/runtime assets before publishing:
+
+- `frontend/runtimes/python/base/`
+- `frontend/models/insightface/models/buffalo_l/det_10g.onnx`
+- `frontend/models/insightface/models/buffalo_l/w600k_r50.onnx`
+
+Set `KIOSK_FACE_CAMERA_ENABLED=false` only for an intentional no-face installer build. The release preflight enforces the face assets by default so signed installers do not rely on a slow runtime model download at the kiosk.
+
+For local preflight without publishing:
+
+```sh
+node scripts/verify-release-env.mjs
+```
+
 ## Hardware Environment
 
 Card terminal:

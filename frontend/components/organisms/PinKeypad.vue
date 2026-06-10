@@ -293,7 +293,7 @@ defineExpose({ triggerError, clearAll })
   color: var(--kiosk-text);
   box-shadow: var(--kiosk-shadow-soft);
   cursor: pointer;
-  transition: transform 0.12s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  transition: transform var(--duration-instant) var(--ease-spring), box-shadow var(--duration-fast) var(--ease-spring), border-color var(--duration-fast) var(--ease-spring);
 }
 
 .pin-keypad__key:hover:not(:disabled) {
@@ -341,13 +341,16 @@ defineExpose({ triggerError, clearAll })
   75% { transform: translateX(-6px); }
 }
 
-:global(html.viewport-phone) .pin-keypad,
-:global(html.viewport-compact) .pin-keypad {
+</style>
+
+<style>
+html.viewport-phone .pin-keypad,
+html.viewport-compact .pin-keypad {
   width: 100%;
 }
 
-:global(html.viewport-phone) .pin-keypad__key,
-:global(html.viewport-compact) .pin-keypad__key {
+html.viewport-phone .pin-keypad__key,
+html.viewport-compact .pin-keypad__key {
   min-height: 84px;
 }
 </style>
