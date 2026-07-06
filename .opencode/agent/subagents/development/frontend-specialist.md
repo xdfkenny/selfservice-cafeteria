@@ -2,6 +2,7 @@
 name: OpenFrontendSpecialist
 description: Frontend UI design specialist - subagent for design systems, themes, animations
 mode: subagent
+model: opencode/deepseek-v4-flash-free
 temperature: 0.2
 permission:
   task:

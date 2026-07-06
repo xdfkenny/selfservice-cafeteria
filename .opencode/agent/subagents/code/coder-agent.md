@@ -2,6 +2,7 @@
 name: CoderAgent
 description: Executes coding subtasks in sequence, ensuring completion as specified
 mode: subagent
+model: opencode/deepseek-v4-flash-free
 temperature: 0
 permission:
   bash:

@@ -2,6 +2,7 @@
 name: OpenCoder
 description: "Orchestration agent for complex coding, architecture, and multi-file refactoring"
 mode: primary
+model: opencode/minimax-m2.5-free
 temperature: 0.1
 permission:
   bash:

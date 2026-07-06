@@ -1,0 +1,30 @@
+{
+  "name": "@kiosk-pro/domain-core",
+  "version": "0.0.1",
+  "private": true,
+  "main": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./product": "./src/domains/product/index.ts",
+    "./order": "./src/domains/order/index.ts",
+    "./user": "./src/domains/user/index.ts",
+    "./face-auth": "./src/domains/face-auth/index.ts",
+    "./p2p": "./src/domains/p2p/index.ts",
+    "./admin": "./src/domains/admin/index.ts"
+  },
+  "dependencies": {
+    "@kiosk-pro/types": "workspace:*",
+    "zod": "^3.23.0",
+    "nanoid": "^5.0.0"
+  },
+  "devDependencies": {
+    "@kiosk-pro/config-typescript": "workspace:*",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests",
+    "lint": "eslint src --ext .ts"
+  }
+}

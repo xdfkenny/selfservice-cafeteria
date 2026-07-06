@@ -2,6 +2,7 @@
 name: CodeReviewer
 description: Code review, security, and quality assurance agent
 mode: subagent
+model: opencode/minimax-m2.5-free
 temperature: 0.1
 permission:
   bash:

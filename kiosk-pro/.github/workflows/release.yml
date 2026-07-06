@@ -1,0 +1,81 @@
+name: Release Kiosk Pro
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        include:
+          - os: ubuntu-latest
+            platform: linux
+          - os: windows-latest
+            platform: win32
+          - os: macos-latest
+            platform: darwin
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v3
+        with:
+          version: '9.15.0'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build packages
+        run: pnpm turbo run build --filter=./packages/*
+
+      - name: Build Kiosk App
+        run: |
+          cd apps/kiosk
+          pnpm build
+
+      - name: Package Electron App
+        run: |
+          cd apps/kiosk
+          pnpm electron-builder --publish=never
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: kiosk-${{ matrix.platform }}
+          path: apps/kiosk/dist/*
+
+  generate-update-manifest:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Generate update manifest
+        run: |
+          node tools/update-server/src/scripts/generate-manifest.js \
+            --version ${{ github.ref_name }} \
+            --artifacts ./artifacts \
+            --output latest.json
+
+      - name: Release
+        uses: softprops/action-gh-release@v1
+        with:
+          files: |
+            artifacts/**/*
+            latest.json
+          generate_release_notes: true

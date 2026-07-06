@@ -1,0 +1,39 @@
+node_modules/
+dist/
+.next/
+build/
+.turbo/
+coverage/
+*.tsbuildinfo
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Testing
+playwright-report/
+test-results/
+
+# Database
+*.db
+*.sqlite
+data/
+
+# Electron
+out/
+release/

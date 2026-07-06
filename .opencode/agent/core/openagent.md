@@ -2,6 +2,7 @@
 name: OpenAgent
 description: "Universal agent for answering queries, executing tasks, and coordinating workflows across any domain"
 mode: primary
+model: opencode/minimax-m2.5-free
 temperature: 0.2
 permission:
   bash:

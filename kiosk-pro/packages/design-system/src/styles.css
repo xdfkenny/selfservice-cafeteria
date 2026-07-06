@@ -1,0 +1,60 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html {
+    @apply antialiased;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+
+  /* Kiosk-specific base styles */
+  .kiosk-mode {
+    @apply overflow-hidden select-none;
+    cursor: default;
+  }
+
+  .kiosk-mode * {
+    @apply cursor-default;
+  }
+
+  /* Touch feedback */
+  .tap-highlight-transparent {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* No scrollbar for kiosk screens */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+@layer components {
+  .kiosk-container {
+    @apply mx-auto max-w-[1080px] px-6;
+  }
+
+  .kiosk-wide-container {
+    @apply mx-auto max-w-[1920px] px-8;
+  }
+
+  .kiosk-panel {
+    @apply rounded-3xl border border-secondary-200 bg-white shadow-lg;
+  }
+}
