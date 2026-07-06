@@ -1,5 +1,11 @@
 # Self-Service Cafeteria
 
+> **ARCHIVED PROJECT**
+>
+> This repository has been archived. The codebase became too disorganized and no longer meets the goals originally defined for the project. Consequently, this initiative is concluded as a failed effort and will soon be replaced by **Version 2 (V2)**.
+>
+> No further maintenance, feature development, or support is planned for this version. The repository is kept online for historical reference only.
+
 Self-Service Cafeteria is a Nuxt 3 kiosk application for cafeteria ordering, face-backed user accounts, admin operations, and optional peer-to-peer product/announcement cache sharing.
 
 The runnable application lives in `frontend/`. Run JavaScript and Nuxt commands from that directory unless a command explicitly says otherwise.
