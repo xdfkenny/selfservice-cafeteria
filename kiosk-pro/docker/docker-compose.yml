@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  api-gateway:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.api
+    ports:
+      - '3000:3000'
+    environment:
+      - NODE_ENV=production
+      - DATABASE_URL=file:./data/kiosk.db
+      - ANDINO_ACCESS_TOKEN=${ANDINO_ACCESS_TOKEN}
+      - JWT_SECRET=${JWT_SECRET}
+      - ADMIN_CREDENTIALS=${ADMIN_CREDENTIALS}
+      - LOG_LEVEL=info
+    volumes:
+      - kiosk-data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test: ['CMD', 'curl', '-f', 'http://localhost:3000/health']
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  admin-portal:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.admin
+    ports:
+      - '3002:3002'
+    environment:
+      - NEXT_PUBLIC_API_URL=http://api-gateway:3000
+    depends_on:
+      - api-gateway
+    restart: unless-stopped
+
+  update-server:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.updates
+    ports:
+      - '3001:3001'
+    environment:
+      - STORAGE_PATH=/app/data/updates
+      - NODE_ENV=production
+    volumes:
+      - kiosk-updates:/app/data
+    restart: unless-stopped
+
+volumes:
+  kiosk-data:
+  kiosk-updates:

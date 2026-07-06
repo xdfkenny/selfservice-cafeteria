@@ -1,0 +1,13 @@
+{
+  "extends": "@kiosk-pro/config-typescript/nextjs.json",
+  "compilerOptions": {
+    "outDir": ".next",
+    "rootDir": "src",
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": ["src"]
+}

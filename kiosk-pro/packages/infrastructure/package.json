@@ -1,0 +1,48 @@
+{
+  "name": "@kiosk-pro/infrastructure",
+  "version": "0.0.1",
+  "private": true,
+  "main": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./persistence": "./src/persistence/index.ts",
+    "./p2p": "./src/p2p/index.ts",
+    "./face-recognition": "./src/face-recognition/index.ts",
+    "./security": "./src/security/index.ts"
+  },
+  "dependencies": {
+    "@kiosk-pro/domain-core": "workspace:*",
+    "@kiosk-pro/types": "workspace:*",
+    "@opentelemetry/api": "^1.9.0",
+    "@opentelemetry/auto-instrumentations-node": "^0.50.0",
+    "@opentelemetry/core": "^1.26.0",
+    "@opentelemetry/exporter-jaeger": "^1.26.0",
+    "@opentelemetry/resources": "^1.26.0",
+    "@opentelemetry/sdk-node": "^0.53.0",
+    "@opentelemetry/semantic-conventions": "^1.26.0",
+    "drizzle-orm": "^0.36.0",
+    "@libsql/client": "^0.14.0",
+    "better-sqlite3": "^11.0.0",
+    "dotenv": "^16.4.0",
+    "lru-cache": "^11.0.0",
+    "nanoid": "^5.0.0",
+    "pino": "^9.0.0",
+    "pino-pretty": "^13.0.0",
+    "prom-client": "^15.1.0",
+    "sharp": "^0.33.0",
+    "bcryptjs": "^2.4.3"
+  },
+  "devDependencies": {
+    "@kiosk-pro/config-typescript": "workspace:*",
+    "drizzle-kit": "^0.28.0",
+    "@types/better-sqlite3": "^7.6.0",
+    "@types/bcryptjs": "^2.4.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests",
+    "lint": "eslint src --ext .ts"
+  }
+}

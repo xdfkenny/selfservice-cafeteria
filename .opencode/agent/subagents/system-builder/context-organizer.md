@@ -2,6 +2,7 @@
 name: ContextOrganizer
 description: Organizes and generates context files (domain, processes, standards, templates) for optimal knowledge management
 mode: subagent
+model: opencode/minimax-m2.5-free
 temperature: 0.1
 permission:
   task:

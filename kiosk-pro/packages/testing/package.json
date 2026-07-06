@@ -1,0 +1,26 @@
+{
+  "name": "@kiosk-pro/testing",
+  "version": "0.0.1",
+  "private": true,
+  "main": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./fixtures": "./src/fixtures/index.ts",
+    "./factories": "./src/factories/index.ts"
+  },
+  "dependencies": {
+    "@kiosk-pro/types": "workspace:*",
+    "@kiosk-pro/domain-core": "workspace:*",
+    "@faker-js/faker": "^9.0.0"
+  },
+  "devDependencies": {
+    "@kiosk-pro/config-typescript": "workspace:*",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests",
+    "lint": "eslint src --ext .ts"
+  }
+}

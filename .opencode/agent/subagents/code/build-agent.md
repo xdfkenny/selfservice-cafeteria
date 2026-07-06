@@ -2,6 +2,7 @@
 name: BuildAgent
 description: Type check and build validation agent
 mode: subagent
+model: opencode/deepseek-v4-flash-free
 temperature: 0.1
 permission:
   bash:
